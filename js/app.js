@@ -1,0 +1,788 @@
+(async () => {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const LOGO = "assets/Logo-P.png";
+  const STATUS = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", invisible: "Invisible", offline: "Offline" };
+  const PAGES = {
+    friends: ["fa-user-group", "Friends"],
+    shop: ["fa-store", "Shop"],
+    quests: ["fa-trophy", "Quests"],
+    dm: ["fa-at", ""]
+  };
+  const DEFAULT_PREFS = {
+    scan: "safe", server_dms: true, desktop_notifications: false,
+    unread_badge: true, chat_avatars: true, group_messages: true
+  };
+
+  const escapeHtml = (str) =>
+    String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  const toLanding = () => location.replace("landing.html");
+
+  // ---------- session ----------
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return toLanding();
+  const aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal.data?.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") return toLanding();
+
+  const uid = session.user.id;
+  const state = {
+    email: session.user.email,
+    me: null, settings: null, presence: "online",
+    social: [], messages: [], dm: null, profileOf: null,
+    reveal: { email: false, phone: false },
+    muted: false, deafened: false
+  };
+
+  // Every database call goes through here so errors are never silent.
+  async function run(query) {
+    const { data, error } = await query;
+    if (error) {
+      toast(error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  function toast(text) {
+    const el = $("#toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove("show"), 3500);
+  }
+
+  const avatarUrl = (path) => (path ? sb.storage.from("avatars").getPublicUrl(path).data.publicUrl : LOGO);
+  const friends = () => state.social.filter((s) => s.relation === "friend");
+  const byId = (id) => state.social.find((s) => s.id === id);
+  const prefs = () => ({ ...DEFAULT_PREFS, ...state.settings.prefs });
+
+  async function saveProfile(patch) {
+    state.me = await run(sb.from("profiles").update(patch).eq("id", uid).select().single());
+    renderMe();
+  }
+
+  async function saveSettings(patch) {
+    state.settings = await run(sb.from("user_settings").update(patch).eq("user_id", uid).select().single());
+    renderSettings();
+  }
+
+  const savePref = (key, value) => saveSettings({ prefs: { ...state.settings.prefs, [key]: value } });
+
+  // ---------- dialog ----------
+  function ask({ title, text = "", html = "", fields = [], submit = "Save", danger = false, onSubmit }) {
+    const dlg = $("#dialog");
+    $("#dialogTitle").textContent = title;
+    $("#dialogText").textContent = text;
+    $("#dialogError").textContent = "";
+    $("#dialogFields").innerHTML = html + fields.map((f) =>
+      '<div class="form-group"><label for="dlg-' + f.name + '">' + escapeHtml(f.label) + "</label>" +
+      '<input id="dlg-' + f.name + '" name="' + f.name + '" type="' + (f.type || "text") + '" value="' + escapeHtml(f.value || "") +
+      '" maxlength="' + (f.max || 128) + '" autocomplete="' + (f.autocomplete || "off") + '"' + (f.optional ? "" : " required") + " /></div>"
+    ).join("");
+    const ok = $("#dialogOk");
+    ok.textContent = submit;
+    ok.classList.toggle("danger", danger);
+    ok.disabled = false;
+    $("#dialogForm").onsubmit = async (e) => {
+      e.preventDefault();
+      ok.disabled = true;
+      try {
+        await onSubmit?.(Object.fromEntries(new FormData(e.target)));
+        dlg.close();
+      } catch (err) {
+        $("#dialogError").textContent = err.message || "Something went wrong.";
+        ok.disabled = false;
+      }
+    };
+    dlg.showModal();
+  }
+
+  const must = async (promise) => {
+    const res = await promise;
+    if (res.error) throw res.error;
+    return res.data;
+  };
+
+  // ---------- rendering: me ----------
+  function renderMe() {
+    const p = state.me;
+    const src = avatarUrl(p.avatar_path);
+    ["#userAvatar", "#settingsAvatar", "#editAvatarPreview", "#previewAvatar"].forEach((s) => ($(s).src = src));
+    $("#userDisplayName").textContent = p.display_name;
+    $("#settingsName").textContent = p.display_name;
+    $("#accountUsername").textContent = p.username;
+    $("#userStatusText").textContent = p.custom_status || STATUS[state.presence];
+    $("#userStatusDot").className = "status-indicator " + state.presence;
+    $("#previewStatusDot").className = "status " + state.presence;
+    renderConnections();
+  }
+
+  function maskEmail(email) {
+    const [, domain = ""] = email.split("@");
+    return "**********@" + domain;
+  }
+
+  function renderSettings() {
+    const s = state.settings;
+    const p = prefs();
+    document.documentElement.dataset.theme = s.theme;
+    try { localStorage.setItem("yappz-theme", s.theme); } catch {}
+    $$(".theme-swatch").forEach((el) => el.classList.toggle("active", el.dataset.theme === s.theme));
+    $$("[data-pref]").forEach((el) => {
+      const on = !!p[el.dataset.pref];
+      el.classList.toggle("on", on);
+      el.setAttribute("aria-checked", on);
+    });
+    $$("[data-scan]").forEach((el) => {
+      const on = p.scan === el.dataset.scan;
+      el.classList.toggle("on", on);
+      el.setAttribute("aria-checked", on);
+    });
+    $("#accountEmail").textContent = state.reveal.email ? state.email : maskEmail(state.email);
+    $("#accountPhone").textContent = !s.phone ? "Not added" : state.reveal.phone ? s.phone : "*******" + s.phone.slice(-4);
+    $("#revealEmail").textContent = state.reveal.email ? "Hide" : "Reveal";
+    $("#revealPhone").textContent = state.reveal.phone ? "Hide" : "Reveal";
+    $("#revealPhone").hidden = !s.phone;
+    renderDmList();
+    renderMessages();
+  }
+
+  function renderConnections() {
+    const list = state.me.connections || [];
+    $("#connectionList").innerHTML = list.map((c, i) =>
+      '<div class="settings-row"><div class="label"><div class="title">' + escapeHtml(c.service) +
+      '</div><div class="desc">' + escapeHtml(c.handle) + '</div></div><div class="value">' +
+      '<button class="edit-btn" type="button" data-remove-connection="' + i + '">Remove</button></div></div>'
+    ).join("");
+  }
+
+  // ---------- rendering: friends ----------
+  function userRow(f, className, sub, actions = "") {
+    return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
+      '" alt="" /><div class="status-indicator ' + f.status + '"></div></div><div class="meta"><div class="name">' +
+      escapeHtml(f.display_name) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
+  }
+
+  const action = (act, icon, title) =>
+    '<button type="button" data-act="' + act + '" title="' + title + '" aria-label="' + title + '"><i class="fa-solid ' + icon + '"></i></button>';
+
+  function renderList(list, name, toHtml) {
+    $("#" + name + "Count").textContent = list.length;
+    $("#" + name + "Empty").hidden = list.length > 0;
+    $("#" + name + "List").innerHTML = list.map(toHtml).join("");
+  }
+
+  function renderLists() {
+    const card = (f) => userRow(f, "friend-card", f.custom_status || f.username,
+      '<div class="actions">' + action("message", "fa-comment", "Message") + action("more", "fa-ellipsis-vertical", "More") + "</div>");
+    const online = friends().filter((f) => f.status !== "offline");
+    renderList(online, "online", card);
+    renderList(friends(), "all", card);
+    renderList(state.social.filter((s) => s.relation === "incoming" || s.relation === "outgoing"), "pending", (f) => {
+      const incoming = f.relation === "incoming";
+      const sub = (incoming ? "Incoming" : "Outgoing") + " · " + f.username + (f.request_message ? " · " + f.request_message : "");
+      return userRow(f, "friend-card pending", sub, '<div class="actions">' +
+        (incoming ? action("accept", "fa-check", "Accept") + action("decline", "fa-xmark", "Ignore")
+                  : action("cancel", "fa-xmark", "Cancel request")) + "</div>");
+    });
+
+    $("#activeNowEmpty").hidden = online.length > 0;
+    $("#activeNowList").innerHTML = online.map((f) =>
+      userRow(f, "active-user", f.custom_status || (f.games?.length ? "Plays " + f.games.join(", ") : STATUS[f.status]))).join("");
+
+    const blocked = state.social.filter((s) => s.relation === "blocked");
+    $("#settingsBlockedList").innerHTML = blocked.length
+      ? blocked.map((u) => '<div class="settings-row"><div class="label"><div class="title">' + escapeHtml(u.display_name) +
+          '</div><div class="desc">' + escapeHtml(u.username) + '</div></div><div class="value">' +
+          '<button class="edit-btn" type="button" data-unblock="' + u.id + '">Unblock</button></div></div>').join("")
+      : '<div class="settings-row"><div class="label"><div class="title">No blocked users</div><div class="desc">Users you block will appear here</div></div></div>';
+  }
+
+  function renderDmList() {
+    const q = $("#dmSearch").value.trim().toLowerCase();
+    const badge = prefs().unread_badge;
+    const list = friends()
+      .filter((f) => (q ? (f.display_name + " " + f.username).toLowerCase().includes(q) : f.last_message_id || f.id === state.dm))
+      .sort((a, b) => (b.last_message_id || 0) - (a.last_message_id || 0));
+    $("#dmList").innerHTML = list.map((f) =>
+      '<div class="dm-item' + (state.dm === f.id && $("#page-dm").classList.contains("active") ? " active" : "") + '" data-user="' + f.id + '" tabindex="0">' +
+      '<div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) + '" alt="" /><div class="status-indicator ' + f.status + '"></div></div>' +
+      '<div class="name">' + escapeHtml(f.display_name) + "</div>" +
+      (badge && f.unread ? '<span class="badge">' + Math.min(f.unread, 99) + "</span>" : "") + "</div>"
+    ).join("");
+    const total = friends().reduce((n, f) => n + Number(f.unread), 0);
+    document.title = badge && total ? "(" + total + ") Yappz" : "Yappz";
+  }
+
+  let refreshRun = 0;
+  async function refresh() {
+    const mine = ++refreshRun;
+    const data = await run(sb.rpc("get_social"));
+    if (mine !== refreshRun) return;
+    state.social = data;
+    renderLists();
+    renderDmList();
+    if (state.dm && byId(state.dm)?.relation !== "friend") {
+      state.dm = null;
+      if ($("#page-dm").classList.contains("active")) showPage("friends");
+    }
+  }
+
+  // ---------- pages ----------
+  function closeSidebar() {
+    $("#sidebar").classList.remove("open");
+    $("#scrim").classList.remove("show");
+  }
+
+  function showPage(page) {
+    $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + page));
+    $$(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.page === page));
+    $(".home-btn").classList.toggle("active", page === "friends");
+    $("#topbarIcon").className = "page-icon fa-solid " + PAGES[page][0];
+    $("#topbarTitle").textContent = page === "dm" ? byId(state.dm)?.display_name || "" : PAGES[page][1];
+    $("#friendsTabs").hidden = page !== "friends";
+    $("#topbarDivider").hidden = page !== "friends";
+    $("#activeNow").hidden = page !== "friends";
+    closeSidebar();
+    renderDmList();
+  }
+
+  function showFriendsTab(tab) {
+    $$("#friendsTabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
+    ["add", "online", "all", "pending"].forEach((id) => ($("#view-" + id).hidden = id !== tab));
+  }
+
+  // ---------- direct messages ----------
+  async function loadMessages() {
+    const other = state.dm;
+    if (!other) return;
+    const data = await run(sb.from("messages").select("*")
+      .or("and(sender_id.eq." + uid + ",recipient_id.eq." + other + "),and(sender_id.eq." + other + ",recipient_id.eq." + uid + ")")
+      .order("id", { ascending: false }).limit(100));
+    if (other !== state.dm) return;
+    state.messages = data.reverse();
+    renderMessages();
+    if (!document.hidden && $("#page-dm").classList.contains("active") && data.some((m) => m.recipient_id === uid && !m.read_at)) {
+      await run(sb.rpc("mark_read", { other_id: other }));
+      await refresh();
+    }
+  }
+
+  function renderMessages() {
+    const box = $("#messageList");
+    const other = byId(state.dm);
+    if (!other) { box.innerHTML = ""; return; }
+    const p = prefs();
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    let previous = null;
+    box.innerHTML = state.messages.map((m) => {
+      const mine = m.sender_id === uid;
+      const who = mine ? state.me : other;
+      const at = new Date(m.created_at);
+      const grouped = p.group_messages && previous && previous.sender_id === m.sender_id && at - new Date(previous.created_at) < 300000;
+      previous = m;
+      return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + '">' +
+        (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
+        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) +
+          '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
+        '<div class="text">' + escapeHtml(m.content) + "</div></div>" +
+        (mine ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
+        "</div>";
+    }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  async function openDm(id) {
+    state.dm = id;
+    state.messages = [];
+    closeProfile();
+    showPage("dm");
+    $("#messageInput").value = "";
+    $("#messageInput").placeholder = "Message @" + byId(id).username;
+    renderMessages();
+    await loadMessages();
+    $("#messageList").scrollTop = $("#messageList").scrollHeight;
+    $("#messageInput").focus();
+  }
+
+  // ---------- profile card ----------
+  function openProfile(id = uid) {
+    const own = id === uid;
+    const p = own ? state.me : byId(id);
+    if (!p) return;
+    state.profileOf = id;
+    const status = own ? state.presence : p.status;
+    $("#profileAvatar").src = avatarUrl(p.avatar_path);
+    $("#profileStatusDot").className = "status " + status;
+    $("#profileDisplay").textContent = p.display_name;
+    $("#profileUsername").textContent = p.username;
+    $("#profilePronouns").textContent = p.pronouns ? " · " + p.pronouns : own ? " · Add pronouns" : "";
+    $("#profileCustom").textContent = p.custom_status;
+    $("#profileCustom").hidden = !p.custom_status;
+    $("#profileBioText").textContent = p.bio || "No bio set.";
+    $("#profileGames").innerHTML = p.games?.length
+      ? p.games.map((g) => '<span class="game-tag">' + escapeHtml(g) + "</span>").join("")
+      : '<span class="muted-text">No games added</span>';
+    $("#profileSince").textContent = new Date(p.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    $("#profileConnections").innerHTML = p.connections?.length
+      ? p.connections.map((c) => "<div>" + escapeHtml(c.service) + ": " + escapeHtml(c.handle) + "</div>").join("")
+      : own ? '<button type="button" class="add-link" id="addConnectionLink">+ Add Connection</button>' : '<span class="muted-text">None</span>';
+    $("#statusSection").hidden = !own;
+    $("#noteSection").hidden = !own;
+    $("#profileEditBtn").hidden = !own;
+    $("#profileActions").hidden = own || p.relation !== "friend";
+    $("#profileNote").value = state.settings.note;
+    $$(".status-option").forEach((o) => o.classList.toggle("active", o.dataset.status === state.presence));
+    $("#profileModal").classList.add("open");
+  }
+
+  function closeProfile() {
+    $("#profileModal").classList.remove("open");
+  }
+
+  async function setStatus(status) {
+    await run(sb.from("presence").update({ status }).eq("user_id", uid));
+    state.presence = status;
+    renderMe();
+    openProfile();
+  }
+
+  function friendMenu(id) {
+    const f = byId(id);
+    ask({
+      title: f.display_name,
+      html: '<label class="check"><input type="checkbox" name="block" /> Also block this user</label>',
+      text: "Remove " + f.username + " from your friends?",
+      submit: "Remove Friend",
+      danger: true,
+      onSubmit: async (v) => {
+        await must(v.block ? sb.rpc("block_user", { target_username: f.username }) : sb.rpc("remove_friend", { other_id: id }));
+        closeProfile();
+        await refresh();
+      }
+    });
+  }
+
+  // ---------- settings ----------
+  function openSettings(panel = "account") {
+    closeSidebar();
+    closeProfile();
+    $("#settingsOverlay").classList.add("open");
+    showSetting(panel);
+  }
+
+  function closeSettings() {
+    $("#settingsOverlay").classList.remove("open");
+  }
+
+  function showSetting(panel) {
+    $$(".settings-nav .item").forEach((i) => i.classList.toggle("active", i.dataset.setting === panel));
+    $$(".settings-inner > div").forEach((el) => (el.hidden = el.id !== "panel-" + panel));
+    if (panel === "profiles") loadProfileForm();
+    if (panel === "account") renderMfa().catch((e) => toast(e.message));
+    if (panel === "voice") loadDevices();
+  }
+
+  function loadProfileForm() {
+    const p = state.me;
+    $("#editDisplayName").value = p.display_name;
+    $("#editUsername").value = p.username;
+    $("#editNickname").value = p.nickname;
+    $("#editPronouns").value = p.pronouns;
+    $("#editBio").value = p.bio;
+    $("#editCustomStatus").value = p.custom_status;
+    $$("#gamePicker .game-chip").forEach((c) => c.classList.toggle("selected", p.games.includes(c.dataset.game)));
+    updateLivePreview();
+  }
+
+  function updateLivePreview() {
+    $("#previewDisplay").textContent = $("#editDisplayName").value.trim() || state.me.display_name;
+    $("#previewUsername").textContent = $("#editUsername").value.trim() || state.me.username;
+    const pronouns = $("#editPronouns").value.trim();
+    $("#previewPronouns").textContent = pronouns ? " · " + pronouns : "";
+    $("#previewBio").textContent = $("#editBio").value.trim() || "No bio set.";
+  }
+
+  async function saveProfileEdit() {
+    const username = $("#editUsername").value.trim().toLowerCase();
+    if (!/^[a-z0-9_.]{2,32}$/.test(username)) return toast("Usernames are 2-32 letters, numbers, dots or underscores.");
+    if (username !== state.me.username && !(await run(sb.rpc("username_available", { name: username })))) {
+      return toast("That username is taken.");
+    }
+    await saveProfile({
+      username,
+      display_name: $("#editDisplayName").value.trim() || username,
+      nickname: $("#editNickname").value.trim(),
+      pronouns: $("#editPronouns").value.trim(),
+      bio: $("#editBio").value.trim(),
+      custom_status: $("#editCustomStatus").value.trim(),
+      games: $$("#gamePicker .game-chip.selected").map((c) => c.dataset.game)
+    });
+    loadProfileForm();
+    toast("Profile saved.");
+  }
+
+  async function uploadAvatar(file) {
+    const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[file.type];
+    if (!ext) return toast("Choose a PNG, JPG, WebP or GIF image.");
+    if (file.size > 2 * 1024 * 1024) return toast("Images must be under 2 MB.");
+    const path = uid + "/" + Date.now() + "." + ext;
+    const old = state.me.avatar_path;
+    await run(sb.storage.from("avatars").upload(path, file, { contentType: file.type }));
+    await saveProfile({ avatar_path: path });
+    if (old) await sb.storage.from("avatars").remove([old]);
+    toast("Avatar updated.");
+  }
+
+  function addConnection() {
+    ask({
+      title: "Add Connection",
+      text: "Shown on your profile to your friends. It isn't verified.",
+      fields: [{ name: "service", label: "Service (e.g. Steam)", max: 24 }, { name: "handle", label: "Your name there", max: 40 }],
+      submit: "Add",
+      onSubmit: async (v) => {
+        const list = state.me.connections || [];
+        if (list.length >= 8) throw new Error("You can add up to 8 connections.");
+        await saveProfile({ connections: [...list, { service: v.service.trim(), handle: v.handle.trim() }] });
+        closeProfile();
+      }
+    });
+  }
+
+  async function renderMfa() {
+    const data = await must(sb.auth.mfa.listFactors());
+    const on = data.totp.length > 0;
+    $("#mfaStatus").textContent = on ? "Enabled" : "Off";
+    $("#mfaStatus").classList.toggle("on-text", on);
+    $("#mfaBtn").textContent = on ? "Disable" : "Enable";
+    $("#mfaBtn").onclick = () => (on ? disableMfa(data.totp[0].id) : enableMfa(data.all)).catch((e) => toast(e.message));
+  }
+
+  async function enableMfa(all) {
+    // clear out any half-finished setup first
+    for (const f of all.filter((x) => x.status === "unverified")) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const data = await must(sb.auth.mfa.enroll({ factorType: "totp" }));
+    ask({
+      title: "Set up 2FA",
+      text: "Scan this with an authenticator app, then enter the 6-digit code. Keep a copy of the secret: there are no backup codes.",
+      html: '<img class="qr" alt="QR code" src="' + escapeHtml(data.totp.qr_code) + '" /><code class="secret">' + escapeHtml(data.totp.secret) + "</code>",
+      fields: [{ name: "code", label: "Code", max: 6 }],
+      submit: "Turn on",
+      onSubmit: async (v) => {
+        await must(sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: v.code.trim() }));
+        await renderMfa();
+        toast("Two-factor authentication is on.");
+      }
+    });
+  }
+
+  async function disableMfa(factorId) {
+    ask({
+      title: "Turn off 2FA",
+      fields: [{ name: "code", label: "Current 6-digit code", max: 6 }],
+      submit: "Turn off",
+      danger: true,
+      onSubmit: async (v) => {
+        await must(sb.auth.mfa.challengeAndVerify({ factorId, code: v.code.trim() }));
+        await must(sb.auth.mfa.unenroll({ factorId }));
+        await sb.auth.refreshSession();
+        await renderMfa();
+      }
+    });
+  }
+
+  function changePassword() {
+    ask({
+      title: "Change Password",
+      fields: [
+        { name: "current", label: "Current password", type: "password", autocomplete: "current-password" },
+        { name: "next", label: "New password", type: "password", autocomplete: "new-password" },
+        { name: "again", label: "New password again", type: "password", autocomplete: "new-password" }
+      ],
+      onSubmit: async (v) => {
+        if (v.next !== v.again) throw new Error("The new passwords don't match.");
+        const check = window.supabase.createClient(window.YAPPZ.url, window.YAPPZ.key, {
+          auth: { persistSession: false, autoRefreshToken: false, storageKey: "yappz-check" }
+        });
+        const res = await check.auth.signInWithPassword({ email: state.email, password: v.current });
+        if (res.error) throw new Error("Current password is wrong.");
+        await check.auth.signOut({ scope: "local" });
+        await must(sb.auth.updateUser({ password: v.next }));
+        toast("Password changed.");
+      }
+    });
+  }
+
+  async function loadDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    [["#inputDevice", "audioinput", "Microphone"], ["#outputDevice", "audiooutput", "Speaker"]].forEach(([sel, kind, name]) => {
+      const el = $(sel);
+      const saved = prefs()[kind];
+      el.innerHTML = "";
+      el.add(new Option("Default", ""));
+      devices.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== "default")
+        .forEach((d, i) => el.add(new Option(d.label || name + " " + (i + 1), d.deviceId)));
+      el.value = [...el.options].some((o) => o.value === saved) ? saved : "";
+    });
+  }
+
+  function renderVoiceButtons() {
+    const mic = $("#toggleMic"), deaf = $("#toggleDeaf");
+    mic.classList.toggle("off", state.muted);
+    mic.title = state.muted ? "Unmute" : "Mute";
+    mic.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    deaf.classList.toggle("off", state.deafened);
+    deaf.title = state.deafened ? "Undeafen" : "Deafen";
+  }
+
+  // ---------- events ----------
+  function bind() {
+    const on = (sel, event, fn) => $(sel).addEventListener(event, fn);
+    // errors from async handlers are already shown by run()
+    window.addEventListener("unhandledrejection", (e) => toast(e.reason?.message || "Something went wrong."));
+
+    $$("[data-page]").forEach((el) => el.addEventListener("click", () => showPage(el.dataset.page)));
+    $$("#friendsTabs .tab").forEach((t) => t.addEventListener("click", () => showFriendsTab(t.dataset.tab)));
+    on("#menuBtn", "click", () => { $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); });
+    on("#scrim", "click", closeSidebar);
+    $$(".add-btn, .explore-btn").forEach((b) => b.addEventListener("click", () => toast("Servers are coming soon.")));
+    on("#newDm", "click", () => { showPage("friends"); showFriendsTab("all"); });
+    on("#dmSearch", "input", renderDmList);
+
+    // friend rows, DM rows and active-now rows
+    document.addEventListener("click", async (e) => {
+      const row = e.target.closest("[data-user]");
+      if (!row) return;
+      const id = row.dataset.user;
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "accept" || act === "decline") {
+        await run(sb.rpc("respond_friend_request", { other_id: id, accept: act === "accept" }));
+        await refresh();
+      } else if (act === "cancel") {
+        await run(sb.rpc("remove_friend", { other_id: id }));
+        await refresh();
+      } else if (act === "more") {
+        friendMenu(id);
+      } else if (act === "message" || row.classList.contains("dm-item")) {
+        await openDm(id);
+      } else if (byId(id)?.relation === "friend") {
+        openProfile(id);
+      }
+    });
+    on("#dmList", "keydown", (e) => { if (e.key === "Enter") e.target.click(); });
+
+    const input = $("#friendUsername"), note = $("#friendMessage"), send = $("#sendFriendRequest");
+    input.addEventListener("input", () => (send.disabled = input.value.trim().length < 2));
+    note.addEventListener("input", () => ($("#msgCount").textContent = note.value.length));
+    const sendRequest = async () => {
+      if (input.value.trim().length < 2 || send.disabled) return;
+      send.disabled = true;
+      try {
+        const result = await run(sb.rpc("send_friend_request", { target_username: input.value.trim(), note: note.value }));
+        toast(result === "accepted" ? "You're now friends." : "Friend request sent.");
+        input.value = note.value = "";
+        $("#msgCount").textContent = 0;
+        await refresh();
+        showFriendsTab(result === "accepted" ? "all" : "pending");
+      } finally {
+        send.disabled = input.value.trim().length < 2;
+      }
+    };
+    send.addEventListener("click", sendRequest);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendRequest(); });
+
+    on("#composer", "submit", async (e) => {
+      e.preventDefault();
+      const box = $("#messageInput");
+      const content = box.value.trim();
+      if (!content || !state.dm) return;
+      box.value = "";
+      try {
+        await run(sb.from("messages").insert({ sender_id: uid, recipient_id: state.dm, content }));
+      } catch (err) {
+        box.value = content;
+        throw err;
+      }
+      await loadMessages();
+      $("#messageList").scrollTop = $("#messageList").scrollHeight;
+      await refresh();
+    });
+    on("#messageList", "click", async (e) => {
+      const btn = e.target.closest("[data-delete]");
+      if (!btn) return;
+      await run(sb.from("messages").delete().eq("id", btn.dataset.delete));
+      await loadMessages();
+      await refresh();
+    });
+
+    // profile card
+    on("#openProfile", "click", () => openProfile());
+    on("#openProfileInfo", "click", () => openProfile());
+    on("#profileModal", "click", (e) => {
+      if (e.target === $("#profileModal")) closeProfile();
+      if (e.target.id === "addConnectionLink") addConnection();
+    });
+    on("#profileEditBtn", "click", () => openSettings("profiles"));
+    on("#profileMessage", "click", () => openDm(state.profileOf));
+    on("#profileMore", "click", () => friendMenu(state.profileOf));
+    on("#profileNote", "change", (e) => saveSettings({ note: e.target.value }));
+    $$(".status-option").forEach((o) => o.addEventListener("click", () => setStatus(o.dataset.status)));
+
+    // settings
+    on("#openSettings", "click", () => openSettings());
+    on("#closeSettings", "click", closeSettings);
+    $$(".settings-nav .item").forEach((item) => item.addEventListener("click", async () => {
+      if (item.dataset.setting !== "logout") return showSetting(item.dataset.setting);
+      await sb.auth.signOut({ scope: "local" });
+      toLanding();
+    }));
+    $$(".settings-nav .profile-card").forEach((c) => c.addEventListener("click", () => showSetting("profiles")));
+
+    on("#editUsernameBtn", "click", () => showSetting("profiles"));
+    on("#revealEmail", "click", () => { state.reveal.email = !state.reveal.email; renderSettings(); });
+    on("#revealPhone", "click", () => { state.reveal.phone = !state.reveal.phone; renderSettings(); });
+    on("#editEmail", "click", () => ask({
+      title: "Change Email",
+      text: "We'll send a confirmation link. The change applies once you've clicked it.",
+      fields: [{ name: "email", label: "New email", type: "email" }],
+      onSubmit: async (v) => {
+        await must(sb.auth.updateUser({ email: v.email.trim() }));
+        toast("Check your email to confirm.");
+      }
+    }));
+    on("#editPhone", "click", () => ask({
+      title: "Phone Number",
+      text: "Only you can see this. Leave blank to remove it.",
+      fields: [{ name: "phone", label: "Phone number", type: "tel", value: state.settings.phone, max: 24, optional: true }],
+      onSubmit: (v) => saveSettings({ phone: v.phone.trim() })
+    }));
+    on("#editPassword", "click", changePassword);
+    on("#signOutOthers", "click", async () => {
+      const { error } = await sb.auth.signOut({ scope: "others" });
+      toast(error ? error.message : "Signed out everywhere else.");
+    });
+
+    on("#saveProfileEdit", "click", saveProfileEdit);
+    $$("#gamePicker .game-chip").forEach((c) => c.addEventListener("click", () => c.classList.toggle("selected")));
+    ["#editDisplayName", "#editUsername", "#editPronouns", "#editBio"].forEach((s) => on(s, "input", updateLivePreview));
+    on("#changeAvatarBtn", "click", () => $("#avatarFile").click());
+    on("#changeAvatarBtn", "keydown", (e) => { if (e.key === "Enter") $("#avatarFile").click(); });
+    on("#avatarFile", "change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) await uploadAvatar(file);
+    });
+
+    on("#addConnectionBtn", "click", addConnection);
+    on("#connectionList", "click", (e) => {
+      const btn = e.target.closest("[data-remove-connection]");
+      if (btn) saveProfile({ connections: state.me.connections.filter((_, i) => i !== +btn.dataset.removeConnection) });
+    });
+
+    on("#blockUserBtn", "click", async () => {
+      const name = $("#blockUsername").value.trim();
+      if (name.length < 2) return;
+      await run(sb.rpc("block_user", { target_username: name }));
+      $("#blockUsername").value = "";
+      await refresh();
+    });
+    on("#settingsBlockedList", "click", async (e) => {
+      const btn = e.target.closest("[data-unblock]");
+      if (!btn) return;
+      await run(sb.rpc("unblock_user", { other_id: btn.dataset.unblock }));
+      await refresh();
+    });
+
+    $$(".theme-swatch").forEach((sw) => sw.addEventListener("click", () => saveSettings({ theme: sw.dataset.theme })));
+    $$("[data-pref]").forEach((t) => t.addEventListener("click", async () => {
+      const key = t.dataset.pref;
+      let value = !prefs()[key];
+      if (key === "desktop_notifications" && value) {
+        value = "Notification" in window && (await Notification.requestPermission()) === "granted";
+        if (!value) return toast("Your browser is blocking notifications.");
+      }
+      await savePref(key, value);
+    }));
+    $$("[data-scan]").forEach((t) => t.addEventListener("click", () => savePref("scan", t.dataset.scan)));
+    on("#inputDevice", "change", (e) => savePref("audioinput", e.target.value));
+    on("#outputDevice", "change", (e) => savePref("audiooutput", e.target.value));
+
+    on("#toggleMic", "click", () => {
+      state.muted = !state.muted;
+      if (!state.muted) state.deafened = false;
+      renderVoiceButtons();
+    });
+    on("#toggleDeaf", "click", () => {
+      state.deafened = !state.deafened;
+      state.muted = state.deafened;
+      renderVoiceButtons();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || $("#dialog").open) return;
+      closeSettings();
+      closeProfile();
+      closeSidebar();
+    });
+    $("#dialogCancel").addEventListener("click", () => $("#dialog").close());
+  }
+
+  // ---------- live updates ----------
+  function onNewMessage({ new: m }) {
+    refresh().then(() => {
+      if (m.sender_id === state.dm || m.recipient_id === state.dm) loadMessages();
+      const viewing = !document.hidden && m.sender_id === state.dm && $("#page-dm").classList.contains("active");
+      if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
+          "Notification" in window && Notification.permission === "granted") {
+        const from = byId(m.sender_id);
+        new Notification(from?.display_name || "New message", { body: m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
+      }
+    });
+  }
+
+  function subscribe() {
+    sb.channel("yappz-" + uid)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onNewMessage)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "friendships" }, () => refresh())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "friendships" }, () => refresh())
+      .subscribe();
+
+    // heartbeat + catch anything realtime doesn't send (status changes, removals, deletes)
+    const beat = async () => {
+      await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
+      await refresh();
+      if ($("#page-dm").classList.contains("active")) await loadMessages();
+    };
+    setInterval(beat, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+    sb.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_OUT") return toLanding();
+      // defer: calling Supabase from inside this callback can deadlock
+      if (event === "USER_UPDATED") setTimeout(() => { state.email = s.user.email; renderSettings(); });
+    });
+  }
+
+  // ---------- start ----------
+  try {
+    const [me, settings, presence] = await Promise.all([
+      run(sb.from("profiles").select("*").eq("id", uid).single()),
+      run(sb.from("user_settings").select("*").eq("user_id", uid).single()),
+      run(sb.from("presence").select("status").eq("user_id", uid).single())
+    ]);
+    Object.assign(state, { me, settings, presence: presence.status });
+  } catch {
+    toast("Couldn't load your account. Refresh to try again.");
+    return;
+  }
+  bind();
+  renderMe();
+  renderSettings();
+  showPage("friends");
+  showFriendsTab("add");
+  await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
+  await refresh();
+  subscribe();
+  document.body.classList.add("ready");
+})();

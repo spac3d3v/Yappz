@@ -1,0 +1,413 @@
+.profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.profile-modal.open {
+  display: flex;
+}
+
+.profile-card-panel {
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-high);
+  position: relative;
+}
+
+.profile-card-panel .banner {
+  height: 120px;
+  background: linear-gradient(135deg, #5b21b6, #7c3aed 50%, #a78bfa);
+  position: relative;
+}
+
+.profile-card-panel .banner .edit {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.profile-card-panel:hover .banner .edit {
+  opacity: 1;
+}
+
+.profile-card-panel .avatar-area {
+  position: relative;
+  margin-top: -40px;
+  padding: 0 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.profile-card-panel .avatar-area .big-avatar {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.profile-card-panel .avatar-area .big-avatar img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 6px solid var(--bg-secondary);
+  object-fit: cover;
+  background: var(--bg-tertiary);
+}
+
+.profile-card-panel .avatar-area .big-avatar .status {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 4px solid var(--bg-secondary);
+  background: var(--status-online);
+}
+
+.profile-card-panel .avatar-area .badges {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-card-panel .avatar-area .badges span {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-tertiary);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.profile-card-panel .body {
+  padding: 12px 16px 20px;
+}
+
+.profile-card-panel .display-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-card-panel .username {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.profile-card-panel .username .add-pronouns {
+  color: var(--text-faint);
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+.profile-card-panel .username .add-pronouns:hover {
+  color: var(--text-muted);
+}
+
+.profile-card-panel .actions {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.profile-card-panel .actions .msg-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: #eb459e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.1s ease;
+}
+
+.profile-card-panel .actions .msg-btn:hover {
+  background: #f06ab3;
+}
+
+.profile-card-panel .actions .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--interactive-normal);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.profile-card-panel .actions .icon-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--interactive-hover);
+}
+
+.profile-card-panel .section {
+  margin-top: 16px;
+}
+
+.profile-card-panel .section .label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.profile-card-panel .section .value {
+  font-size: 14px;
+  color: var(--text-normal);
+  line-height: 1.4;
+}
+
+.profile-card-panel .section .value.muted {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.profile-card-panel .section .add-link {
+  color: var(--text-faint);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.profile-card-panel .section .add-link:hover {
+  color: var(--text-muted);
+}
+
+.profile-card-panel .custom-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.profile-card-panel .custom-status i {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.profile-card-panel .games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.profile-card-panel .games .game-tag {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.profile-edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.profile-edit-overlay.open {
+  display: flex;
+}
+
+.profile-edit-panel {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-high);
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-edit-panel .edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-edit-panel .edit-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.profile-edit-panel .edit-header .close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  color: var(--interactive-normal);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.profile-edit-panel .edit-header .close:hover {
+  background: var(--bg-elevated);
+  color: var(--interactive-hover);
+}
+
+.profile-edit-panel .edit-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.profile-edit-panel .avatar-edit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-edit-panel .avatar-edit .preview {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-tertiary);
+  border: 3px solid var(--border-subtle);
+}
+
+.profile-edit-panel .avatar-edit .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-edit-panel .avatar-edit .actions button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.profile-edit-panel .avatar-edit .actions button:hover {
+  background: var(--bg-elevated);
+}
+
+.profile-edit-panel .avatar-edit .actions button.primary {
+  background: #eb459e;
+  color: #fff;
+}
+
+.profile-edit-panel .avatar-edit .actions button.primary:hover {
+  background: #f06ab3;
+}
+
+.profile-edit-panel .game-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-edit-panel .game-picker .game-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
+}
+
+.profile-edit-panel .game-picker .game-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-normal);
+}
+
+.profile-edit-panel .game-picker .game-chip.selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--text-normal);
+}
+
+.profile-edit-panel .edit-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* The card can be taller than short screens. */
+.profile-modal .profile-card-panel {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.profile-card-panel .status.idle { background: var(--status-idle) !important; }
+.profile-card-panel .status.dnd { background: var(--status-dnd) !important; }
+.profile-card-panel .status.offline,
+.profile-card-panel .status.invisible { background: var(--status-offline) !important; }
+
+.profile-card-panel .note {
+  width: 100%;
+  resize: none;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+}
+
+.profile-card-panel .muted-text { color: var(--text-faint); font-size: 14px; }
+.profile-card-panel .status-grid { gap: 6px; }
+.profile-card-panel .status-option { height: 34px; gap: 8px; padding: 0 8px; font-size: 13px; }
+.profile-card-panel .banner .edit:focus-visible { opacity: 1; }
+
+@media (hover: none) {
+  .profile-card-panel .banner .edit { opacity: 1; }
+}

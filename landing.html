@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yappz</title>
+  <link rel="icon" href="assets/Logo-P.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+  <div class="landing">
+    <div class="landing-left">
+      <div class="brand">
+        <img src="assets/Logo-P.png" alt="Yappz" />
+        <span>Yappz</span>
+      </div>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Chat, hang out, and stay connected with friends.</p>
+    </div>
+
+    <div class="landing-right">
+      <div class="auth-card" id="loginCard">
+        <h2>Log In</h2>
+        <form id="loginForm" autocomplete="on" data-msg="loginMsg">
+          <div class="field">
+            <label for="loginIdentity">Email or Username</label>
+            <input type="text" id="loginIdentity" name="identity" maxlength="64" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" maxlength="128" required />
+          </div>
+          <button type="submit" class="primary-btn">Log In</button>
+          <p class="form-msg" id="loginMsg" role="alert"></p>
+        </form>
+        <p class="switch">
+          Need an account?
+          <button type="button" id="showRegister">Sign Up</button>
+        </p>
+      </div>
+
+      <div class="auth-card" id="mfaCard" hidden>
+        <h2>Two-Factor Code</h2>
+        <form id="mfaForm" data-msg="mfaMsg">
+          <div class="field">
+            <label for="mfaCode">6-digit code from your authenticator app</label>
+            <input type="text" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
+          </div>
+          <button type="submit" class="primary-btn">Verify</button>
+          <p class="form-msg" id="mfaMsg" role="alert"></p>
+        </form>
+        <p class="switch"><button type="button" id="mfaCancel">Back to Log In</button></p>
+      </div>
+
+      <div class="auth-card" id="registerCard" hidden>
+        <h2>Create an Account</h2>
+        <form id="registerForm" autocomplete="on" data-msg="regMsg">
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" name="email" maxlength="128" required />
+          </div>
+          <div class="field">
+            <label for="regUsername">Username</label>
+            <input type="text" id="regUsername" name="username" maxlength="32" required />
+          </div>
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" name="password" minlength="8" maxlength="72" autocomplete="new-password" required />
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <div class="dob-row">
+              <select id="regMonth" required>
+                <option value="">Month</option>
+              </select>
+              <select id="regDay" required>
+                <option value="">Day</option>
+              </select>
+              <select id="regYear" required>
+                <option value="">Year</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="primary-btn">Sign Up</button>
+          <p class="form-msg" id="regMsg" role="alert"></p>
+        </form>
+        <p class="switch">
+          Already have an account?
+          <button type="button" id="showLogin">Log In</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

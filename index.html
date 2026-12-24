@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yappz</title>
+  <link rel="icon" href="assets/Logo-P.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/friends.css" />
+  <link rel="stylesheet" href="css/settings.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+</head>
+<body>
+  <div class="app">
+    <nav class="server-rail">
+      <button class="home-btn active" data-page="friends" title="Home">
+        <img src="assets/Logo-P.png" alt="Yappz" />
+      </button>
+      <div class="separator"></div>
+      <button class="add-btn" title="Add a Server">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">Friends</div>
+      <input class="sidebar-search" id="dmSearch" type="text" placeholder="Find or start a conversation" />
+      <div class="sidebar-nav">
+        <div class="nav-item active" data-page="friends">
+          <i class="fa-solid fa-user-group"></i>
+          Friends
+        </div>
+        <div class="nav-item" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </div>
+        <div class="nav-item" data-page="quests">
+          <i class="fa-solid fa-trophy"></i>
+          Quests
+        </div>
+
+        <div class="dm-section">
+          <div class="dm-header">
+            <span>Direct Messages</span>
+            <button type="button" title="Create DM" id="newDm"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="dm-list" id="dmList"></div>
+        </div>
+      </div>
+
+      <div class="user-panel">
+        <div class="avatar-wrap" id="openProfile">
+          <img src="assets/Logo-P.png" alt="" id="userAvatar" />
+          <div class="status-indicator" id="userStatusDot"></div>
+        </div>
+        <div class="info" id="openProfileInfo">
+          <div class="name" id="userDisplayName"></div>
+          <div class="status" id="userStatusText"></div>
+        </div>
+        <div class="actions">
+          <button type="button" title="Mute" id="toggleMic"><i class="fa-solid fa-microphone"></i></button>
+          <button type="button" title="Deafen" id="toggleDeaf"><i class="fa-solid fa-headphones"></i></button>
+          <button type="button" title="User Settings" id="openSettings"><i class="fa-solid fa-gear"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main">
+      <header class="topbar" id="topbar">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <i class="page-icon fa-solid fa-user-group" id="topbarIcon"></i>
+        <span id="topbarTitle">Friends</span>
+        <div class="divider" id="topbarDivider"></div>
+        <div class="tabs" id="friendsTabs">
+          <button class="tab active" data-tab="add" data-tooltip="Add Friend"><i class="fa-solid fa-user-plus"></i></button>
+          <button class="tab" data-tab="online" data-tooltip="Online"><i class="fa-solid fa-circle" style="font-size:10px"></i></button>
+          <button class="tab" data-tab="all" data-tooltip="All Friends"><i class="fa-solid fa-users"></i></button>
+          <button class="tab" data-tab="pending" data-tooltip="Pending"><i class="fa-solid fa-clock"></i></button>
+        </div>
+        <div class="spacer"></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-friends">
+          <div class="friends-page">
+            <div class="friends-main">
+              <div id="view-add" class="add-friend-section">
+                <h2>Add Friend</h2>
+                <p class="desc">You can add friends with their Yappz usernames.</p>
+                <div class="add-friend-form">
+                  <div class="input-row">
+                    <input type="text" id="friendUsername" placeholder="Enter a username" maxlength="32" autocomplete="off" />
+                    <button class="send-btn" id="sendFriendRequest" disabled>Send Friend Request</button>
+                  </div>
+                  <textarea id="friendMessage" placeholder="Personalise your request (Optional)" maxlength="120"></textarea>
+                  <div class="char-count"><span id="msgCount">0</span>/120</div>
+                  <p class="hint">What you write here will also show up in your DM if you become friends.</p>
+                </div>
+
+                <div class="other-places">
+                  <h3>Other Places to Make Friends</h3>
+                  <p>Don't have a username on hand? Check out our list of public servers that includes everything from gaming to cooking, music, anime and more.</p>
+                  <button class="explore-btn" type="button">
+                    <i class="fa-solid fa-compass"></i>
+                    Explore Discoverable Servers
+                  </button>
+                </div>
+              </div>
+
+              <div id="view-online" class="friend-list-section" hidden>
+                <div class="section-header">Online - <span id="onlineCount">0</span></div>
+                <div id="onlineList"></div>
+                <div class="empty-friends" id="onlineEmpty">
+                  <i class="fa-solid fa-ghost"></i>
+                  <h3>No one's around</h3>
+                  <p>When friends come online, they will show up here.</p>
+                </div>
+              </div>
+
+              <div id="view-all" class="friend-list-section" hidden>
+                <div class="section-header">All Friends - <span id="allCount">0</span></div>
+                <div id="allList"></div>
+                <div class="empty-friends" id="allEmpty">
+                  <i class="fa-solid fa-user-group"></i>
+                  <h3>No friends yet</h3>
+                  <p>Add some friends to get started.</p>
+                </div>
+              </div>
+
+              <div id="view-pending" class="friend-list-section" hidden>
+                <div class="section-header">Pending - <span id="pendingCount">0</span></div>
+                <div id="pendingList"></div>
+                <div class="empty-friends" id="pendingEmpty">
+                  <i class="fa-solid fa-inbox"></i>
+                  <h3>No pending requests</h3>
+                  <p>Friend requests will appear here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-shop">
+          <div class="empty-friends" style="flex:1">
+            <i class="fa-solid fa-store"></i>
+            <h3>Shop</h3>
+            <p>Coming soon.</p>
+          </div>
+        </section>
+
+        <section class="page" id="page-quests">
+          <div class="empty-friends" style="flex:1">
+            <i class="fa-solid fa-trophy"></i>
+            <h3>Quests</h3>
+            <p>Coming soon.</p>
+          </div>
+        </section>
+
+        <section class="page" id="page-dm">
+          <div class="message-list" id="messageList"></div>
+          <form class="composer" id="composer">
+            <input type="text" id="messageInput" maxlength="2000" autocomplete="off" aria-label="Message" />
+            <button type="submit" class="btn" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+        </section>
+
+        <aside class="right-panel" id="activeNow">
+          <div class="panel-header">Active Now</div>
+          <div class="panel-body" id="activeNowBody">
+            <div class="empty-state" id="activeNowEmpty">
+              <h3>It's quiet for now...</h3>
+              <p>When friends are online, we will show them here.</p>
+            </div>
+            <div id="activeNowList"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay">
+    <nav class="settings-nav">
+      <div class="profile-card" data-setting="account">
+        <img src="assets/Logo-P.png" alt="" id="settingsAvatar" />
+        <div class="text">
+          <div class="name" id="settingsName"></div>
+          <div class="sub">Edit Profiles</div>
+        </div>
+      </div>
+
+      <div class="category">User Settings</div>
+      <div class="item active" data-setting="account"><i class="fa-solid fa-user"></i> Account</div>
+      <div class="item" data-setting="profiles"><i class="fa-solid fa-id-card"></i> Profiles</div>
+      <div class="item" data-setting="privacy"><i class="fa-solid fa-shield-halved"></i> Privacy &amp; Safety</div>
+      <div class="item" data-setting="connections"><i class="fa-solid fa-link"></i> Connections</div>
+      <div class="item" data-setting="blocked"><i class="fa-solid fa-ban"></i> Blocked Users</div>
+      <div class="item" data-setting="notifications"><i class="fa-solid fa-bell"></i> Notifications</div>
+
+      <div class="category">App Settings</div>
+      <div class="item" data-setting="appearance"><i class="fa-solid fa-palette"></i> Appearance</div>
+      <div class="item" data-setting="accessibility"><i class="fa-solid fa-universal-access"></i> Accessibility</div>
+      <div class="item" data-setting="voice"><i class="fa-solid fa-microphone"></i> Voice &amp; Video</div>
+
+      <div class="divider"></div>
+      <div class="item" data-setting="logout" style="color:var(--text-danger)"><i class="fa-solid fa-right-from-bracket"></i> Log Out</div>
+    </nav>
+
+    <div class="settings-content">
+      <button class="close-btn" id="closeSettings" title="Close"><i class="fa-solid fa-xmark"></i></button>
+
+      <div class="settings-inner">
+        <div id="panel-account">
+          <h1>My Account</h1>
+          <div class="settings-section">
+            <h2>Account Info</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Username</div>
+              </div>
+              <div class="value"><span id="accountUsername"></span><button class="edit-btn" type="button" id="editUsernameBtn">Edit</button></div>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Email</div>
+              </div>
+              <div class="value"><span class="masked" id="accountEmail"></span><button class="edit-btn" type="button" id="revealEmail">Reveal</button><button class="edit-btn" type="button" id="editEmail">Edit</button></div>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Phone Number</div>
+              </div>
+              <div class="value"><span class="masked" id="accountPhone"></span><button class="edit-btn" type="button" id="revealPhone">Reveal</button><button class="edit-btn" type="button" id="editPhone">Edit</button></div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2>Password &amp; Security</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Password</div>
+              </div>
+              <div class="value"><button class="edit-btn" type="button" id="editPassword">Edit</button></div>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Multi-Factor Authentication</div>
+                <div class="desc">Protect your account with an authenticator app</div>
+              </div>
+              <div class="value"><span id="mfaStatus"></span><button class="edit-btn" type="button" id="mfaBtn">Enable</button></div>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Logged-in Devices</div>
+                <div class="desc">End every session except this one</div>
+              </div>
+              <div class="value"><button class="edit-btn" type="button" id="signOutOthers">Sign out others</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-profiles" hidden>
+          <h1>Profiles</h1>
+          <div class="profile-edit-layout">
+            <div class="profile-edit-form">
+              <div class="settings-section compact avatar-section">
+                <h2>Avatar</h2>
+                <div class="avatar-hover-edit" id="changeAvatarBtn" title="Change Avatar" tabindex="0" role="button">
+                  <img src="assets/Logo-P.png" alt="" id="editAvatarPreview" />
+                  <div class="hover-icon"><i class="fa-solid fa-camera"></i></div>
+                </div>
+                <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+              </div>
+
+              <div class="settings-section compact">
+                <h2>About You</h2>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="editDisplayName">Display Name</label>
+                    <input type="text" id="editDisplayName" maxlength="32" />
+                  </div>
+                  <div class="form-group">
+                    <label for="editUsername">Username</label>
+                    <input type="text" id="editUsername" maxlength="32" />
+                  </div>
+                  <div class="form-group">
+                    <label for="editNickname">Nickname</label>
+                    <input type="text" id="editNickname" maxlength="32" placeholder="Optional" />
+                  </div>
+                  <div class="form-group">
+                    <label for="editPronouns">Pronouns</label>
+                    <input type="text" id="editPronouns" maxlength="40" placeholder="they/them" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="editBio">Bio</label>
+                  <textarea id="editBio" maxlength="190" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="editCustomStatus">Custom Status</label>
+                  <input type="text" id="editCustomStatus" maxlength="60" placeholder="What are you up to?" />
+                </div>
+                <div class="form-group">
+                  <label>Games</label>
+                  <div class="game-picker" id="gamePicker">
+                    <button type="button" class="game-chip" data-game="Roblox">Roblox</button>
+                    <button type="button" class="game-chip" data-game="Minecraft">Minecraft</button>
+                    <button type="button" class="game-chip" data-game="Fortnite">Fortnite</button>
+                    <button type="button" class="game-chip" data-game="Rocket League">Rocket League</button>
+                    <button type="button" class="game-chip" data-game="Forza Horizon 5">Forza Horizon 5</button>
+                    <button type="button" class="game-chip" data-game="Valorant">Valorant</button>
+                    <button type="button" class="game-chip" data-game="GTA V">GTA V</button>
+                    <button type="button" class="game-chip" data-game="Apex Legends">Apex Legends</button>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn" type="button" id="saveProfileEdit">Save Changes</button>
+            </div>
+
+            <div class="profile-live-preview">
+              <div class="preview-label">Preview</div>
+              <div class="profile-card-panel preview-card">
+                <div class="banner"></div>
+                <div class="avatar-area">
+                  <div class="big-avatar">
+                    <img src="assets/Logo-P.png" alt="" id="previewAvatar" />
+                    <div class="status" id="previewStatusDot"></div>
+                  </div>
+                </div>
+                <div class="body">
+                  <div class="display-name" id="previewDisplay"></div>
+                  <div class="username">
+                    <span id="previewUsername"></span>
+                    <span class="add-pronouns" id="previewPronouns"></span>
+                  </div>
+                  <div class="section">
+                    <div class="label">Bio</div>
+                    <div class="value" id="previewBio"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-privacy" hidden>
+          <h1>Privacy &amp; Safety</h1>
+          <div class="settings-section">
+            <h2>Safe Direct Messaging</h2>
+            <p class="section-note">Your choice is saved, but message scanning isn't built yet.</p>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Keep me safe</div>
+                <div class="desc">Scan direct messages from everyone</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-scan="safe"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">My friends are nice</div>
+                <div class="desc">Scan direct messages from everyone unless they are a friend</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-scan="friends"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Do not scan</div>
+                <div class="desc">Direct messages will not be scanned for explicit content</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-scan="off"></button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h2>Server Privacy Defaults</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Allow direct messages from server members</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="server_dms"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-connections" hidden>
+          <h1>Connections</h1>
+          <div class="settings-section">
+            <h2>Connected Accounts</h2>
+            <div id="connectionList"></div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Link accounts</div>
+                <div class="desc">Connect your accounts to show them on your profile</div>
+              </div>
+              <div class="value">
+                <button class="edit-btn" type="button" id="addConnectionBtn">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-blocked" hidden>
+          <h1>Blocked Users</h1>
+          <div class="settings-section">
+            <h2>Blocked List</h2>
+            <div id="settingsBlockedList">
+              <div class="settings-row">
+                <div class="label">
+                  <div class="title">No blocked users</div>
+                  <div class="desc">Users you block will appear here</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h2>Block a User</h2>
+            <div class="form-group">
+              <label for="blockUsername">Username</label>
+              <div class="inline">
+                <input type="text" id="blockUsername" maxlength="32" placeholder="Enter a username" autocomplete="off" />
+                <button class="btn danger" type="button" id="blockUserBtn">Block</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-notifications" hidden>
+          <h1>Notifications</h1>
+          <div class="settings-section">
+            <h2>Enable Desktop Notifications</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Enable Desktop Notifications</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="desktop_notifications"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Enable Unread Message Badge</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="unread_badge"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-appearance" hidden>
+          <h1>Appearance</h1>
+          <div class="settings-section">
+            <h2>Theme</h2>
+            <div class="theme-grid">
+              <div class="theme-swatch active" data-theme="purple">
+                <div class="preview purple"></div>
+                <span>Purple</span>
+              </div>
+              <div class="theme-swatch" data-theme="blue">
+                <div class="preview blue"></div>
+                <span>Blurple</span>
+              </div>
+              <div class="theme-swatch" data-theme="green">
+                <div class="preview green"></div>
+                <span>Green</span>
+              </div>
+              <div class="theme-swatch" data-theme="rose">
+                <div class="preview rose"></div>
+                <span>Rose</span>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h2>Chat</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Show avatars in chat</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="chat_avatars"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Group messages from the same user</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="group_messages"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-accessibility" hidden>
+          <h1>Accessibility</h1>
+          <div class="settings-section">
+            <h2>Under Development</h2>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Accessibility options</div>
+                <div class="desc">These settings are under development and will be available soon.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-voice" hidden>
+          <h1>Voice &amp; Video</h1>
+          <div class="settings-section">
+            <h2>Devices</h2>
+            <div class="form-group">
+              <label for="inputDevice">Input Device</label>
+              <select id="inputDevice"></select>
+            </div>
+            <div class="form-group">
+              <label for="outputDevice">Output Device</label>
+              <select id="outputDevice"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-modal" id="profileModal">
+    <div class="profile-card-panel">
+      <div class="banner">
+        <button class="edit" type="button" title="Edit Profile" id="profileEditBtn"><i class="fa-solid fa-pen"></i></button>
+      </div>
+      <div class="avatar-area">
+        <div class="big-avatar">
+          <img src="assets/Logo-P.png" alt="" id="profileAvatar" />
+          <div class="status" id="profileStatusDot"></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="display-name" id="profileDisplay"></div>
+        <div class="username">
+          <span id="profileUsername"></span>
+          <span class="add-pronouns" id="profilePronouns"></span>
+        </div>
+        <div class="custom-status" id="profileCustom"></div>
+        <div class="actions" id="profileActions">
+          <button class="msg-btn" type="button" id="profileMessage"><i class="fa-solid fa-comment"></i> Message</button>
+          <button class="icon-btn" type="button" id="profileMore" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button>
+        </div>
+        <div class="section" id="statusSection">
+          <div class="label">Status</div>
+          <div class="status-grid">
+            <button type="button" class="status-option" data-status="online"><span class="dot online"></span>Online</button>
+            <button type="button" class="status-option" data-status="idle"><span class="dot idle"></span>Idle</button>
+            <button type="button" class="status-option" data-status="dnd"><span class="dot dnd"></span>Do Not Disturb</button>
+            <button type="button" class="status-option" data-status="invisible"><span class="dot invisible"></span>Invisible</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="label">Bio</div>
+          <div class="value" id="profileBioText"></div>
+        </div>
+        <div class="section">
+          <div class="label">Games</div>
+          <div class="games" id="profileGames"></div>
+        </div>
+        <div class="section">
+          <div class="label">Member Since</div>
+          <div class="value" id="profileSince"></div>
+        </div>
+        <div class="section">
+          <div class="label">Connections</div>
+          <div class="value" id="profileConnections"></div>
+        </div>
+        <div class="section" id="noteSection">
+          <div class="label">Note (only visible to you)</div>
+          <textarea class="note" id="profileNote" maxlength="256" rows="2" placeholder="Click to add a note"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="dialog">
+    <form id="dialogForm">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <div id="dialogFields"></div>
+      <p class="form-error" id="dialogError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="dialogCancel">Cancel</button>
+        <button type="submit" class="btn" id="dialogOk">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

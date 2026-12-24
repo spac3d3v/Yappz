@@ -1,0 +1,235 @@
+body {
+  overflow: auto;
+  background: var(--bg-secondary);
+  font-size: 15px;
+}
+
+.landing {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.landing-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 48px;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.25), transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(235, 69, 158, 0.12), transparent 50%),
+    var(--bg-secondary);
+}
+
+.landing-left .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.landing-left .brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.landing-left .brand span {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.landing-left h1 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.landing-left .subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 360px;
+  line-height: 1.5;
+}
+
+.landing-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 40px;
+  background: var(--bg-primary);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-med);
+}
+
+.auth-card h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.auth-card .field {
+  margin-bottom: 14px;
+}
+
+.auth-card .field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.auth-card .field input,
+.auth-card .field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-normal);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  appearance: none;
+}
+
+.auth-card .field input:focus,
+.auth-card .field select:focus {
+  border-color: var(--primary);
+}
+
+.auth-card .field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a09aad' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.dob-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1fr;
+  gap: 8px;
+}
+
+.primary-btn {
+  width: 100%;
+  height: 42px;
+  margin-top: 8px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.12s ease;
+}
+
+.primary-btn:hover {
+  background: var(--primary-hover);
+}
+
+.switch {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.switch button {
+  color: var(--text-link);
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.switch button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .landing {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-left {
+    min-height: auto;
+    padding: 32px 24px 16px;
+  }
+
+  .landing-left h1 {
+    font-size: 28px;
+  }
+
+  .landing-right {
+    align-items: flex-start;
+    padding: 16px 24px 40px;
+  }
+
+  .auth-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-left {
+    padding: 24px 16px 12px;
+  }
+
+  .landing-left h1 {
+    font-size: 24px;
+  }
+
+  .landing-right {
+    padding: 12px 16px 32px;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+
+  .dob-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* base.css locks scrolling for the app; this page has to scroll. */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.form-msg {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-danger);
+  text-align: center;
+}
+
+.form-msg:empty {
+  display: none;
+}
+
+.form-msg.ok {
+  color: var(--text-positive);
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

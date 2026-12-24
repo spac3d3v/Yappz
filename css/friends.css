@@ -1,0 +1,479 @@
+.friends-page {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.friends-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 32px 40px;
+  max-width: 100%;
+}
+
+.friends-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0;
+}
+
+.friends-tabs .tab {
+  height: 36px;
+  padding: 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--interactive-normal);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.1s ease;
+}
+
+.friends-tabs .tab:hover {
+  color: var(--interactive-hover);
+}
+
+.friends-tabs .tab.active {
+  color: var(--interactive-active);
+  border-bottom-color: var(--interactive-active);
+}
+
+.friends-tabs .add-friend-btn {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.1s ease;
+}
+
+.friends-tabs .add-friend-btn:hover {
+  background: var(--primary-hover);
+}
+
+.friends-tabs .add-friend-btn.active {
+  background: transparent;
+  color: var(--text-normal);
+  border: 1px solid var(--border-strong);
+}
+
+.add-friend-section {
+  max-width: min(720px, 100%);
+  width: 100%;
+}
+
+.add-friend-section h2 {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.add-friend-section .desc {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.add-friend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.add-friend-form .input-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 4px 4px 4px 12px;
+  transition: border-color 0.15s ease;
+  min-width: 0;
+}
+
+.add-friend-form .input-row:focus-within {
+  border-color: var(--primary);
+}
+
+.add-friend-form input[type="text"] {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 40px;
+  background: transparent;
+  border: none;
+  color: var(--text-normal);
+  font-size: 16px;
+  outline: none;
+}
+
+.add-friend-form input[type="text"]::placeholder {
+  color: var(--text-faint);
+}
+
+.add-friend-form .send-btn {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.1s ease, opacity 0.1s ease;
+}
+
+.add-friend-form .send-btn:hover {
+  background: var(--primary-hover);
+}
+
+.add-friend-form .send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-friend-form textarea {
+  width: 100%;
+  min-height: 80px;
+  max-height: 160px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-normal);
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.add-friend-form textarea:focus {
+  border-color: var(--primary);
+}
+
+.add-friend-form textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.add-friend-form .char-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: -4px;
+}
+
+.add-friend-form .hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.other-places {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.other-places h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.other-places p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.45;
+  max-width: 560px;
+}
+
+.other-places .explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-normal);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.1s ease;
+}
+
+.other-places .explore-btn:hover {
+  background: var(--bg-elevated);
+}
+
+.other-places .explore-btn i {
+  color: var(--primary);
+}
+
+.friend-list-section {
+  max-width: 100%;
+}
+
+.friend-list-section .section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.friend-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border-top: 1px solid var(--border-subtle);
+  transition: background 0.1s ease;
+  cursor: pointer;
+}
+
+.friend-card:first-of-type {
+  border-top: none;
+}
+
+.friend-card:hover {
+  background: var(--bg-modifier-hover);
+}
+
+.friend-card .avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.friend-card .avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.friend-card .meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.friend-card .meta .name {
+  font-weight: 600;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-card .meta .sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-card .actions {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.friend-card:hover .actions {
+  opacity: 1;
+}
+
+.friend-card .actions button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  color: var(--interactive-normal);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.friend-card .actions button:hover {
+  background: var(--bg-elevated);
+  color: var(--interactive-hover);
+}
+
+.empty-friends {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-friends i {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.empty-friends h3 {
+  color: var(--text-normal);
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.empty-friends p {
+  font-size: 14px;
+  max-width: 360px;
+  line-height: 1.5;
+}
+
+.mascot {
+  position: absolute;
+  right: 40px;
+  top: 80px;
+  width: 140px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .friends-main {
+    padding: 16px 24px 32px;
+  }
+
+  .add-friend-section {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .mascot {
+    display: none;
+  }
+
+  .friends-main {
+    padding: 16px 20px 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .friends-main {
+    padding: 14px 14px 28px;
+  }
+
+  .add-friend-section h2 {
+    font-size: 14px;
+  }
+
+  .add-friend-section .desc {
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  .add-friend-form .input-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .add-friend-form input[type="text"] {
+    height: 38px;
+    width: 100%;
+    font-size: 15px;
+  }
+
+  .add-friend-form .send-btn {
+    width: 100%;
+    height: 36px;
+  }
+
+  .add-friend-form textarea {
+    min-height: 72px;
+    font-size: 14px;
+  }
+
+  .other-places {
+    margin-top: 28px;
+    padding-top: 18px;
+  }
+
+  .other-places h3 {
+    font-size: 15px;
+  }
+
+  .other-places p {
+    font-size: 13px;
+  }
+
+  .other-places .explore-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .friend-card .actions {
+    opacity: 1;
+  }
+
+  .empty-friends {
+    padding: 40px 16px;
+  }
+
+  .empty-friends i {
+    font-size: 48px;
+  }
+
+  .empty-friends h3 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .friends-main {
+    padding: 12px 12px 24px;
+  }
+
+  .add-friend-form .input-row {
+    padding: 6px;
+  }
+}
+
+.friend-card .actions button[data-act="accept"]:hover { color: var(--text-positive); }
+.friend-card .actions button[data-act="decline"]:hover,
+.friend-card .actions button[data-act="cancel"]:hover { color: var(--text-danger); }
+
+.friend-card:focus-within .actions,
+.friend-card.pending .actions { opacity: 1; }
+
+@media (hover: none) {
+  .friend-card .actions { opacity: 1; }
+}
+
+/* In the stacked phone layout, flex-basis was becoming a 140px-tall input. */
+@media (max-width: 640px) {
+  .add-friend-form input[type="text"] { flex: 0 0 auto; }
+  .add-friend-form .send-btn { flex: 0 0 auto; }
+}
