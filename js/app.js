@@ -269,6 +269,14 @@
     }
   }
 
+  // Add one message without downloading the whole conversation again.
+  function addMessage(m) {
+    const other = m.sender_id === uid ? m.recipient_id : m.sender_id;
+    if (other !== state.dm || state.messages.some((x) => x.id === m.id)) return;
+    state.messages.push(m);
+    renderMessages();
+  }
+
   function renderMessages() {
     const box = $("#messageList");
     const other = byId(state.dm);
@@ -287,7 +295,7 @@
         '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
         '<div class="text">' + escapeHtml(m.content) + "</div></div>" +
-        (mine ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
+        (mine && !String(m.id).startsWith("tmp") ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
         "</div>";
     }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
     if (nearBottom) box.scrollTop = box.scrollHeight;
@@ -599,15 +607,21 @@
       const content = box.value.trim();
       if (!content || !state.dm) return;
       box.value = "";
+      const to = state.dm;
+      const temp = { id: "tmp" + Date.now() + Math.random(), sender_id: uid, recipient_id: to, content, created_at: new Date().toISOString() };
+      addMessage(temp);
+      $("#messageList").scrollTop = $("#messageList").scrollHeight;
       try {
-        await run(sb.from("messages").insert({ sender_id: uid, recipient_id: state.dm, content }));
+        const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content }).select().single());
+        state.messages = state.messages.filter((m) => m !== temp);
+        addMessage(saved);
+        await refresh();
       } catch (err) {
-        box.value = content;
+        state.messages = state.messages.filter((m) => m !== temp);
+        renderMessages();
+        if (!box.value) box.value = content;
         throw err;
       }
-      await loadMessages();
-      $("#messageList").scrollTop = $("#messageList").scrollHeight;
-      await refresh();
     });
     on("#messageList", "click", async (e) => {
       const btn = e.target.closest("[data-delete]");
@@ -731,9 +745,13 @@
 
   // ---------- live updates ----------
   function onNewMessage({ new: m }) {
-    refresh().then(() => {
-      if (m.sender_id === state.dm || m.recipient_id === state.dm) loadMessages();
+    addMessage(m);
+    refresh().then(async () => {
       const viewing = !document.hidden && m.sender_id === state.dm && $("#page-dm").classList.contains("active");
+      if (viewing && m.recipient_id === uid) {
+        await run(sb.rpc("mark_read", { other_id: m.sender_id }));
+        await refresh();
+      }
       if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
           "Notification" in window && Notification.permission === "granted") {
         const from = byId(m.sender_id);
@@ -752,6 +770,7 @@
     // heartbeat + catch anything realtime doesn't send (status changes, removals, deletes)
     const beat = async () => {
       await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
+      if (document.hidden) return;
       await refresh();
       if ($("#page-dm").classList.contains("active")) await loadMessages();
     };

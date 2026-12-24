@@ -7,15 +7,11 @@ Static site (HTML/CSS/JS) backed by Supabase project `tkqerrwejkluhhvgeixy` (Lon
     python3 -m http.server 3000
 Then open http://localhost:3000/landing.html
 
-## One dashboard setting before friends can sign up
-Supabase turns on email confirmation by default, and its built-in mail service only
-delivers to your own organisation's members, a couple of emails per hour.
-Either:
-- Authentication -> Sign In / Providers -> Email -> turn off "Confirm email", or
-- add your own SMTP provider under Authentication -> Emails.
-
-When you host the site, set Authentication -> URL Configuration -> Site URL to
-`https://your-domain/landing.html` and add it to the redirect list.
+## Sign-up
+The `signup` Edge Function creates accounts that work immediately and sends no email, so the
+built-in mail limit doesn't apply. Email addresses are therefore **not verified**.
+Sign-up is limited to 10 per IP address and 200 in total each hour.
+Changing an email address still sends a message and needs your own SMTP provider to be reliable.
 
 ## What's in Supabase
 - `supabase/migrations/001_init.sql` - tables, row level security, functions, avatar bucket (already applied)
