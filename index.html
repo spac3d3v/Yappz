@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/friends.css" />
   <link rel="stylesheet" href="css/settings.css" />
+  <link rel="stylesheet" href="css/extras.css" />
   <link rel="stylesheet" href="css/profile.css" />
 </head>
 <body>
@@ -75,6 +76,10 @@
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
         <i class="page-icon fa-solid fa-user-group" id="topbarIcon"></i>
         <span id="topbarTitle">Friends</span>
+        <div class="call-buttons" id="callButtons" hidden>
+          <button type="button" class="tool" id="voiceCall" title="Voice call" aria-label="Voice call"><i class="fa-solid fa-phone"></i></button>
+          <button type="button" class="tool" id="videoCall" title="Video call" aria-label="Video call"><i class="fa-solid fa-video"></i></button>
+        </div>
         <div class="divider" id="topbarDivider"></div>
         <div class="tabs" id="friendsTabs">
           <button class="tab active" data-tab="add" data-tooltip="Add Friend"><i class="fa-solid fa-user-plus"></i></button>
@@ -163,8 +168,13 @@
 
         <section class="page" id="page-dm">
           <div class="message-list" id="messageList"></div>
+          <div class="picker" id="picker" hidden><div id="pickerBody"></div></div>
           <form class="composer" id="composer">
+            <button type="button" class="tool" id="attachBtn" title="Send an image" aria-label="Send an image"><i class="fa-solid fa-circle-plus"></i></button>
+            <input type="file" id="chatFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
             <input type="text" id="messageInput" maxlength="2000" autocomplete="off" aria-label="Message" />
+            <button type="button" class="tool gif-label" id="gifBtn" title="GIFs" aria-label="GIFs">GIF</button>
+            <button type="button" class="tool" id="emojiBtn" title="Emoji" aria-label="Emoji"><i class="fa-regular fa-face-smile"></i></button>
             <button type="submit" class="btn" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
           </form>
         </section>
@@ -209,6 +219,7 @@
       <div class="item" data-setting="voice"><i class="fa-solid fa-microphone"></i> Voice &amp; Video</div>
 
       <div class="divider"></div>
+      <div class="item" data-setting="admin" id="adminNav" hidden><i class="fa-solid fa-crown"></i> Admin</div>
       <div class="item" data-setting="logout" style="color:var(--text-danger)"><i class="fa-solid fa-right-from-bracket"></i> Log Out</div>
     </nav>
 
@@ -514,6 +525,12 @@
           </div>
         </div>
 
+        <div id="panel-admin" hidden>
+          <h1>Admin</h1>
+          <div class="settings-section"><h2>Users</h2><input id="adminSearch" placeholder="Search by name" aria-label="Search users" /><div id="adminUsers"></div></div>
+          <div class="settings-section"><h2>Reports</h2><div id="adminReports"></div></div>
+        </div>
+
         <div id="panel-legal" hidden>
           <h1>Rules &amp; Privacy</h1>
           <div class="settings-section">
@@ -538,6 +555,19 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="call" id="call" hidden>
+    <div class="call-head"><strong id="callName"></strong><span id="callState"></span></div>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div class="call-controls">
+      <button type="button" id="callAccept" title="Accept" aria-label="Accept"><i class="fa-solid fa-phone"></i></button>
+      <button type="button" id="callMic" title="Mute" aria-label="Mute"><i class="fa-solid fa-microphone"></i></button>
+      <button type="button" id="callCam" title="Camera" aria-label="Camera"><i class="fa-solid fa-video"></i></button>
+      <button type="button" id="callScreen" title="Share screen" aria-label="Share screen"><i class="fa-solid fa-display"></i></button>
+      <button type="button" id="callEnd" title="Hang up" aria-label="Hang up"><i class="fa-solid fa-phone-slash"></i></button>
     </div>
   </div>
 
@@ -624,6 +654,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/calls.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

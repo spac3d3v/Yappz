@@ -28,7 +28,7 @@
   const uid = session.user.id;
   const state = {
     email: session.user.email,
-    me: null, settings: null, standing: null, presence: "online",
+    me: null, roles: {}, settings: null, standing: null, presence: "online",
     social: [], messages: [], dm: null, profileOf: null,
     reveal: { email: false, phone: false },
     muted: false, deafened: false
@@ -68,6 +68,59 @@
   }
 
   const savePref = (key, value) => saveSettings({ prefs: { ...state.settings.prefs, [key]: value } });
+
+  // ---------- ranks ----------
+  const RANKS = { owner: ["fa-crown", "Owner"], admin: ["fa-shield-halved", "Admin"], mod: ["fa-gavel", "Moderator"] };
+  function rankIcon(id) {
+    const r = state.roles[id];
+    return r ? '<i class="rank ' + r + " fa-solid " + RANKS[r][0] + '" title="' + RANKS[r][1] + '" aria-label="' + RANKS[r][1] + '"></i>' : "";
+  }
+
+  async function loadRoles() {
+    const data = await run(sb.from("user_roles").select("*"));
+    state.roles = Object.fromEntries(data.map((r) => [r.user_id, r.role]));
+  }
+
+  // uploaded chat images are private, so each one needs a temporary link
+  const signed = new Map();
+  async function showUploads() {
+    for (const img of $$("#messageList img[data-file]:not([src])")) {
+      const path = img.dataset.file;
+      let hit = signed.get(path);
+      if (!hit || Date.now() - hit.at > 3000000) {
+        const { data } = await sb.storage.from("chat").createSignedUrl(path, 3600);
+        if (!data) continue;
+        signed.set(path, (hit = { url: data.signedUrl, at: Date.now() }));
+      }
+      img.src = hit.url;
+    }
+  }
+
+  function messageBody(m) {
+    const path = m.content.startsWith("yappz-file:") ? m.content.slice(11) : "";
+    // only show files that belong to the person who sent this message to this recipient
+    if (path.startsWith(m.sender_id + "/" + m.recipient_id + "/") && /^[\w./-]+$/.test(path)) {
+      const hit = signed.get(path);
+      return '<img class="upload" data-file="' + path + '" alt="Image"' + (hit ? ' src="' + escapeHtml(hit.url) + '"' : "") + " />";
+    }
+    return formatText(m.content);
+  }
+
+  async function sendMessage(content, to = state.dm) {
+    const temp = { id: "tmp" + Date.now() + Math.random(), sender_id: uid, recipient_id: to, content, created_at: new Date().toISOString() };
+    addMessage(temp);
+    $("#messageList").scrollTop = $("#messageList").scrollHeight;
+    try {
+      const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content }).select().single());
+      state.messages = state.messages.filter((m) => m !== temp);
+      addMessage(saved);
+      await refresh();
+    } catch (err) {
+      state.messages = state.messages.filter((m) => m !== temp);
+      renderMessages();
+      throw err;
+    }
+  }
 
   // ---------- links and GIFs ----------
   // Only these sites are loaded automatically; any other link is just a link.
@@ -163,7 +216,7 @@
     const p = state.me;
     const src = avatarUrl(p.avatar_path);
     ["#userAvatar", "#settingsAvatar", "#editAvatarPreview", "#previewAvatar"].forEach((s) => ($(s).src = src));
-    $("#userDisplayName").textContent = p.display_name;
+    $("#userDisplayName").innerHTML = escapeHtml(p.display_name) + rankIcon(uid);
     $("#settingsName").textContent = p.display_name;
     $("#accountUsername").textContent = p.username;
     $("#userStatusText").textContent = p.custom_status || STATUS[state.presence];
@@ -215,7 +268,7 @@
   function userRow(f, className, sub, actions = "") {
     return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
       '" alt="" /><div class="status-indicator ' + f.status + '"></div></div><div class="meta"><div class="name">' +
-      escapeHtml(f.display_name) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
+      escapeHtml(f.display_name) + rankIcon(f.id) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
   }
 
   const action = (act, icon, title) =>
@@ -262,7 +315,7 @@
     $("#dmList").innerHTML = list.map((f) =>
       '<div class="dm-item' + (state.dm === f.id && $("#page-dm").classList.contains("active") ? " active" : "") + '" data-user="' + f.id + '" tabindex="0">' +
       '<div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) + '" alt="" /><div class="status-indicator ' + f.status + '"></div></div>' +
-      '<div class="name">' + escapeHtml(f.display_name) + "</div>" +
+      '<div class="name">' + escapeHtml(f.display_name) + rankIcon(f.id) + "</div>" +
       (badge && f.unread ? '<span class="badge">' + Math.min(f.unread, 99) + "</span>" : "") + "</div>"
     ).join("");
     const total = friends().reduce((n, f) => n + Number(f.unread), 0);
@@ -274,7 +327,9 @@
     const mine = ++refreshRun;
     const data = await run(sb.rpc("get_social"));
     if (mine !== refreshRun) return;
+    await loadRoles();
     state.social = data;
+    renderMe();
     renderLists();
     renderDmList();
     if (state.dm && byId(state.dm)?.relation !== "friend") {
@@ -296,6 +351,8 @@
     $("#topbarIcon").className = "page-icon fa-solid " + PAGES[page][0];
     $("#topbarTitle").textContent = page === "dm" ? byId(state.dm)?.display_name || "" : PAGES[page][1];
     $("#friendsTabs").hidden = page !== "friends";
+    $("#callButtons").hidden = page !== "dm";
+    $("#picker").hidden = true;
     $("#topbarDivider").hidden = page !== "friends";
     $("#activeNow").hidden = page !== "friends";
     closeSidebar();
@@ -346,13 +403,14 @@
       previous = m;
       return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + '">' +
         (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
-        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) +
+        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) + rankIcon(m.sender_id) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
-        '<div class="text">' + formatText(m.content) + "</div></div>" +
+        '<div class="text">' + messageBody(m) + "</div></div>" +
         (mine && !String(m.id).startsWith("tmp") ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
         "</div>";
     }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
     if (nearBottom) box.scrollTop = box.scrollHeight;
+    showUploads().then(() => { if (nearBottom) box.scrollTop = box.scrollHeight; });
   }
 
   async function openDm(id) {
@@ -377,7 +435,7 @@
     const status = own ? state.presence : p.status;
     $("#profileAvatar").src = avatarUrl(p.avatar_path);
     $("#profileStatusDot").className = "status " + status;
-    $("#profileDisplay").textContent = p.display_name;
+    $("#profileDisplay").innerHTML = escapeHtml(p.display_name) + rankIcon(id);
     $("#profileUsername").textContent = p.username;
     $("#profilePronouns").textContent = p.pronouns ? " · " + p.pronouns : own ? " · Add pronouns" : "";
     $("#profileCustom").textContent = p.custom_status;
@@ -668,18 +726,9 @@
       const content = box.value.trim();
       if (!content || !state.dm) return;
       box.value = "";
-      const to = state.dm;
-      const temp = { id: "tmp" + Date.now() + Math.random(), sender_id: uid, recipient_id: to, content, created_at: new Date().toISOString() };
-      addMessage(temp);
-      $("#messageList").scrollTop = $("#messageList").scrollHeight;
       try {
-        const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content }).select().single());
-        state.messages = state.messages.filter((m) => m !== temp);
-        addMessage(saved);
-        await refresh();
+        await sendMessage(content);
       } catch (err) {
-        state.messages = state.messages.filter((m) => m !== temp);
-        renderMessages();
         if (!box.value) box.value = content;
         throw err;
       }
@@ -687,7 +736,9 @@
     on("#messageList", "click", async (e) => {
       const btn = e.target.closest("[data-delete]");
       if (!btn) return;
+      const gone = state.messages.find((m) => String(m.id) === btn.dataset.delete);
       await run(sb.from("messages").delete().eq("id", btn.dataset.delete));
+      if (gone?.content.startsWith("yappz-file:" + uid + "/")) await sb.storage.from("chat").remove([gone.content.slice(11)]);
       await loadMessages();
       await refresh();
     });
@@ -844,7 +895,7 @@
       if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
           "Notification" in window && Notification.permission === "granted") {
         const from = byId(m.sender_id);
-        new Notification(from?.display_name || "New message", { body: m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
+        new Notification(from?.display_name || "New message", { body: m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
       }
     });
   }
@@ -858,6 +909,12 @@
 
     // heartbeat + catch anything realtime doesn't send (status changes, removals, deletes)
     const beat = async () => {
+      const kicked = await sb.from("account_standing").select("kicked_at").eq("user_id", uid).maybeSingle();
+      const check = await sb.from("profiles").select("id").eq("id", uid).maybeSingle();
+      if (!kicked.error && !check.error && !check.data) {
+        await sb.auth.signOut({ scope: "local" });
+        return toLanding();
+      }
       await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
       if (document.hidden) return;
       await loadStanding();
@@ -895,4 +952,6 @@
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");
+  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage };
+  window.dispatchEvent(new Event("yappz:ready"));
 })();

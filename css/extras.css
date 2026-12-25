@@ -1,0 +1,40 @@
+.rank { margin-left: 4px; font-size: 0.8em; }
+.rank.owner { color: #f0b232; }
+.rank.admin { color: #f23f43; }
+.rank.mod { color: #23a55a; }
+
+#page-dm { position: relative; }
+#page-dm.dragging::after {
+  content: "Drop images or GIFs to send";
+  position: absolute; inset: 8px; z-index: 20; display: grid; place-items: center;
+  border: 2px dashed var(--primary); border-radius: 12px; background: rgba(0, 0, 0, 0.75); color: #fff; font-weight: 700;
+  pointer-events: none;
+}
+.composer { align-items: center; }
+.tool { width: 34px; height: 40px; flex-shrink: 0; color: var(--interactive-normal); font-size: 17px; }
+.tool:hover { color: var(--primary); }
+.gif-label { font-weight: 800; font-size: 12px; }
+.picker { margin: 0 16px; max-height: 240px; overflow-y: auto; padding: 10px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-secondary); }
+.picker h4 { font-size: 12px; color: var(--text-muted); margin: 6px 0; }
+.emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); }
+.emoji-grid button { font-size: 22px; height: 36px; border-radius: 6px; }
+.emoji-grid button:hover { background: var(--primary-soft); }
+.gif-add { display: flex; gap: 8px; margin-bottom: 10px; }
+.gif-add input { flex: 1; min-width: 0; padding: 0 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-tertiary); }
+.gif-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
+.gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 6px; }
+.message img.upload { display: block; max-width: min(360px, 100%); max-height: 300px; min-height: 40px; border-radius: 8px; margin-top: 4px; }
+
+.call-buttons { display: flex; gap: 4px; margin-left: auto; }
+.call { position: fixed; z-index: 120; right: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); padding: 12px; border: 1px solid var(--border-subtle); border-radius: 14px; background: #111; color: #fff; box-shadow: var(--shadow-med); }
+.call video { width: 100%; max-height: 45dvh; border-radius: 8px; background: #000; }
+.call #localVideo { position: absolute; width: 90px; right: 20px; top: 56px; }
+.call-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.call-controls { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.call-controls button { width: 44px; height: 44px; border-radius: 50%; background: #333; color: #fff; }
+.call-controls button.off { background: #7a2e2e; }
+.call-controls #callAccept { background: #23a55a; }
+.call-controls #callEnd { background: #f23f43; }
+#adminSearch { width: 100%; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-primary); }
+.dialog select { width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); }
+@media (max-width: 520px) { .tool { width: 28px; } .composer { gap: 4px; padding: 8px; } }
