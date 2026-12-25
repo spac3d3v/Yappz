@@ -1,20 +1,35 @@
 {
   "frame": {
-    "gold":   { "name": "Gold ring",   "css": "box-shadow: 0 0 0 3px #f0b232, 0 0 10px #f0b232" },
-    "neon":   { "name": "Neon",        "css": "box-shadow: 0 0 0 3px #22d3ee, 0 0 14px #22d3ee" },
-    "fire":   { "name": "Fire",        "css": "box-shadow: 0 0 0 3px #f97316, 0 -4px 14px #ef4444" },
-    "galaxy": { "name": "Galaxy",      "css": "box-shadow: 0 0 0 3px #a855f7, 0 0 0 6px #3b82f6" }
+    "gold": {"name": "Gold ring", "css": "box-shadow: 0 0 0 3px #f0b232, 0 0 10px #f0b232"},
+    "neon": {"name": "Neon", "css": "box-shadow: 0 0 0 3px #22d3ee, 0 0 14px #22d3ee"},
+    "fire": {"name": "Fire", "css": "box-shadow: 0 0 0 3px #f97316, 0 -4px 14px #ef4444"},
+    "galaxy": {"name": "Galaxy", "css": "box-shadow: 0 0 0 3px #a855f7, 0 0 0 6px #3b82f6"},
+    "ice": {"name": "Ice", "css": "box-shadow: 0 0 0 3px #bae6fd, 0 0 14px #38bdf8"},
+    "emerald": {"name": "Emerald", "css": "box-shadow: 0 0 0 3px #34d399, 0 0 14px #059669"},
+    "rose": {"name": "Rose", "css": "box-shadow: 0 0 0 3px #fb7185, 0 0 14px #e11d48"},
+    "rainbow": {"name": "Rainbow", "css": "box-shadow: 0 0 0 3px #ef4444, 0 0 0 6px #8b5cf6; animation: cos-hue 4s linear infinite"},
+    "pulse": {"name": "Pulse", "css": "box-shadow: 0 0 0 3px var(--primary); animation: cos-pulse 1.6s ease-in-out infinite"},
+    "candycane": {"name": "Candy cane", "css": "border: 3px dashed #ef4444; box-shadow: 0 0 0 3px #fff"}
   },
   "name": {
-    "sunset": { "name": "Sunset",  "css": "background: linear-gradient(90deg,#f97316,#ec4899); -webkit-background-clip: text; color: transparent" },
-    "ocean":  { "name": "Ocean",   "css": "background: linear-gradient(90deg,#22d3ee,#3b82f6); -webkit-background-clip: text; color: transparent" },
-    "gold":   { "name": "Gold",    "css": "color: #f0b232" },
-    "glow":   { "name": "Glow",    "css": "text-shadow: 0 0 8px #a78bfa" }
+    "sunset": {"name": "Sunset", "css": "background: linear-gradient(90deg,#f97316,#ec4899); -webkit-background-clip: text; color: transparent"},
+    "ocean": {"name": "Ocean", "css": "background: linear-gradient(90deg,#22d3ee,#3b82f6); -webkit-background-clip: text; color: transparent"},
+    "gold": {"name": "Gold", "css": "color: #f0b232"},
+    "glow": {"name": "Glow", "css": "text-shadow: 0 0 8px #a78bfa"},
+    "rainbow": {"name": "Rainbow", "css": "background: linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,#ef4444) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cos-slide 4s linear infinite"},
+    "fire": {"name": "Fire", "css": "background: linear-gradient(90deg,#fde047,#f97316,#ef4444); -webkit-background-clip: text; background-clip: text; color: transparent"},
+    "ice": {"name": "Ice", "css": "background: linear-gradient(90deg,#e0f2fe,#38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent"},
+    "matrix": {"name": "Matrix", "css": "color: #4ade80; text-shadow: 0 0 6px #16a34a; font-family: monospace"}
   },
   "banner": {
-    "aurora": { "name": "Aurora",   "css": "background: linear-gradient(135deg,#0f766e,#22d3ee,#7c3aed)" },
-    "lava":   { "name": "Lava",     "css": "background: linear-gradient(135deg,#7f1d1d,#ef4444,#f59e0b)" },
-    "night":  { "name": "Night",    "css": "background: radial-gradient(circle at 20% 30%,#fff 1px,transparent 2px) 0 0/34px 34px, #111827" },
-    "candy":  { "name": "Candy",    "css": "background: repeating-linear-gradient(45deg,#ec4899 0 14px,#8b5cf6 14px 28px)" }
+    "aurora": {"name": "Aurora", "css": "background: linear-gradient(135deg,#0f766e,#22d3ee,#7c3aed)"},
+    "lava": {"name": "Lava", "css": "background: linear-gradient(135deg,#7f1d1d,#ef4444,#f59e0b)"},
+    "night": {"name": "Night", "css": "background: radial-gradient(circle at 20% 30%,#fff 1px,transparent 2px) 0 0/34px 34px, #111827"},
+    "candy": {"name": "Candy", "css": "background: repeating-linear-gradient(45deg,#ec4899 0 14px,#8b5cf6 14px 28px)"},
+    "sunset": {"name": "Sunset", "css": "background: linear-gradient(135deg,#f97316,#ec4899,#6d28d9)"},
+    "ocean": {"name": "Ocean", "css": "background: linear-gradient(180deg,#38bdf8,#1d4ed8,#0f172a)"},
+    "synth": {"name": "Synthwave", "css": "background: repeating-linear-gradient(0deg,transparent 0 9px,#f0abfc55 9px 10px), linear-gradient(180deg,#1e1b4b,#be185d)"},
+    "holo": {"name": "Holographic", "css": "background: linear-gradient(90deg,#a5f3fc,#f5d0fe,#fde68a,#a5f3fc) 0 0/200% 100%; animation: cos-slide 5s linear infinite"},
+    "xmas": {"name": "Christmas", "css": "background: repeating-linear-gradient(45deg,#b91c1c 0 16px,#15803d 16px 32px)"}
   }
 }

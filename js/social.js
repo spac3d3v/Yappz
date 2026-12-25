@@ -88,13 +88,25 @@ window.addEventListener("yappz:ready", async () => {
     sheet.textContent = Object.entries(all).flatMap(([type, items]) =>
       Object.entries(items).filter(([id]) => /^\w+$/.test(id)).map(([id, item]) => target[type]?.(id) + "{" + item.css.replace(/[{}<>]/g, "") + "}")).join("\n");
     document.head.append(sheet);
-    $("#cosmeticPickers").innerHTML = [["frame", "Avatar frame"], ["name", "Name style"], ["banner", "Banner"]].map(([type, label]) =>
-      '<div class="form-group"><label for="cos-' + type + '">' + label + '</label><select id="cos-' + type + '" data-cos="' + type + '"><option value="">None</option>' +
-      Object.entries(all[type] || {}).map(([id, item]) => '<option value="' + esc(id) + '"' + (state.me.cosmetics?.[type] === id ? " selected" : "") + ">" + esc(item.name) + "</option>").join("") +
-      "</select></div>").join("");
-    $("#cosmeticPickers").onchange = async (e) => {
-      await A.saveProfile({ cosmetics: { ...state.me.cosmetics, [e.target.dataset.cos]: e.target.value } });
+    const preview = {
+      frame: (id) => '<span class="pic frame-' + id + '"><img alt="" src="' + esc(A.avatarUrl(state.me.avatar_path)) + '" /></span>',
+      name: (id) => '<span class="sample fx-' + id + '">Aa</span>',
+      banner: (id) => '<span class="banner banner-' + id + '"></span>'
+    };
+    const draw = () => {
+      $("#cosmeticPickers").innerHTML = [["frame", "Avatar frame"], ["name", "Name style"], ["banner", "Banner"]].map(([type, label]) =>
+        '<div class="pick-label">' + label + '</div><div class="tiles">' +
+        [["", { name: "None" }], ...Object.entries(all[type] || {}).filter(([id]) => /^\w+$/.test(id))].map(([id, item]) =>
+          '<button type="button" data-cos="' + type + '" data-id="' + id + '" aria-pressed="' + ((state.me.cosmetics?.[type] || "") === id) + '">' + preview[type](id) + esc(item.name) + "</button>").join("") +
+        "</div>").join("");
+    };
+    draw();
+    $("#cosmeticPickers").onclick = async (e) => {
+      const btn = e.target.closest("[data-cos]");
+      if (!btn) return;
+      await A.saveProfile({ cosmetics: { ...state.me.cosmetics, [btn.dataset.cos]: btn.dataset.id } });
       await A.refresh();
+      draw();
       toast("Saved.");
     };
   } catch {

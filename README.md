@@ -32,5 +32,8 @@ Set `contact` in `js/config.js` so people can ask about their data.
 ## Ranks and calls
 `space` is the Owner; staff tools are under Settings, Admin. Calls are one-to-one and use a public STUN server only, so some networks (strict school or mobile networks) will fail without a TURN relay.
 
+## Appearance
+Themes, gradients, backgrounds and fonts are under Settings, Appearance (`js/looks.js`, `css/looks.css`). The choice is bit-packed into a short code and kept in the browser.
+
 ## Cosmetics
 Add frames, name styles and banners in `assets/cosmetics/cosmetics.json` and push to GitHub. They use no Supabase storage.

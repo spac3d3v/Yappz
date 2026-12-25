@@ -1,0 +1,68 @@
+/* Appearance studio and site-wide styling driven by js/looks.js */
+:root { --primary-2: #6366f1; --grad: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+:root[data-corner="1"] { --radius-xs: 0px; --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 5px; }
+:root[data-corner="2"] { --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 22px; --radius-xl: 28px; }
+:root[data-font="1"] { --font-primary: ui-rounded, "Nunito", "Trebuchet MS", sans-serif; --font-display: var(--font-primary); }
+:root[data-font="2"] { --font-primary: Georgia, "Times New Roman", serif; --font-display: var(--font-primary); }
+:root[data-font="3"] { --font-primary: ui-monospace, "Cascadia Code", Consolas, monospace; --font-display: var(--font-primary); }
+:root[data-font] body, :root[data-font] input, :root[data-font] button, :root[data-font] textarea, :root[data-font] select { font-family: var(--font-primary); }
+
+/* gradients */
+.primary-btn, .btn:not(.secondary):not(.danger), .admin-tabs button.active, .send-btn, .toggle.on, .chart i,
+.profile-card-panel .actions .msg-btn, .profile-edit-panel .avatar-edit .actions button.primary, #lookupForm button { background: var(--grad); }
+.primary-btn:hover, .btn:not(.secondary):not(.danger):hover, .send-btn:hover, #lookupForm button:hover,
+.profile-card-panel .actions .msg-btn:hover, .profile-edit-panel .avatar-edit .actions button.primary:hover { background: var(--grad); filter: brightness(1.12); }
+.sidebar, .settings-nav { background-image: linear-gradient(180deg, var(--glow-a, transparent), transparent 45%, var(--glow-b, transparent)); }
+.user-panel { background: var(--bg-secondary); }
+.dm-item.active, .nav-item.active, .settings-nav .item.active { box-shadow: inset 3px 0 0 var(--primary); }
+.landing h1, .brand span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); }
+
+/* background effects */
+:root[data-fx="glow"] :is(.main, .settings-content, .landing) {
+  background-image: radial-gradient(60% 50% at 85% 0%, var(--glow-a), transparent), radial-gradient(55% 55% at 0% 100%, var(--glow-b), transparent);
+}
+:root[data-fx="stars"] :is(.main, .settings-content, .landing) {
+  background-image: radial-gradient(1px 1px at 20px 30px, #fff9, transparent 100%), radial-gradient(1px 1px at 90px 120px, #fff6, transparent 100%), radial-gradient(2px 2px at 160px 60px, var(--primary), transparent 100%);
+  background-size: 200px 200px;
+}
+:root[data-fx="snow"] :is(.main, .settings-content, .landing) {
+  background-image: radial-gradient(3px 3px at 30px 40px, #fff8, transparent 100%), radial-gradient(2px 2px at 130px 90px, #fff6, transparent 100%), radial-gradient(2px 2px at 80px 160px, #fff4, transparent 100%);
+  background-size: 180px 200px;
+}
+:root[data-fx="grid"] :is(.main, .settings-content, .landing) {
+  background-image: linear-gradient(var(--glow-a) 1px, transparent 1px), linear-gradient(90deg, var(--glow-a) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+:root[data-anim="1"][data-fx="snow"] :is(.main, .settings-content, .landing) { animation: fx-fall 12s linear infinite; }
+:root[data-anim="1"][data-fx="stars"] :is(.main, .settings-content, .landing) { animation: fx-fall 60s linear infinite; }
+@keyframes fx-fall { to { background-position: 0 200px; } }
+
+/* message bubbles */
+:root[data-msg="1"] .message .text { width: fit-content; max-width: 100%; padding: 7px 12px; border-radius: var(--radius-lg); background: var(--bg-tertiary); }
+:root[data-msg="1"] .message:has(.delete) .text { background: var(--grad); color: #fff; }
+:root[data-msg="1"] .message:has(.delete) .text a { color: #fff; }
+
+/* studio and cosmetic pickers */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chips button, .tiles button { border: 2px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-normal); cursor: pointer; }
+.chips button { padding: 7px 14px; }
+.chips button[aria-pressed="true"], .tiles button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.chips input[type="color"] { width: 52px; height: 36px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+.chips .swatch { flex: 1; min-width: 100px; height: 36px; border-radius: var(--radius-md); background: var(--grad); }
+#lookCode { padding: 8px 10px; width: 180px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-secondary); color: var(--text-normal); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.tiles button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 4px; font-size: 12px; }
+.tiles button > i { width: 46px; height: 46px; border-radius: var(--radius-md); }
+.tiles .pic img { width: 46px; height: 46px; border-radius: 50%; display: block; }
+.tiles .pic { margin: 6px; }
+.tiles .banner { width: 100%; height: 40px; border-radius: var(--radius-sm); background: var(--grad); }
+.tiles .sample { font-size: 18px; font-weight: 700; line-height: 46px; }
+.pick-label { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+
+/* animations that cosmetics.json can use by name */
+@keyframes cos-hue { to { filter: hue-rotate(360deg); } }
+@keyframes cos-slide { to { background-position: 200% 0; } }
+@keyframes cos-pulse { 50% { box-shadow: 0 0 0 3px var(--primary), 0 0 20px var(--primary); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+:root[data-msg="1"] .message .text:has(> img:only-child), :root[data-msg="1"] .message:has(.delete) .text:has(> img:only-child) { background: none; padding: 0; }
