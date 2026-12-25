@@ -38,3 +38,17 @@
 #adminSearch { width: 100%; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-primary); }
 .dialog select { width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); }
 @media (max-width: 520px) { .tool { width: 28px; } .composer { gap: 4px; padding: 8px; } }
+
+/* built-in icons */
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
+.tool { display: grid; place-items: center; }
+.gif-builtin img { width: 100%; height: auto; border-radius: 8px; }
+.message img.sticker { display: block; width: 220px; max-width: 100%; aspect-ratio: 22 / 13; border-radius: 8px; margin-top: 4px; }
+.notice { text-align: center; }
+.notice .big { font-size: 44px; }
+.notice.danger { border: 2px solid var(--text-danger); }
+.notice.info { border: 2px solid var(--primary); }
+.notice p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice .dialog-actions { justify-content: center; }
+#announceForm { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+#announceForm input, #announceForm textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-primary); resize: vertical; }

@@ -21,7 +21,7 @@ window.addEventListener("yappz:ready", () => {
     $("#pickerBody").innerHTML = tab === "emoji"
       ? Object.entries(EMOJI).map(([name, list]) => "<h4>" + name + '</h4><div class="emoji-grid">' +
           list.split(" ").map((e) => '<button type="button" data-emoji="' + e + '">' + e + "</button>").join("") + "</div>").join("")
-      : '<div class="gif-add"><input id="gifLink" placeholder="Paste a GIPHY or KLIPY GIF link" aria-label="GIF link" /><button type="button" class="btn" id="gifSend">Send</button></div>' +
+      : '<h4>Yappz GIFs</h4><div class="gif-grid gif-builtin">' + window.App.STICKERS.map((n) => '<button type="button" data-sticker="' + n + '"><img src="assets/gifs/' + n + '.gif" alt="' + n + '" /></button>').join("") + '</div><h4>From a link</h4><div class="gif-add"><input id="gifLink" placeholder="Paste a GIPHY or KLIPY GIF link" aria-label="GIF link" /><button type="button" class="btn" id="gifSend">Send</button></div>' +
         '<p class="section-note">You can also drop a GIF file onto the chat. Recently sent links:</p><div class="gif-grid">' +
         recent().map((u) => '<button type="button" data-gif="' + esc(u) + '"><img src="' + esc(u) + '" alt="GIF" /></button>').join("") + "</div>";
   }
@@ -39,7 +39,8 @@ window.addEventListener("yappz:ready", () => {
   $("#emojiBtn").onclick = () => openPicker("emoji");
   $("#gifBtn").onclick = () => openPicker("gif");
   picker.addEventListener("click", (e) => {
-    const emoji = e.target.closest("[data-emoji]"), gif = e.target.closest("[data-gif]");
+    const emoji = e.target.closest("[data-emoji]"), gif = e.target.closest("[data-gif]"), sticker = e.target.closest("[data-sticker]");
+    if (sticker) { picker.hidden = true; return send("yappz-gif:" + sticker.dataset.sticker); }
     if (emoji) {
       const box = $("#messageInput");
       box.setRangeText(emoji.dataset.emoji, box.selectionStart, box.selectionEnd, "end");

@@ -6,13 +6,13 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/friends.css" />
-  <link rel="stylesheet" href="css/settings.css" />
-  <link rel="stylesheet" href="css/extras.css" />
-  <link rel="stylesheet" href="css/profile.css" />
+  <link rel="stylesheet" href="css/theme.css?v=5" />
+  <link rel="stylesheet" href="css/base.css?v=5" />
+  <link rel="stylesheet" href="css/layout.css?v=5" />
+  <link rel="stylesheet" href="css/friends.css?v=5" />
+  <link rel="stylesheet" href="css/settings.css?v=5" />
+  <link rel="stylesheet" href="css/extras.css?v=5" />
+  <link rel="stylesheet" href="css/profile.css?v=5" />
 </head>
 <body>
   <div class="app">
@@ -64,6 +64,7 @@
         <div class="actions">
           <button type="button" title="Mute" id="toggleMic"><i class="fa-solid fa-microphone"></i></button>
           <button type="button" title="Deafen" id="toggleDeaf"><i class="fa-solid fa-headphones"></i></button>
+          <button type="button" class="tool" id="adminShortcut" title="Admin panel" aria-label="Admin panel" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4 5 5-8 5 8 4-5-2 12H5z"/></svg></button>
           <button type="button" title="User Settings" id="openSettings"><i class="fa-solid fa-gear"></i></button>
         </div>
       </div>
@@ -77,8 +78,8 @@
         <i class="page-icon fa-solid fa-user-group" id="topbarIcon"></i>
         <span id="topbarTitle">Friends</span>
         <div class="call-buttons" id="callButtons" hidden>
-          <button type="button" class="tool" id="voiceCall" title="Voice call" aria-label="Voice call"><i class="fa-solid fa-phone"></i></button>
-          <button type="button" class="tool" id="videoCall" title="Video call" aria-label="Video call"><i class="fa-solid fa-video"></i></button>
+          <button type="button" class="tool" id="voiceCall" title="Voice call" aria-label="Voice call"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button>
+          <button type="button" class="tool" id="videoCall" title="Video call" aria-label="Video call"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4z"/></svg></button>
         </div>
         <div class="divider" id="topbarDivider"></div>
         <div class="tabs" id="friendsTabs">
@@ -170,12 +171,12 @@
           <div class="message-list" id="messageList"></div>
           <div class="picker" id="picker" hidden><div id="pickerBody"></div></div>
           <form class="composer" id="composer">
-            <button type="button" class="tool" id="attachBtn" title="Send an image" aria-label="Send an image"><i class="fa-solid fa-circle-plus"></i></button>
+            <button type="button" class="tool" id="attachBtn" title="Send an image" aria-label="Send an image"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.5 6.6"/></svg></button>
             <input type="file" id="chatFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
             <input type="text" id="messageInput" maxlength="2000" autocomplete="off" aria-label="Message" />
             <button type="button" class="tool gif-label" id="gifBtn" title="GIFs" aria-label="GIFs">GIF</button>
-            <button type="button" class="tool" id="emojiBtn" title="Emoji" aria-label="Emoji"><i class="fa-regular fa-face-smile"></i></button>
-            <button type="submit" class="btn" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+            <button type="button" class="tool" id="emojiBtn" title="Emoji" aria-label="Emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+            <button type="submit" class="btn" aria-label="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
           </form>
         </section>
 
@@ -527,6 +528,9 @@
 
         <div id="panel-admin" hidden>
           <h1>Admin</h1>
+          <div class="settings-section"><h2>Announcements</h2>
+            <form id="announceForm"><input id="announceTitle" maxlength="80" placeholder="Title" aria-label="Title" required /><textarea id="announceBody" maxlength="1000" rows="3" placeholder="Message to everyone" aria-label="Message" required></textarea><button type="submit" class="btn">Send pop-up to everyone</button></form>
+            <div id="adminAnnouncements"></div></div>
           <div class="settings-section"><h2>Users</h2><input id="adminSearch" placeholder="Search by name" aria-label="Search users" /><div id="adminUsers"></div></div>
           <div class="settings-section"><h2>Reports</h2><div id="adminReports"></div></div>
         </div>
@@ -563,11 +567,11 @@
     <video id="remoteVideo" autoplay playsinline></video>
     <video id="localVideo" autoplay playsinline muted></video>
     <div class="call-controls">
-      <button type="button" id="callAccept" title="Accept" aria-label="Accept"><i class="fa-solid fa-phone"></i></button>
-      <button type="button" id="callMic" title="Mute" aria-label="Mute"><i class="fa-solid fa-microphone"></i></button>
-      <button type="button" id="callCam" title="Camera" aria-label="Camera"><i class="fa-solid fa-video"></i></button>
-      <button type="button" id="callScreen" title="Share screen" aria-label="Share screen"><i class="fa-solid fa-display"></i></button>
-      <button type="button" id="callEnd" title="Hang up" aria-label="Hang up"><i class="fa-solid fa-phone-slash"></i></button>
+      <button type="button" id="callAccept" title="Accept" aria-label="Accept"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button>
+      <button type="button" id="callMic" title="Mute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+      <button type="button" id="callCam" title="Camera" aria-label="Camera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4z"/></svg></button>
+      <button type="button" id="callScreen" title="Share screen" aria-label="Share screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+      <button type="button" id="callEnd" title="Hang up" aria-label="Hang up"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c5-5 13-5 18 0l-2.5 2.500-3-2v-2.500a12 12 0 0 0-7 0v2.500l-3 2z"/></svg></button>
     </div>
   </div>
 
@@ -650,12 +654,16 @@
       </div>
     </form>
   </dialog>
+  <dialog class="dialog notice" id="notice">
+    <form method="dialog"><div class="big" id="noticeIcon"></div><h2 id="noticeTitle"></h2><p id="noticeText"></p><div class="dialog-actions"><button class="btn">OK</button></div></form>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/extras.js"></script>
-  <script src="js/calls.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/extras.js?v=5"></script>
+  <script src="js/calls.js?v=5"></script>
+  <script src="js/notices.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

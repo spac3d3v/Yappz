@@ -119,6 +119,15 @@
     });
   });
 
+  try {
+    const why = localStorage.getItem("yappz-kicked");
+    if (why) {
+      localStorage.removeItem("yappz-kicked");
+      $("kickedWhy").textContent = "A staff member signed you out." + (why.trim() ? " Reason: " + why.trim() : "");
+      $("kicked").showModal();
+    }
+  } catch {}
+
   // Already signed in? Skip the form.
   sb.auth.getSession().then(({ data }) => {
     if (data.session) enter().catch(() => {});

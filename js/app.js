@@ -96,7 +96,10 @@
     }
   }
 
+  const STICKERS = ["hi", "gg", "lol", "nice", "wow", "brb", "love", "bye"];
   function messageBody(m) {
+    const sticker = m.content.startsWith("yappz-gif:") && m.content.slice(10);
+    if (STICKERS.includes(sticker)) return '<img class="sticker" src="assets/gifs/' + sticker + '.gif" alt="' + sticker + ' GIF" />';
     const path = m.content.startsWith("yappz-file:") ? m.content.slice(11) : "";
     // only show files that belong to the person who sent this message to this recipient
     if (path.startsWith(m.sender_id + "/" + m.recipient_id + "/") && /^[\w./-]+$/.test(path)) {
@@ -883,6 +886,19 @@
     $("#dialogCancel").addEventListener("click", () => $("#dialog").close());
   }
 
+  // A staff kick signs this device out and leaves a note for the login page.
+  async function checkStanding() {
+    const { data, error } = await sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle();
+    if (error) return;
+    const issued = JSON.parse(atob((await sb.auth.getSession()).data.session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).iat;
+    if (data?.kicked_at && new Date(data.kicked_at) / 1000 > issued) {
+      try { localStorage.setItem("yappz-kicked", data.last_reason || " "); } catch {}
+      await sb.auth.signOut({ scope: "local" });
+      return toLanding();
+    }
+    await loadStanding();
+  }
+
   // ---------- live updates ----------
   function onNewMessage({ new: m }) {
     addMessage(m);
@@ -895,7 +911,7 @@
       if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
           "Notification" in window && Notification.permission === "granted") {
         const from = byId(m.sender_id);
-        new Notification(from?.display_name || "New message", { body: m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
+        new Notification(from?.display_name || "New message", { body: m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.startsWith("yappz-gif:") ? "Sent a GIF" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
       }
     });
   }
@@ -909,15 +925,9 @@
 
     // heartbeat + catch anything realtime doesn't send (status changes, removals, deletes)
     const beat = async () => {
-      const kicked = await sb.from("account_standing").select("kicked_at").eq("user_id", uid).maybeSingle();
-      const check = await sb.from("profiles").select("id").eq("id", uid).maybeSingle();
-      if (!kicked.error && !check.error && !check.data) {
-        await sb.auth.signOut({ scope: "local" });
-        return toLanding();
-      }
+      await checkStanding();
       await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
       if (document.hidden) return;
-      await loadStanding();
       await refresh();
       if ($("#page-dm").classList.contains("active")) await loadMessages();
     };
@@ -952,6 +962,6 @@
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");
-  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage };
+  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding };
   window.dispatchEvent(new Event("yappz:ready"));
 })();
