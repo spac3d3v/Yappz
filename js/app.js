@@ -28,7 +28,7 @@
   const uid = session.user.id;
   const state = {
     email: session.user.email,
-    me: null, roles: {}, settings: null, standing: null, presence: "online",
+    me: null, roles: {}, ranks: {}, looks: {}, settings: null, standing: null, presence: "online",
     social: [], messages: [], dm: null, profileOf: null,
     reveal: { email: false, phone: false },
     muted: false, deafened: false
@@ -72,13 +72,18 @@
   // ---------- ranks ----------
   const RANKS = { owner: ["fa-crown", "Owner"], admin: ["fa-shield-halved", "Admin"], mod: ["fa-gavel", "Moderator"] };
   function rankIcon(id) {
-    const r = state.roles[id];
-    return r ? '<i class="rank ' + r + " fa-solid " + RANKS[r][0] + '" title="' + RANKS[r][1] + '" aria-label="' + RANKS[r][1] + '"></i>' : "";
+    const r = state.roles[id], k = state.ranks[id];
+    const custom = k ? '<span class="rankchip" style="color:' + escapeHtml(k.color) + '" title="' + escapeHtml(k.name) + '">' + escapeHtml(k.icon) + "</span>" : "";
+    return custom + (r ? '<i class="rank ' + r + " fa-solid " + RANKS[r][0] + '" title="' + RANKS[r][1] + '" aria-label="' + RANKS[r][1] + '"></i>' : "");
   }
 
   async function loadRoles() {
     const data = await run(sb.from("user_roles").select("*"));
     state.roles = Object.fromEntries(data.map((r) => [r.user_id, r.role]));
+    const given = await run(sb.from("user_ranks").select("user_id, ranks(name, icon, color)"));
+    state.ranks = Object.fromEntries(given.map((g) => [g.user_id, g.ranks]));
+    const looks = await run(sb.from("profiles").select("id, cosmetics"));
+    state.looks = Object.fromEntries((Array.isArray(looks) ? looks : []).map((p) => [p.id, p.cosmetics || {}]));
   }
 
   // uploaded chat images are private, so each one needs a temporary link
@@ -112,6 +117,7 @@
   async function sendMessage(content, to = state.dm) {
     const temp = { id: "tmp" + Date.now() + Math.random(), sender_id: uid, recipient_id: to, content, created_at: new Date().toISOString() };
     addMessage(temp);
+    window.dispatchEvent(new Event("yappz:sent"));
     $("#messageList").scrollTop = $("#messageList").scrollHeight;
     try {
       const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content }).select().single());
@@ -268,10 +274,17 @@
   }
 
   // ---------- rendering: friends ----------
+  // cosmetic classes; the styles come from assets/cosmetics/cosmetics.json
+  const look = (id, type) => {
+    const v = state.looks[id]?.[type];
+    return /^\w+$/.test(v || "") ? (type === "name" ? "fx-" : type + "-") + v : "";
+  };
+  const styled = (id, name) => '<span class="' + look(id, "name") + '">' + escapeHtml(name) + "</span>";
+
   function userRow(f, className, sub, actions = "") {
-    return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
+    return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar ' + look(f.id, "frame") + '"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
       '" alt="" /><div class="status-indicator ' + f.status + '"></div></div><div class="meta"><div class="name">' +
-      escapeHtml(f.display_name) + rankIcon(f.id) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
+      styled(f.id, f.display_name) + rankIcon(f.id) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
   }
 
   const action = (act, icon, title) =>
@@ -318,7 +331,7 @@
     $("#dmList").innerHTML = list.map((f) =>
       '<div class="dm-item' + (state.dm === f.id && $("#page-dm").classList.contains("active") ? " active" : "") + '" data-user="' + f.id + '" tabindex="0">' +
       '<div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) + '" alt="" /><div class="status-indicator ' + f.status + '"></div></div>' +
-      '<div class="name">' + escapeHtml(f.display_name) + rankIcon(f.id) + "</div>" +
+      '<div class="name">' + styled(f.id, f.display_name) + rankIcon(f.id) + "</div>" +
       (badge && f.unread ? '<span class="badge">' + Math.min(f.unread, 99) + "</span>" : "") + "</div>"
     ).join("");
     const total = friends().reduce((n, f) => n + Number(f.unread), 0);
@@ -335,6 +348,7 @@
     renderMe();
     renderLists();
     renderDmList();
+    window.dispatchEvent(new Event("yappz:social"));
     if (state.dm && byId(state.dm)?.relation !== "friend") {
       state.dm = null;
       if ($("#page-dm").classList.contains("active")) showPage("friends");
@@ -405,8 +419,8 @@
       const grouped = p.group_messages && previous && previous.sender_id === m.sender_id && at - new Date(previous.created_at) < 300000;
       previous = m;
       return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + '">' +
-        (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
-        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) + rankIcon(m.sender_id) +
+        (p.chat_avatars ? '<div class="gutter ' + look(m.sender_id, "frame") + '">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
+        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + styled(m.sender_id, who.display_name) + rankIcon(m.sender_id) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
         '<div class="text">' + messageBody(m) + "</div></div>" +
         (mine && !String(m.id).startsWith("tmp") ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
@@ -438,7 +452,9 @@
     const status = own ? state.presence : p.status;
     $("#profileAvatar").src = avatarUrl(p.avatar_path);
     $("#profileStatusDot").className = "status " + status;
-    $("#profileDisplay").innerHTML = escapeHtml(p.display_name) + rankIcon(id);
+    $("#profileDisplay").innerHTML = styled(id, p.display_name) + rankIcon(id);
+    $(".profile-card-panel .banner").className = "banner " + look(id, "banner");
+    $(".profile-card-panel .big-avatar").className = "big-avatar " + look(id, "frame");
     $("#profileUsername").textContent = p.username;
     $("#profilePronouns").textContent = p.pronouns ? " · " + p.pronouns : own ? " · Add pronouns" : "";
     $("#profileCustom").textContent = p.custom_status;
@@ -901,6 +917,7 @@
 
   // ---------- live updates ----------
   function onNewMessage({ new: m }) {
+    window.dispatchEvent(new CustomEvent("yappz:message", { detail: m }));
     addMessage(m);
     refresh().then(async () => {
       const viewing = !document.hidden && m.sender_id === state.dm && $("#page-dm").classList.contains("active");
@@ -962,6 +979,6 @@
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");
-  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding };
+  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding, savePref, saveProfile, refresh, openDm, avatarUrl };
   window.dispatchEvent(new Event("yappz:ready"));
 })();

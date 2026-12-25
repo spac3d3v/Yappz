@@ -1,9 +1,8 @@
 // Announcements, plus the pop-ups for bans.
 window.addEventListener("yappz:ready", () => {
-  const { state, run, toast, must, escapeHtml: esc, ask } = window.App;
+  const { state, run } = window.App;
   const $ = (s) => document.querySelector(s);
   const uid = state.me.id;
-  const rank = { owner: 3, admin: 2, mod: 1 }[state.roles[uid]] || 0;
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
@@ -34,10 +33,8 @@ window.addEventListener("yappz:ready", () => {
     if (newest && +store.get("yappz-seen-" + uid) < newest.id) {
       store.set("yappz-seen-" + uid, newest.id);
       popup({ kind: "info", icon: "📢", title: newest.title, text: newest.body });
+      window.App.play?.("announce");
     }
-    $("#adminAnnouncements").innerHTML = list.map((a) =>
-      '<div class="settings-row"><div class="label"><div class="title">' + esc(a.title) + '</div><div class="desc">' + esc(a.body) +
-      "</div></div>" + (rank >= 2 ? '<div class="value"><button type="button" class="edit-btn" data-unannounce="' + a.id + '">Delete</button></div>' : "") + "</div>").join("");
   }
 
   let shownBan = "";
@@ -51,26 +48,6 @@ window.addEventListener("yappz:ready", () => {
         "." + (s.last_reason ? " Reason: " + s.last_reason : "")
     });
   }
-
-  $("#adminNav").addEventListener("click", announcements);
-  $("#announceForm").hidden = rank < 2;
-  $("#announceForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    await must(sb.rpc("admin_announce", { title: $("#announceTitle").value, body: $("#announceBody").value })).catch((err) => { toast(err.message); throw err; });
-    e.target.reset();
-    toast("Announcement sent.");
-    await announcements();
-  });
-  $("#adminAnnouncements").addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-unannounce]");
-    if (!b) return;
-    await run(sb.rpc("admin_unannounce", { announcement: +b.dataset.unannounce }));
-    await announcements();
-  });
-
-  // a visible shortcut for staff, next to the settings cog
-  $("#adminShortcut").hidden = !rank;
-  $("#adminShortcut").addEventListener("click", () => { $("#openSettings").click(); $("#adminNav").click(); });
 
   sb.channel("notices-" + uid)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, () => announcements())

@@ -52,3 +52,35 @@
 .notice .dialog-actions { justify-content: center; }
 #announceForm { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 #announceForm input, #announceForm textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-primary); resize: vertical; }
+
+.notifs { position: fixed; top: 12px; right: 12px; z-index: 180; display: flex; flex-direction: column; gap: 8px; width: min(300px, calc(100vw - 24px)); }
+.notif { display: flex; flex-direction: column; text-align: left; padding: 10px 12px; border-radius: 10px; border-left: 4px solid var(--primary); background: #111; color: #fff; box-shadow: var(--shadow-med); animation: slide 0.2s ease; }
+.notif span { font-size: 13px; opacity: 0.8; overflow-wrap: anywhere; }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .notif { animation: none; } }
+.chip { display: inline-block; padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.rankchip { margin-left: 4px; font-size: 0.85em; }
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
+.admin-tabs button { padding: 6px 12px; border-radius: 8px; background: var(--bg-secondary); color: var(--text-muted); flex-shrink: 0; }
+.admin-tabs button.active { background: var(--primary); color: #fff; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { padding: 12px; border-radius: 10px; background: var(--bg-secondary); }
+.stat b { display: block; font-size: 24px; }
+.stat span { font-size: 12px; color: var(--text-muted); }
+.chart { display: flex; align-items: flex-end; gap: 8px; margin: 8px 0 18px; }
+.chart div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--text-muted); }
+.chart em { font-style: normal; }
+.chart i { width: 100%; max-width: 36px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--primary); }
+#statUsage progress { width: 100%; accent-color: var(--primary); margin-bottom: 10px; }
+.mini { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; }
+.pager button:disabled { opacity: 0.4; }
+#rankForm, #lookupForm { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+#rankForm input, #lookupForm input { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-tertiary); min-width: 0; }
+#lookupForm input { flex: 1; }
+#lookupForm { margin-top: 20px; }
+.card-view { text-align: center; }
+.card-view .banner { height: 70px; border-radius: 10px; background: var(--primary); }
+.card-view .pic { margin-top: -36px; }
+.card-view .pic img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin: auto; }
+.card-view h3 { margin-top: 8px; }

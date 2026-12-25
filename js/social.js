@@ -1,0 +1,126 @@
+// Sounds, notification cards, cosmetics and looking people up by username.
+window.addEventListener("yappz:ready", async () => {
+  const A = window.App;
+  const { state, run, toast, must, ask, escapeHtml: esc } = A;
+  const $ = (s) => document.querySelector(s);
+  const uid = state.me.id;
+
+  // ---------- sounds (made in the browser, no files) ----------
+  let audio;
+  const TONES = { message: [660, 880], send: [520], friend: [523, 659, 784], announce: [784, 988], danger: [220, 165], ring: [740, 587, 740, 587] };
+  function play(name) {
+    if (state.settings.prefs.sounds === false || !window.AudioContext) return;
+    audio ||= new AudioContext();
+    if (audio.state !== "running") return audio.resume().catch(() => {});
+    TONES[name].forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(name === "send" ? 0.05 : 0.12, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + 0.18);
+    });
+  }
+  // browsers only allow sound after the first tap or key press
+  ["pointerdown", "keydown"].forEach((e) => document.addEventListener(e, () => { audio ||= window.AudioContext && new AudioContext(); audio?.resume(); }, { once: true }));
+  A.play = play;
+
+  // ---------- notification cards ----------
+  function card(title, text, onClick) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "notif";
+    el.innerHTML = "<strong>" + esc(title) + "</strong><span>" + esc(text) + "</span>";
+    el.onclick = () => { el.remove(); onClick?.(); };
+    $("#notifs").append(el);
+    while ($("#notifs").children.length > 3) $("#notifs").firstChild.remove();
+    setTimeout(() => el.remove(), 6000);
+  }
+  const desktop = (title, body) => {
+    if (document.hidden && state.settings.prefs.desktop_notifications && state.presence !== "dnd" && window.Notification?.permission === "granted") new Notification(title, { body });
+  };
+
+  window.addEventListener("yappz:message", ({ detail: m }) => {
+    if (m.recipient_id !== uid || state.presence === "dnd") return;
+    play("message");
+    const viewing = state.dm === m.sender_id && $("#page-dm").classList.contains("active") && !document.hidden;
+    const text = /^yappz-/.test(m.content) ? "Sent a picture" : m.content.slice(0, 80);
+    if (!viewing) card(A.byId(m.sender_id)?.display_name || "New message", text, () => A.openDm(m.sender_id));
+  });
+  window.addEventListener("yappz:sent", () => play("send"));
+
+  let requests = null;
+  window.addEventListener("yappz:social", () => {
+    const now = state.social.filter((s) => s.relation === "incoming");
+    if (requests) for (const r of now) if (!requests.has(r.id)) {
+      play("friend");
+      card("Friend request", r.display_name + " wants to be friends", () => document.querySelector('[data-tab="pending"]').click());
+      desktop("Friend request", r.display_name);
+    }
+    requests = new Set(now.map((r) => r.id));
+  });
+
+  let ringing;
+  window.addEventListener("yappz:ring", ({ detail }) => {
+    clearInterval(ringing);
+    if (!detail) return;
+    play("ring");
+    ringing = setInterval(() => play("ring"), 2000);
+    desktop("Incoming call", detail);
+  });
+
+  const soundToggle = $("#soundToggle");
+  const paint = () => soundToggle.classList.toggle("on", state.settings.prefs.sounds !== false);
+  soundToggle.onclick = async () => {
+    await A.savePref("sounds", state.settings.prefs.sounds === false);
+    paint();
+    play("announce");
+  };
+  paint();
+
+  // ---------- cosmetics: defined in assets/cosmetics/cosmetics.json ----------
+  try {
+    const all = await (await fetch("assets/cosmetics/cosmetics.json", { cache: "no-cache" })).json();
+    const sheet = document.createElement("style");
+    const target = { frame: (c) => ".frame-" + c + " > img", name: (c) => ".fx-" + c, banner: (c) => ".banner.banner-" + c };
+    sheet.textContent = Object.entries(all).flatMap(([type, items]) =>
+      Object.entries(items).filter(([id]) => /^\w+$/.test(id)).map(([id, item]) => target[type]?.(id) + "{" + item.css.replace(/[{}<>]/g, "") + "}")).join("\n");
+    document.head.append(sheet);
+    $("#cosmeticPickers").innerHTML = [["frame", "Avatar frame"], ["name", "Name style"], ["banner", "Banner"]].map(([type, label]) =>
+      '<div class="form-group"><label for="cos-' + type + '">' + label + '</label><select id="cos-' + type + '" data-cos="' + type + '"><option value="">None</option>' +
+      Object.entries(all[type] || {}).map(([id, item]) => '<option value="' + esc(id) + '"' + (state.me.cosmetics?.[type] === id ? " selected" : "") + ">" + esc(item.name) + "</option>").join("") +
+      "</select></div>").join("");
+    $("#cosmeticPickers").onchange = async (e) => {
+      await A.saveProfile({ cosmetics: { ...state.me.cosmetics, [e.target.dataset.cos]: e.target.value } });
+      await A.refresh();
+      toast("Saved.");
+    };
+  } catch {
+    $("#cosmeticPickers").textContent = "Cosmetics need the site to be opened from a web address.";
+  }
+
+  // ---------- look up a username ----------
+  async function lookup(name) {
+    const p = await run(sb.rpc("view_profile", { name }));
+    if (!p) return toast("No one found with that username.");
+    const friend = A.byId(p.id)?.relation === "friend";
+    ask({
+      title: "@" + p.username,
+      html: '<div class="card-view"><div class="banner banner-' + esc(p.cosmetics?.banner || "") + '"></div><div class="frame-' + esc(p.cosmetics?.frame || "") + ' pic"><img alt="" src="' + esc(A.avatarUrl(p.avatar_path)) + '" /></div>' +
+        '<h3><span class="fx-' + esc(p.cosmetics?.name || "") + '">' + esc(p.display_name) + "</span>" + (p.rank ? ' <span class="chip" style="color:' + esc(p.rank.color) + '">' + esc(p.rank.icon + " " + p.rank.name) + "</span>" : "") +
+        (p.role ? ' <span class="chip">' + esc(p.role) + "</span>" : "") + "</h3><p>" + esc(p.pronouns) + "</p><p>" + esc(p.bio || "No bio set.") +
+        "</p><p>Member since " + new Date(p.created_at).toLocaleDateString("en-GB") + "</p></div>",
+      submit: p.id === uid || friend ? "Close" : "Add friend",
+      onSubmit: async () => {
+        if (p.id === uid || friend) return;
+        await must(sb.rpc("send_friend_request", { target_username: p.username, note: "" }));
+        toast("Friend request sent.");
+        await A.refresh();
+      }
+    });
+  }
+  A.lookup = lookup;
+  $("#lookupForm").onsubmit = (e) => { e.preventDefault(); const v = $("#lookupName").value.trim(); if (v) lookup(v); };
+});

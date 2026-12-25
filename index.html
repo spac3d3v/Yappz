@@ -6,13 +6,13 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=5" />
-  <link rel="stylesheet" href="css/base.css?v=5" />
-  <link rel="stylesheet" href="css/layout.css?v=5" />
-  <link rel="stylesheet" href="css/friends.css?v=5" />
-  <link rel="stylesheet" href="css/settings.css?v=5" />
-  <link rel="stylesheet" href="css/extras.css?v=5" />
-  <link rel="stylesheet" href="css/profile.css?v=5" />
+  <link rel="stylesheet" href="css/theme.css?v=6" />
+  <link rel="stylesheet" href="css/base.css?v=6" />
+  <link rel="stylesheet" href="css/layout.css?v=6" />
+  <link rel="stylesheet" href="css/friends.css?v=6" />
+  <link rel="stylesheet" href="css/settings.css?v=6" />
+  <link rel="stylesheet" href="css/extras.css?v=6" />
+  <link rel="stylesheet" href="css/profile.css?v=6" />
 </head>
 <body>
   <div class="app">
@@ -116,7 +116,8 @@
                     Explore Discoverable Servers
                   </button>
                 </div>
-              </div>
+                <form id="lookupForm"><input id="lookupName" maxlength="32" placeholder="Look up a username" aria-label="Look up a username" /><button type="submit" class="btn">View profile</button></form>
+          </div>
 
               <div id="view-online" class="friend-list-section" hidden>
                 <div class="section-header">Online - <span id="onlineCount">0</span></div>
@@ -335,7 +336,8 @@
                 </div>
               </div>
 
-              <button class="btn" type="button" id="saveProfileEdit">Save Changes</button>
+              <div id="cosmeticPickers"></div>
+                <button class="btn" type="button" id="saveProfileEdit">Save Changes</button>
             </div>
 
             <div class="profile-live-preview">
@@ -445,6 +447,7 @@
         </div>
 
         <div id="panel-notifications" hidden>
+          <div class="settings-row"><div class="label"><div class="title">Sounds</div><div class="desc">Messages, requests, calls and announcements</div></div><button type="button" class="toggle" id="soundToggle" aria-label="Sounds"></button></div>
           <h1>Notifications</h1>
           <div class="settings-section">
             <h2>Enable Desktop Notifications</h2>
@@ -528,11 +531,13 @@
 
         <div id="panel-admin" hidden>
           <h1>Admin</h1>
-          <div class="settings-section"><h2>Announcements</h2>
-            <form id="announceForm"><input id="announceTitle" maxlength="80" placeholder="Title" aria-label="Title" required /><textarea id="announceBody" maxlength="1000" rows="3" placeholder="Message to everyone" aria-label="Message" required></textarea><button type="submit" class="btn">Send pop-up to everyone</button></form>
-            <div id="adminAnnouncements"></div></div>
-          <div class="settings-section"><h2>Users</h2><input id="adminSearch" placeholder="Search by name" aria-label="Search users" /><div id="adminUsers"></div></div>
-          <div class="settings-section"><h2>Reports</h2><div id="adminReports"></div></div>
+          <div class="admin-tabs"><button type="button" data-admin="overview">Overview</button><button type="button" data-admin="users">Users</button><button type="button" data-admin="ranks">Ranks</button><button type="button" data-admin="news">Announcements</button><button type="button" data-admin="reports">Reports</button></div>
+          <div data-admin-panel="overview"><div class="stats" id="statTiles"></div><div class="settings-section"><div id="statCharts"></div><div id="statUsage"></div></div></div>
+          <div data-admin-panel="users" class="settings-section"><input id="adminSearch" placeholder="Search by username or name" aria-label="Search users" /><div id="adminUsers"></div>
+            <div class="pager"><button type="button" class="edit-btn" id="prevUsers">Back</button><span id="userPage"></span><button type="button" class="edit-btn" id="nextUsers">Next</button></div></div>
+          <div data-admin-panel="ranks" class="settings-section"><form id="rankForm"><input id="rankName" maxlength="20" placeholder="Rank name" aria-label="Rank name" required /><input id="rankIcon" maxlength="4" placeholder="⭐" aria-label="Icon (an emoji)" size="3" required /><input type="color" id="rankColor" value="#f0b232" aria-label="Colour" /><button type="submit" class="btn">Create rank</button></form><div id="rankList"></div></div>
+          <div data-admin-panel="news" class="settings-section"><form id="announceForm"><input id="announceTitle" maxlength="80" placeholder="Title" aria-label="Title" required /><textarea id="announceBody" maxlength="1000" rows="3" placeholder="Message to everyone" aria-label="Message" required></textarea><button type="submit" class="btn">Send pop-up to everyone</button></form><div id="adminAnnouncements"></div></div>
+          <div data-admin-panel="reports" class="settings-section"><div id="adminReports"></div></div>
         </div>
 
         <div id="panel-legal" hidden>
@@ -657,13 +662,16 @@
   <dialog class="dialog notice" id="notice">
     <form method="dialog"><div class="big" id="noticeIcon"></div><h2 id="noticeTitle"></h2><p id="noticeText"></p><div class="dialog-actions"><button class="btn">OK</button></div></form>
   </dialog>
+  <div class="notifs" id="notifs" aria-live="polite"></div>
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/extras.js?v=5"></script>
-  <script src="js/calls.js?v=5"></script>
-  <script src="js/notices.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/extras.js?v=6"></script>
+  <script src="js/calls.js?v=6"></script>
+  <script src="js/notices.js?v=6"></script>
+  <script src="js/social.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

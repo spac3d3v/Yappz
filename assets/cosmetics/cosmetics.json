@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "gold":   { "name": "Gold ring",   "css": "box-shadow: 0 0 0 3px #f0b232, 0 0 10px #f0b232" },
+    "neon":   { "name": "Neon",        "css": "box-shadow: 0 0 0 3px #22d3ee, 0 0 14px #22d3ee" },
+    "fire":   { "name": "Fire",        "css": "box-shadow: 0 0 0 3px #f97316, 0 -4px 14px #ef4444" },
+    "galaxy": { "name": "Galaxy",      "css": "box-shadow: 0 0 0 3px #a855f7, 0 0 0 6px #3b82f6" }
+  },
+  "name": {
+    "sunset": { "name": "Sunset",  "css": "background: linear-gradient(90deg,#f97316,#ec4899); -webkit-background-clip: text; color: transparent" },
+    "ocean":  { "name": "Ocean",   "css": "background: linear-gradient(90deg,#22d3ee,#3b82f6); -webkit-background-clip: text; color: transparent" },
+    "gold":   { "name": "Gold",    "css": "color: #f0b232" },
+    "glow":   { "name": "Glow",    "css": "text-shadow: 0 0 8px #a78bfa" }
+  },
+  "banner": {
+    "aurora": { "name": "Aurora",   "css": "background: linear-gradient(135deg,#0f766e,#22d3ee,#7c3aed)" },
+    "lava":   { "name": "Lava",     "css": "background: linear-gradient(135deg,#7f1d1d,#ef4444,#f59e0b)" },
+    "night":  { "name": "Night",    "css": "background: radial-gradient(circle at 20% 30%,#fff 1px,transparent 2px) 0 0/34px 34px, #111827" },
+    "candy":  { "name": "Candy",    "css": "background: repeating-linear-gradient(45deg,#ec4899 0 14px,#8b5cf6 14px 28px)" }
+  }
+}

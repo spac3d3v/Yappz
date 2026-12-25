@@ -9,6 +9,7 @@ window.addEventListener("yappz:ready", () => {
   const signal = (to, kind, payload = {}) => run(sb.from("signals").insert({ sender_id: uid, recipient_id: to, kind, payload }));
 
   function show(text, ringing) {
+    window.dispatchEvent(new CustomEvent("yappz:ring", { detail: ringing ? byId(call.peer)?.display_name || "Friend" : "" }));
     $("#call").hidden = false;
     $("#callName").textContent = byId(call.peer)?.display_name || "Friend";
     $("#callState").textContent = text;
@@ -27,6 +28,7 @@ window.addEventListener("yappz:ready", () => {
     c.pc?.close();
     $("#remoteVideo").srcObject = $("#localVideo").srcObject = null;
     $("#call").hidden = true;
+    window.dispatchEvent(new CustomEvent("yappz:ring", { detail: "" }));
     if (tell) signal(c.peer, "end").catch(() => {});
   }
 
