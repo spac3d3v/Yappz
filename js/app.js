@@ -28,7 +28,7 @@
   const uid = session.user.id;
   const state = {
     email: session.user.email,
-    me: null, settings: null, presence: "online",
+    me: null, settings: null, standing: null, presence: "online",
     social: [], messages: [], dm: null, profileOf: null,
     reveal: { email: false, phone: false },
     muted: false, deafened: false
@@ -68,6 +68,60 @@
   }
 
   const savePref = (key, value) => saveSettings({ prefs: { ...state.settings.prefs, [key]: value } });
+
+  // ---------- links and GIFs ----------
+  // Only these sites are loaded automatically; any other link is just a link.
+  function gifUrl(url) {
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname;
+    if ((/^(media\d*|i)\.giphy\.com$/.test(host) || host === "static.klipy.com") && /\.(gif|webp)$/i.test(url.pathname)) return url.href;
+    const page = (host === "giphy.com" || host === "www.giphy.com") && url.pathname.match(/^\/gifs\/(?:[\w-]*-)?([A-Za-z0-9]+)\/?$/);
+    return page ? "https://media.giphy.com/media/" + page[1] + "/giphy.gif" : null;
+  }
+
+  function formatText(text) {
+    return text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) => {
+      if (i % 2 === 0) return escapeHtml(part);
+      let url;
+      try { url = new URL(part); } catch { return escapeHtml(part); }
+      const gif = gifUrl(url);
+      return '<a href="' + escapeHtml(url.href) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+        (gif ? '<img class="gif" src="' + escapeHtml(gif) + '" alt="GIF" loading="lazy" referrerpolicy="no-referrer" />' : escapeHtml(part)) + "</a>";
+    }).join("");
+  }
+
+  // ---------- standing and terms ----------
+  async function loadStanding() {
+    const data = await run(sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle());
+    state.standing = data || { warnings: 0, pledged_level: 0, terms_version: "", last_reason: "", banned_until: null };
+    renderStanding();
+  }
+
+  function renderStanding() {
+    const s = state.standing;
+    const n = s.warnings;
+    const banned = s.banned_until && new Date(s.banned_until) > new Date();
+    const level = banned || n >= 3 ? "bad" : n ? "warn" : "good";
+    $("#wantedStars").className = "wanted " + level;
+    $("#wantedStars").innerHTML = [1, 2, 3, 4].map((i) => '<i class="fa-solid fa-star' + (i <= n ? " lit" : "") + '"></i>').join("");
+    $("#wantedText").textContent = banned ? "Banned from posting until " + new Date(s.banned_until).toLocaleDateString("en-GB") + "."
+      : ["Good standing. No warnings.", "1 warning. Please follow the rules.", "2 warnings. Keep to the rules.",
+         "3 warnings. This is your final warning."][n] || "Under review. Your account may be banned for a while.";
+    $("#wantedReason").textContent = s.last_reason ? "Latest reason: " + s.last_reason : "";
+
+    const needTerms = s.terms_version !== window.YAPPZ.termsVersion;
+    const needPledge = !needTerms && n >= 2 && s.pledged_level < n;
+    const gate = $("#gate");
+    if (gate.hidden && (needTerms || needPledge)) $("#gateCheck").checked = false;
+    gate.hidden = !needTerms && !needPledge;
+    $("#gateTitle").textContent = needPledge ? "Time to stop and reset" : "Welcome to Yappz";
+    $("#gateText").textContent = needPledge
+      ? "You have " + n + " warnings. " + (s.last_reason ? "Latest reason: " + s.last_reason + ". " : "") + "To keep posting, choose to follow the rules."
+      : "Be kind, keep it safe and don't share private information. Messages are not end-to-end encrypted.";
+    $("#gateLabel").textContent = needPledge ? "I'll stop and follow the rules" : "I agree to the Terms of Service, Community Guidelines and Privacy Policy";
+    $("#gateOk").disabled = !$("#gateCheck").checked;
+    $(".app")?.toggleAttribute("inert", !gate.hidden);
+  }
 
   // ---------- dialog ----------
   function ask({ title, text = "", html = "", fields = [], submit = "Save", danger = false, onSubmit }) {
@@ -294,7 +348,7 @@
         (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
         '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + escapeHtml(who.display_name) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
-        '<div class="text">' + escapeHtml(m.content) + "</div></div>" +
+        '<div class="text">' + formatText(m.content) + "</div></div>" +
         (mine && !String(m.id).startsWith("tmp") ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
         "</div>";
     }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
@@ -341,8 +395,15 @@
     $("#profileEditBtn").hidden = !own;
     $("#profileActions").hidden = own || p.relation !== "friend";
     $("#profileNote").value = state.settings.note;
+    setHeader(own ? state.me.header_path : null);
+    if (!own) sb.from("profiles").select("header_path").eq("id", id).maybeSingle()
+      .then(({ data }) => { if (state.profileOf === id) setHeader(data?.header_path); });
     $$(".status-option").forEach((o) => o.classList.toggle("active", o.dataset.status === state.presence));
     $("#profileModal").classList.add("open");
+  }
+
+  function setHeader(path) {
+    $(".profile-card-panel .banner").style.backgroundImage = path ? 'url("' + avatarUrl(path) + '")' : "";
   }
 
   function closeProfile() {
@@ -431,16 +492,16 @@
     toast("Profile saved.");
   }
 
-  async function uploadAvatar(file) {
+  async function uploadImage(file, column = "avatar_path") {
     const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[file.type];
     if (!ext) return toast("Choose a PNG, JPG, WebP or GIF image.");
     if (file.size > 2 * 1024 * 1024) return toast("Images must be under 2 MB.");
     const path = uid + "/" + Date.now() + "." + ext;
-    const old = state.me.avatar_path;
+    const old = state.me[column];
     await run(sb.storage.from("avatars").upload(path, file, { contentType: file.type }));
-    await saveProfile({ avatar_path: path });
+    await saveProfile({ [column]: path });
     if (old) await sb.storage.from("avatars").remove([old]);
-    toast("Avatar updated.");
+    toast("Picture updated.");
   }
 
   function addConnection() {
@@ -686,7 +747,35 @@
     on("#avatarFile", "change", async (e) => {
       const file = e.target.files[0];
       e.target.value = "";
-      if (file) await uploadAvatar(file);
+      if (file) await uploadImage(file);
+    });
+    on("#changeHeaderBtn", "click", () => $("#headerFile").click());
+    on("#headerFile", "change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) await uploadImage(file, "header_path");
+    });
+
+    on("#gateCheck", "change", (e) => ($("#gateOk").disabled = !e.target.checked));
+    on("#gateOk", "click", async () => {
+      await run(state.standing.terms_version !== window.YAPPZ.termsVersion
+        ? sb.rpc("accept_terms", { version: window.YAPPZ.termsVersion }) : sb.rpc("take_pledge"));
+      $("#gateCheck").checked = false;
+      await loadStanding();
+    });
+    on("#gateOut", "click", async () => { await sb.auth.signOut({ scope: "local" }); toLanding(); });
+    on("#profileReport", "click", () => {
+      const other = state.profileOf;
+      closeProfile();
+      ask({
+        title: "Report user",
+        fields: [{ name: "why", label: "What happened?", max: 500 }],
+        submit: "Send report",
+        onSubmit: async (v) => {
+          await must(sb.rpc("report_user", { other_id: other, why: v.why }));
+          toast("Report sent.");
+        }
+      });
     });
 
     on("#addConnectionBtn", "click", addConnection);
@@ -771,6 +860,7 @@
     const beat = async () => {
       await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
       if (document.hidden) return;
+      await loadStanding();
       await refresh();
       if ($("#page-dm").classList.contains("active")) await loadMessages();
     };
@@ -802,6 +892,7 @@
   showFriendsTab("add");
   await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
   await refresh();
+  await loadStanding();
   subscribe();
   document.body.classList.add("ready");
 })();

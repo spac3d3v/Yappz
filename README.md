@@ -21,3 +21,10 @@ Changing an email address still sends a message and needs your own SMTP provider
 ## Not built yet
 Servers, Shop, Quests, voice/video calls (mute/deafen and device choice are not connected
 to calls), message scanning, account deletion, password reset.
+
+## Moderation (run in the Supabase SQL editor)
+    select * from reports order by id desc;
+    select warn_user('username', 'reason');   -- raises their wanted level
+    select ban_user('username', 7);           -- days
+    select clear_warnings('username');
+Set `contact` in `js/config.js` so people can ask about their data.

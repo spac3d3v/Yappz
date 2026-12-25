@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yappz rules and privacy</title>
+  <style>
+    body{margin:0;background:#1e1f22;color:#dbdee1;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:640px;margin:auto;padding:24px 16px 64px}
+    h1,h2{color:#fff;line-height:1.3} h2{margin-top:40px} a{color:#a78bfa}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Yappz rules and privacy</h1>
+  <p>Last updated 24 December 2026. <a href="#terms">Terms</a> · <a href="#rules">Community guidelines</a> · <a href="#privacy">Privacy</a></p>
+
+  <h2 id="terms">Terms of service</h2>
+  <ul>
+    <li>You must be 13 or older.</li>
+    <li>You are responsible for your account and what you post. Keep your password private.</li>
+    <li>Only upload or share things you're allowed to share.</li>
+    <li>Follow the community guidelines. Breaking them can bring warnings or a temporary ban.</li>
+    <li>Yappz is an early project. It can change, break or go offline, and data could be lost.</li>
+  </ul>
+
+  <h2 id="rules">Community guidelines</h2>
+  <ul>
+    <li>Be kind. No bullying, harassment, threats or hate.</li>
+    <li>No sexual content, and nothing that puts a child at risk.</li>
+    <li>No violence, gore, or encouraging anyone to hurt themselves.</li>
+    <li>No scams, spam, malware or pretending to be someone else.</li>
+    <li>Don't share anyone's private information.</li>
+    <li>Nothing illegal.</li>
+  </ul>
+  <p><strong>Wanted level:</strong> 0 is good standing. 1 is a warning. At 2 you must promise to follow the rules before you can post again. 3 is a final warning. At 4 or more your account is reviewed and may be banned for a while. Use Report on someone's profile if they break the rules.</p>
+
+  <h2 id="privacy">Privacy policy</h2>
+  <ul>
+    <li><strong>What we keep:</strong> email, username, date of birth, your profile and pictures, friends, blocks, messages, settings, reports, warnings, and a phone number if you add one. Sign-up also records your IP address to limit bots; old records are removed at later sign-ups.</li>
+    <li><strong>Where:</strong> with our hosting provider Supabase, in London.</li>
+    <li><strong>Messages are not end-to-end encrypted.</strong> The people running Yappz can access them, for example to look into a report.</li>
+    <li>Profile pictures and headers can be opened by anyone who has their link.</li>
+    <li>GIF links load from GIPHY or KLIPY, so those services can see your IP address. Fonts, icons and code libraries also load from other providers.</li>
+    <li>We don't sell your data or show adverts.</li>
+    <li>To get a copy of your data or have your account deleted, contact <span id="contact">the Yappz owner</span>.</li>
+  </ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script>if (window.YAPPZ?.contact) document.getElementById("contact").textContent = YAPPZ.contact;</script>
+</body>
+</html>

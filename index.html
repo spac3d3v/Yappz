@@ -198,6 +198,8 @@
       <div class="item" data-setting="profiles"><i class="fa-solid fa-id-card"></i> Profiles</div>
       <div class="item" data-setting="privacy"><i class="fa-solid fa-shield-halved"></i> Privacy &amp; Safety</div>
       <div class="item" data-setting="connections"><i class="fa-solid fa-link"></i> Connections</div>
+      <div class="item" data-setting="standing"><i class="fa-solid fa-star"></i> Standing</div>
+      <div class="item" data-setting="legal"><i class="fa-solid fa-scale-balanced"></i> Rules &amp; Privacy</div>
       <div class="item" data-setting="blocked"><i class="fa-solid fa-ban"></i> Blocked Users</div>
       <div class="item" data-setting="notifications"><i class="fa-solid fa-bell"></i> Notifications</div>
 
@@ -273,6 +275,8 @@
                   <img src="assets/Logo-P.png" alt="" id="editAvatarPreview" />
                   <div class="hover-icon"><i class="fa-solid fa-camera"></i></div>
                 </div>
+                <button type="button" class="edit-btn" id="changeHeaderBtn">Change header</button>
+                <input type="file" id="headerFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
               </div>
 
@@ -500,6 +504,25 @@
           </div>
         </div>
 
+        <div id="panel-standing" hidden>
+          <h1>Standing</h1>
+          <div class="settings-section">
+            <h2>Wanted level</h2>
+            <div class="wanted" id="wantedStars"></div>
+            <p id="wantedText"></p>
+            <p class="section-note" id="wantedReason"></p>
+          </div>
+        </div>
+
+        <div id="panel-legal" hidden>
+          <h1>Rules &amp; Privacy</h1>
+          <div class="settings-section">
+            <div class="settings-row"><div class="label"><div class="title">Privacy policy</div></div><div class="value"><a class="edit-btn" href="legal.html#privacy" target="_blank" rel="noopener">Read</a></div></div>
+            <div class="settings-row"><div class="label"><div class="title">Community guidelines</div></div><div class="value"><a class="edit-btn" href="legal.html#rules" target="_blank" rel="noopener">Read</a></div></div>
+            <div class="settings-row"><div class="label"><div class="title">Terms of service</div></div><div class="value"><a class="edit-btn" href="legal.html#terms" target="_blank" rel="noopener">Read</a></div></div>
+          </div>
+        </div>
+
         <div id="panel-voice" hidden>
           <h1>Voice &amp; Video</h1>
           <div class="settings-section">
@@ -515,6 +538,17 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="gate" id="gate" hidden>
+    <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <h1 id="gateTitle"></h1>
+      <p id="gateText"></p>
+      <p><a href="legal.html" target="_blank" rel="noopener">Read the terms, guidelines and privacy policy</a></p>
+      <label class="check"><input type="checkbox" id="gateCheck" /> <span id="gateLabel"></span></label>
+      <button type="button" class="btn" id="gateOk" disabled>Continue</button>
+      <button type="button" class="btn secondary" id="gateOut">Log out</button>
     </div>
   </div>
 
@@ -538,6 +572,7 @@
         <div class="custom-status" id="profileCustom"></div>
         <div class="actions" id="profileActions">
           <button class="msg-btn" type="button" id="profileMessage"><i class="fa-solid fa-comment"></i> Message</button>
+          <button class="icon-btn" type="button" id="profileReport" title="Report" aria-label="Report"><i class="fa-solid fa-flag"></i></button>
           <button class="icon-btn" type="button" id="profileMore" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button>
         </div>
         <div class="section" id="statusSection">
