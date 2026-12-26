@@ -1,36 +1,504 @@
 {
   "frame": {
-    "icicle": {
-      "name": "Icicles",
-      "img": "frames/icicle.svg"
+    "dc001": {
+      "name": "Frost crown 1",
+      "set": "Frost crown",
+      "img": "frames/dc001.svg"
     },
-    "orbit": {
-      "name": "Orbit",
-      "img": "frames/orbit.svg"
+    "dc002": {
+      "name": "Frost crown 2",
+      "set": "Frost crown",
+      "img": "frames/dc002.svg"
     },
-    "stars": {
-      "name": "Starlight",
-      "img": "frames/stars.svg"
+    "dc003": {
+      "name": "Frost crown 3",
+      "set": "Frost crown",
+      "img": "frames/dc003.svg"
     },
-    "holly": {
-      "name": "Holly",
-      "img": "frames/holly.svg"
+    "dc004": {
+      "name": "Frost crown 4",
+      "set": "Frost crown",
+      "img": "frames/dc004.svg"
     },
-    "blossom": {
-      "name": "Blossom",
-      "img": "frames/blossom.svg"
+    "dc005": {
+      "name": "Snow cat 1",
+      "set": "Snow cat",
+      "img": "frames/dc005.svg"
     },
-    "sun": {
-      "name": "Sunburst",
-      "img": "frames/sun.svg"
+    "dc006": {
+      "name": "Snow cat 2",
+      "set": "Snow cat",
+      "img": "frames/dc006.svg"
     },
-    "leaves": {
-      "name": "Autumn",
-      "img": "frames/leaves.svg"
+    "dc007": {
+      "name": "Snow cat 3",
+      "set": "Snow cat",
+      "img": "frames/dc007.svg"
     },
-    "aurora": {
-      "name": "Northern",
-      "img": "frames/aurora.svg"
+    "dc008": {
+      "name": "Snow cat 4",
+      "set": "Snow cat",
+      "img": "frames/dc008.svg"
+    },
+    "dc009": {
+      "name": "Pine and berries 1",
+      "set": "Pine and berries",
+      "img": "frames/dc009.svg"
+    },
+    "dc010": {
+      "name": "Pine and berries 2",
+      "set": "Pine and berries",
+      "img": "frames/dc010.svg"
+    },
+    "dc011": {
+      "name": "Pine and berries 3",
+      "set": "Pine and berries",
+      "img": "frames/dc011.svg"
+    },
+    "dc012": {
+      "name": "Pine and berries 4",
+      "set": "Pine and berries",
+      "img": "frames/dc012.svg"
+    },
+    "dc013": {
+      "name": "Party lights 1",
+      "set": "Party lights",
+      "img": "frames/dc013.svg"
+    },
+    "dc014": {
+      "name": "Party lights 2",
+      "set": "Party lights",
+      "img": "frames/dc014.svg"
+    },
+    "dc015": {
+      "name": "Party lights 3",
+      "set": "Party lights",
+      "img": "frames/dc015.svg"
+    },
+    "dc016": {
+      "name": "Party lights 4",
+      "set": "Party lights",
+      "img": "frames/dc016.svg"
+    },
+    "dc017": {
+      "name": "Blossom arc 1",
+      "set": "Blossom arc",
+      "img": "frames/dc017.svg"
+    },
+    "dc018": {
+      "name": "Blossom arc 2",
+      "set": "Blossom arc",
+      "img": "frames/dc018.svg"
+    },
+    "dc019": {
+      "name": "Blossom arc 3",
+      "set": "Blossom arc",
+      "img": "frames/dc019.svg"
+    },
+    "dc020": {
+      "name": "Blossom arc 4",
+      "set": "Blossom arc",
+      "img": "frames/dc020.svg"
+    },
+    "dc021": {
+      "name": "Falling autumn 1",
+      "set": "Falling autumn",
+      "img": "frames/dc021.svg"
+    },
+    "dc022": {
+      "name": "Falling autumn 2",
+      "set": "Falling autumn",
+      "img": "frames/dc022.svg"
+    },
+    "dc023": {
+      "name": "Falling autumn 3",
+      "set": "Falling autumn",
+      "img": "frames/dc023.svg"
+    },
+    "dc024": {
+      "name": "Falling autumn 4",
+      "set": "Falling autumn",
+      "img": "frames/dc024.svg"
+    },
+    "dc025": {
+      "name": "Inferno 1",
+      "set": "Inferno",
+      "img": "frames/dc025.svg"
+    },
+    "dc026": {
+      "name": "Inferno 2",
+      "set": "Inferno",
+      "img": "frames/dc026.svg"
+    },
+    "dc027": {
+      "name": "Inferno 3",
+      "set": "Inferno",
+      "img": "frames/dc027.svg"
+    },
+    "dc028": {
+      "name": "Inferno 4",
+      "set": "Inferno",
+      "img": "frames/dc028.svg"
+    },
+    "dc029": {
+      "name": "Tidal 1",
+      "set": "Tidal",
+      "img": "frames/dc029.svg"
+    },
+    "dc030": {
+      "name": "Tidal 2",
+      "set": "Tidal",
+      "img": "frames/dc030.svg"
+    },
+    "dc031": {
+      "name": "Tidal 3",
+      "set": "Tidal",
+      "img": "frames/dc031.svg"
+    },
+    "dc032": {
+      "name": "Tidal 4",
+      "set": "Tidal",
+      "img": "frames/dc032.svg"
+    },
+    "dc033": {
+      "name": "Thunder 1",
+      "set": "Thunder",
+      "img": "frames/dc033.svg"
+    },
+    "dc034": {
+      "name": "Thunder 2",
+      "set": "Thunder",
+      "img": "frames/dc034.svg"
+    },
+    "dc035": {
+      "name": "Thunder 3",
+      "set": "Thunder",
+      "img": "frames/dc035.svg"
+    },
+    "dc036": {
+      "name": "Thunder 4",
+      "set": "Thunder",
+      "img": "frames/dc036.svg"
+    },
+    "dc037": {
+      "name": "Star orbit 1",
+      "set": "Star orbit",
+      "img": "frames/dc037.svg"
+    },
+    "dc038": {
+      "name": "Star orbit 2",
+      "set": "Star orbit",
+      "img": "frames/dc038.svg"
+    },
+    "dc039": {
+      "name": "Star orbit 3",
+      "set": "Star orbit",
+      "img": "frames/dc039.svg"
+    },
+    "dc040": {
+      "name": "Star orbit 4",
+      "set": "Star orbit",
+      "img": "frames/dc040.svg"
+    },
+    "dc041": {
+      "name": "Fox cub 1",
+      "set": "Fox cub",
+      "img": "frames/dc041.svg"
+    },
+    "dc042": {
+      "name": "Fox cub 2",
+      "set": "Fox cub",
+      "img": "frames/dc042.svg"
+    },
+    "dc043": {
+      "name": "Fox cub 3",
+      "set": "Fox cub",
+      "img": "frames/dc043.svg"
+    },
+    "dc044": {
+      "name": "Fox cub 4",
+      "set": "Fox cub",
+      "img": "frames/dc044.svg"
+    },
+    "dc045": {
+      "name": "Little frog 1",
+      "set": "Little frog",
+      "img": "frames/dc045.svg"
+    },
+    "dc046": {
+      "name": "Little frog 2",
+      "set": "Little frog",
+      "img": "frames/dc046.svg"
+    },
+    "dc047": {
+      "name": "Little frog 3",
+      "set": "Little frog",
+      "img": "frames/dc047.svg"
+    },
+    "dc048": {
+      "name": "Little frog 4",
+      "set": "Little frog",
+      "img": "frames/dc048.svg"
+    },
+    "dc049": {
+      "name": "Night witch 1",
+      "set": "Night witch",
+      "img": "frames/dc049.svg"
+    },
+    "dc050": {
+      "name": "Night witch 2",
+      "set": "Night witch",
+      "img": "frames/dc050.svg"
+    },
+    "dc051": {
+      "name": "Night witch 3",
+      "set": "Night witch",
+      "img": "frames/dc051.svg"
+    },
+    "dc052": {
+      "name": "Night witch 4",
+      "set": "Night witch",
+      "img": "frames/dc052.svg"
+    },
+    "dc053": {
+      "name": "Seraph 1",
+      "set": "Seraph",
+      "img": "frames/dc053.svg"
+    },
+    "dc054": {
+      "name": "Seraph 2",
+      "set": "Seraph",
+      "img": "frames/dc054.svg"
+    },
+    "dc055": {
+      "name": "Seraph 3",
+      "set": "Seraph",
+      "img": "frames/dc055.svg"
+    },
+    "dc056": {
+      "name": "Seraph 4",
+      "set": "Seraph",
+      "img": "frames/dc056.svg"
+    },
+    "dc057": {
+      "name": "Imp 1",
+      "set": "Imp",
+      "img": "frames/dc057.svg"
+    },
+    "dc058": {
+      "name": "Imp 2",
+      "set": "Imp",
+      "img": "frames/dc058.svg"
+    },
+    "dc059": {
+      "name": "Imp 3",
+      "set": "Imp",
+      "img": "frames/dc059.svg"
+    },
+    "dc060": {
+      "name": "Imp 4",
+      "set": "Imp",
+      "img": "frames/dc060.svg"
+    },
+    "dc061": {
+      "name": "Neon headset 1",
+      "set": "Neon headset",
+      "img": "frames/dc061.svg"
+    },
+    "dc062": {
+      "name": "Neon headset 2",
+      "set": "Neon headset",
+      "img": "frames/dc062.svg"
+    },
+    "dc063": {
+      "name": "Neon headset 3",
+      "set": "Neon headset",
+      "img": "frames/dc063.svg"
+    },
+    "dc064": {
+      "name": "Neon headset 4",
+      "set": "Neon headset",
+      "img": "frames/dc064.svg"
+    },
+    "dc065": {
+      "name": "Bunny 1",
+      "set": "Bunny",
+      "img": "frames/dc065.svg"
+    },
+    "dc066": {
+      "name": "Bunny 2",
+      "set": "Bunny",
+      "img": "frames/dc066.svg"
+    },
+    "dc067": {
+      "name": "Bunny 3",
+      "set": "Bunny",
+      "img": "frames/dc067.svg"
+    },
+    "dc068": {
+      "name": "Bunny 4",
+      "set": "Bunny",
+      "img": "frames/dc068.svg"
+    },
+    "dc069": {
+      "name": "Bear 1",
+      "set": "Bear",
+      "img": "frames/dc069.svg"
+    },
+    "dc070": {
+      "name": "Bear 2",
+      "set": "Bear",
+      "img": "frames/dc070.svg"
+    },
+    "dc071": {
+      "name": "Bear 3",
+      "set": "Bear",
+      "img": "frames/dc071.svg"
+    },
+    "dc072": {
+      "name": "Bear 4",
+      "set": "Bear",
+      "img": "frames/dc072.svg"
+    },
+    "dc073": {
+      "name": "Panda 1",
+      "set": "Panda",
+      "img": "frames/dc073.svg"
+    },
+    "dc074": {
+      "name": "Panda 2",
+      "set": "Panda",
+      "img": "frames/dc074.svg"
+    },
+    "dc075": {
+      "name": "Panda 3",
+      "set": "Panda",
+      "img": "frames/dc075.svg"
+    },
+    "dc076": {
+      "name": "Panda 4",
+      "set": "Panda",
+      "img": "frames/dc076.svg"
+    },
+    "dc077": {
+      "name": "Royal crown 1",
+      "set": "Royal crown",
+      "img": "frames/dc077.svg"
+    },
+    "dc078": {
+      "name": "Royal crown 2",
+      "set": "Royal crown",
+      "img": "frames/dc078.svg"
+    },
+    "dc079": {
+      "name": "Royal crown 3",
+      "set": "Royal crown",
+      "img": "frames/dc079.svg"
+    },
+    "dc080": {
+      "name": "Royal crown 4",
+      "set": "Royal crown",
+      "img": "frames/dc080.svg"
+    },
+    "dc081": {
+      "name": "Heartbeat 1",
+      "set": "Heartbeat",
+      "img": "frames/dc081.svg"
+    },
+    "dc082": {
+      "name": "Heartbeat 2",
+      "set": "Heartbeat",
+      "img": "frames/dc082.svg"
+    },
+    "dc083": {
+      "name": "Heartbeat 3",
+      "set": "Heartbeat",
+      "img": "frames/dc083.svg"
+    },
+    "dc084": {
+      "name": "Heartbeat 4",
+      "set": "Heartbeat",
+      "img": "frames/dc084.svg"
+    },
+    "dc085": {
+      "name": "Butterflies 1",
+      "set": "Butterflies",
+      "img": "frames/dc085.svg"
+    },
+    "dc086": {
+      "name": "Butterflies 2",
+      "set": "Butterflies",
+      "img": "frames/dc086.svg"
+    },
+    "dc087": {
+      "name": "Butterflies 3",
+      "set": "Butterflies",
+      "img": "frames/dc087.svg"
+    },
+    "dc088": {
+      "name": "Butterflies 4",
+      "set": "Butterflies",
+      "img": "frames/dc088.svg"
+    },
+    "dc089": {
+      "name": "Mushroom grove 1",
+      "set": "Mushroom grove",
+      "img": "frames/dc089.svg"
+    },
+    "dc090": {
+      "name": "Mushroom grove 2",
+      "set": "Mushroom grove",
+      "img": "frames/dc090.svg"
+    },
+    "dc091": {
+      "name": "Mushroom grove 3",
+      "set": "Mushroom grove",
+      "img": "frames/dc091.svg"
+    },
+    "dc092": {
+      "name": "Mushroom grove 4",
+      "set": "Mushroom grove",
+      "img": "frames/dc092.svg"
+    },
+    "dc093": {
+      "name": "Santa 1",
+      "set": "Santa",
+      "img": "frames/dc093.svg"
+    },
+    "dc094": {
+      "name": "Santa 2",
+      "set": "Santa",
+      "img": "frames/dc094.svg"
+    },
+    "dc095": {
+      "name": "Santa 3",
+      "set": "Santa",
+      "img": "frames/dc095.svg"
+    },
+    "dc096": {
+      "name": "Santa 4",
+      "set": "Santa",
+      "img": "frames/dc096.svg"
+    },
+    "dc097": {
+      "name": "Bubbles 1",
+      "set": "Bubbles",
+      "img": "frames/dc097.svg"
+    },
+    "dc098": {
+      "name": "Bubbles 2",
+      "set": "Bubbles",
+      "img": "frames/dc098.svg"
+    },
+    "dc099": {
+      "name": "Bubbles 3",
+      "set": "Bubbles",
+      "img": "frames/dc099.svg"
+    },
+    "dc100": {
+      "name": "Bubbles 4",
+      "set": "Bubbles",
+      "img": "frames/dc100.svg"
     }
   },
   "badge": {

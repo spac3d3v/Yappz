@@ -156,18 +156,6 @@ def leaf(x, y, rot, color, k=1.0): return f'<path transform="translate({x:.1f} {
 def flower(x, y, r, petal, mid):
     return "".join(dot(x+math.cos(math.radians(a))*r*.8, y+math.sin(math.radians(a))*r*.8, r*.62, petal) for a in range(-90, 270, 72)) + dot(x, y, r*.45, mid)
 
-frames = {}
-# snow cap with icicles
-drips = "".join(f'<path d="M{x-4} {y}Q{x} {y+ln*.6} {x} {y+ln}Q{x} {y+ln*.6} {x+4} {y}Z" fill="#cfeaff"/>' for x, y, ln in [(26, 39, 17), (38, 27, 11), (52, 21, 16), (84, 21, 12), (100, 28, 19), (111, 41, 10)])
-frames["icicle"] = ("Icicles", ring("#9fd3f7") + drips + '<path d="M19 46C18 22 44 8 68 9C94 9 119 23 117 46C108 40 106 30 96 30C88 30 86 20 74 22C62 24 58 17 48 23C40 28 34 26 30 34C28 40 24 43 19 46Z" fill="#f4fbff"/>')
-frames["orbit"] = ("Orbit", ring("#6d7cc9", 3) + '<ellipse cx="68" cy="68" rx="65" ry="22" transform="rotate(-24 68 68)" fill="none" stroke="#aab8ff" stroke-width="2" stroke-dasharray="150 75" stroke-dashoffset="-20"/>' + dot(123, 36, 9, "#f2a65a") + dot(120, 33, 3, "#ffd29a") + dot(14, 101, 5, "#c9d4f2") + star(20, 24, 7, "#fff") + star(112, 116, 5, "#fff"))
-frames["stars"] = ("Starlight", ring("#2a3466") + "".join(star(*at(a, 55), r, c) for a, r, c in [(-90, 11, "#ffe58a"), (-40, 6, "#fff"), (5, 8, "#bcd0ff"), (60, 5, "#fff"), (125, 10, "#ffe58a"), (180, 6, "#bcd0ff"), (-145, 8, "#fff")]))
-frames["holly"] = ("Holly", ring("#1f7a47", 6) + "".join(leaf(*at(a), a+t, c, 1.1) for a in (110, 135, 160) for t, c in [(30, "#2f9e5b"), (150, "#227c46")]) + "".join(dot(x, y, 5.5, "#d63b3b") + dot(x-1.6, y-1.6, 1.4, "#ffd0d0") for x, y in [(26, 101), (36, 104), (31, 111)]) + "".join(dot(*at(a), 2.6, "#f4fbff") for a in range(-100, 90, 24)))
-frames["blossom"] = ("Blossom", ring("#7b4a5e", 4) + "".join(leaf(*at(a), a+40, "#5aa86b", .8) for a in (-60, -15, 150, 195)) + "".join(flower(*at(a), r, c, "#ffd76a") for a, r, c in [(-38, 11, "#ffc2da"), (-68, 7, "#ee93bb"), (-10, 6, "#ffd9e8"), (145, 10, "#ffc2da"), (172, 7, "#ee93bb")]))
-frames["sun"] = ("Sunburst", "".join(f'<path d="M{at(a-6,56)[0]:.1f} {at(a-6,56)[1]:.1f}L{at(a,67)[0]:.1f} {at(a,67)[1]:.1f}L{at(a+6,56)[0]:.1f} {at(a+6,56)[1]:.1f}Z" fill="#ffc44d"/>' for a in range(0, 360, 30)) + ring("#ff9f3d", 6))
-frames["leaves"] = ("Autumn", ring("#7a4228", 4) + "".join(leaf(*at(a), a+t, c, k) for a, t, c, k in [(25, 20, "#e0772f", 1.2), (48, -30, "#c2451f", 1), (70, 40, "#e8a63a", 1.3), (95, -10, "#c2451f", 1.1), (118, 35, "#e0772f", .9), (-150, 20, "#e8a63a", 1), (-125, -35, "#e0772f", 1.2), (-100, 15, "#c2451f", .8)]))
-frames["aurora"] = ("Northern", ring("#123a4a", 8) + "".join(f'<circle cx="68" cy="68" r="{r}" fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{d}" transform="rotate({t} 68 68)"/>' for r, c, d, t in [(56, "#2ee6a6", "90 260", -160), (53, "#3ab7ff", "110 230", 30), (50.5, "#8b6cff", "70 250", 140)]))
-
 flake = "".join(f'<g transform="rotate({a} 12 12)" stroke="#aee0ff" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M12 12V2M12 6l-3-3M12 6l3-3"/></g>' for a in range(0, 360, 60))
 badges = {
     "snowflake": ("Snowflake", flake),
@@ -180,10 +168,11 @@ badges = {
     "sun": ("Sun", '<circle cx="12" cy="12" r="5.5" fill="#ffc44d"/>' + "".join(f'<path d="M12 1V4" stroke="#ffc44d" stroke-width="2" stroke-linecap="round" transform="rotate({a} 12 12)"/>' for a in range(0, 360, 45))),
     "leaf": ("Maple", '<path d="M12 1L14.5 7L19 5L17.5 11L22 13L16 16L17 19L12.8 18V23H11.2V18L7 19L8 16L2 13L6.500 11L5 5L9.500 7Z" fill="#e0772f"/>'),
 }
-for key, (_, body) in frames.items(): svg(f"assets/cosmetics/frames/{key}.svg", "0 0 136 136", body)
 for key, (_, body) in badges.items(): svg(f"assets/cosmetics/badges/{key}.svg", "0 0 24 24", body)
 banners = {"space": "Deep space", "winter": "Snow peaks", "aurora": "Aurora", "glacier": "Glacier", "spring": "Spring", "summer": "Summer sea", "autumn": "Autumn woods"}
-data = {"frame": {k: {"name": n, "img": f"frames/{k}.svg"} for k, (n, _) in frames.items()},
+import os
+keep = json.load(open("assets/cosmetics/cosmetics.json")).get("frame", {})  # frames come from tools/split_atlas.py
+data = {"frame": keep,
         "badge": {k: {"name": n, "img": f"badges/{k}.svg"} for k, (n, _) in badges.items()},
         "banner": {k: {"name": n, "img": f"banners/{k}.webp"} for k, n in banners.items()}}
 open("assets/cosmetics/cosmetics.json", "w").write(json.dumps(data, indent=2) + "\n")
@@ -197,3 +186,20 @@ tile("winter", lambda x, y: dot(x, y, rnd.choice([0.8, 1.2, 1.8]), "#ffffffaa"),
 tile("spring", lambda x, y: leaf(x, y, rnd.randint(0, 360), "#f6b8d2aa", .45), 12)
 tile("summer", lambda x, y: dot(x, y, rnd.choice([1.2, 1.8]), "#ffe58a99"), 16)
 tile("autumn", lambda x, y: leaf(x, y, rnd.randint(0, 360), rnd.choice(["#e0772fbb", "#e8a63abb", "#c2451fbb"]), .6), 10)
+
+# quest medals: a coloured disc with a simple symbol
+os.makedirs("assets/quests", exist_ok=True)
+def medal(name, color, body):
+    svg(f"assets/quests/{name}.svg", "0 0 64 64", f'<circle cx="32" cy="32" r="30" fill="{color}"/><circle cx="32" cy="32" r="24" fill="#111a30"/><g stroke="{color}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">{body}</g>')
+bubble = "M18 22h28v18H31l-8 7v-7h-5z"
+man = lambda x, y: f'<circle cx="{x}" cy="{y}" r="6"/><path d="M{x-9} {y+19}c0-14 18-14 18 0"/>'
+medal("first_message", "#4a9fe0", f'<path d="{bubble}"/>')
+medal("chatter", "#8b7bf2", f'<path d="{bubble}"/><path d="M24 29h16M24 34h10"/>')
+medal("first_friend", "#3bb273", man(32, 24))
+medal("squad", "#2ba7a0", man(24, 25) + man(41, 25))
+medal("reactor", "#e05a7a", '<path d="M32 46C10 32 22 14 32 25C42 14 54 32 32 46Z"/>')
+medal("show_and_tell", "#e0823d", '<rect x="18" y="20" width="28" height="24" rx="3"/><path d="M19 40l9-9 7 7 4-4 6 6"/><circle cx="38" cy="27" r="2"/>')
+medal("all_about_me", "#c56fd6", '<rect x="17" y="21" width="30" height="22" rx="3"/><circle cx="26" cy="30" r="3"/><path d="M22 38c1-5 7-5 8 0M36 29h6M36 35h6"/>')
+medal("dressed_up", "#e0b23d", '<path d="M19 40l-2-18 9 8 6-12 6 12 9-8-2 18z"/><path d="M20 46h24"/>')
+medal("regular", "#5ec4e8", '<circle cx="32" cy="32" r="14"/><path d="M32 23v9l7 4"/>')
+medal("creator", "#d6604a", '<path d="M20 44l3-10 17-17 7 7-17 17zM36 21l7 7"/>')

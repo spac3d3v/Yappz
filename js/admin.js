@@ -8,6 +8,7 @@ window.addEventListener("yappz:ready", () => {
   const level = { owner: 3, admin: 2, mod: 1 }[state.roles[uid]] || 0;
   $("#adminNav").hidden = $("#adminShortcut").hidden = !level;
   if (!level) return;
+  $('[data-admin="cosmetics"]').hidden = level < 2;
   let users = [], page = 0, ranks = [], timer;
   const date = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "never");
   const mb = (b) => (b / 1048576).toFixed(1) + " MB";
@@ -57,7 +58,7 @@ window.addEventListener("yappz:ready", () => {
   }
 
   const open = {
-    overview, users: loadUsers, ranks: loadRanks, news: loadOther, reports: loadOther
+    overview, users: loadUsers, ranks: loadRanks, news: loadOther, reports: loadOther, cosmetics: async () => {}
   };
   function show(tab) {
     $$(".admin-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.admin === tab));

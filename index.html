@@ -6,15 +6,15 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=8" />
-  <link rel="stylesheet" href="css/base.css?v=8" />
-  <link rel="stylesheet" href="css/layout.css?v=8" />
-  <link rel="stylesheet" href="css/friends.css?v=8" />
-  <link rel="stylesheet" href="css/settings.css?v=8" />
-  <link rel="stylesheet" href="css/extras.css?v=8" />
-  <link rel="stylesheet" href="css/profile.css?v=8" />
-  <link rel="stylesheet" href="css/looks.css?v=8" />
-  <script src="js/looks.js?v=8"></script>
+  <link rel="stylesheet" href="css/theme.css?v=9" />
+  <link rel="stylesheet" href="css/base.css?v=9" />
+  <link rel="stylesheet" href="css/layout.css?v=9" />
+  <link rel="stylesheet" href="css/friends.css?v=9" />
+  <link rel="stylesheet" href="css/settings.css?v=9" />
+  <link rel="stylesheet" href="css/extras.css?v=9" />
+  <link rel="stylesheet" href="css/profile.css?v=9" />
+  <link rel="stylesheet" href="css/looks.css?v=9" />
+  <script src="js/looks.js?v=9"></script>
 </head>
 <body>
   <div class="app">
@@ -163,11 +163,7 @@
         </section>
 
         <section class="page" id="page-quests">
-          <div class="empty-friends" style="flex:1">
-            <i class="fa-solid fa-trophy"></i>
-            <h3>Quests</h3>
-            <p>Coming soon.</p>
-          </div>
+          <div class="quest-page" id="questList"></div>
         </section>
 
         <section class="page" id="page-dm">
@@ -339,6 +335,11 @@
               </div>
 
               <div id="cosmeticPickers"></div>
+              <div class="pick-label">Make your own</div>
+              <form id="makeForm"><select id="makeKind" aria-label="Kind"><option value="frame">Avatar frame</option><option value="badge">Name badge</option><option value="banner">Banner</option></select><input id="makeName" maxlength="30" placeholder="Name it" aria-label="Name" required /><input type="file" id="makeFile" accept="image/png,image/webp,image/jpeg,image/gif" aria-label="Picture" required /><button type="submit" class="btn">Send for approval</button></form>
+              <p class="hint">Frames: a square picture with a see-through middle for the avatar. Staff check everything before others can use it.</p>
+              <div id="myMade"></div>
+              <div class="pick-label">Your badges</div><div class="medals" id="myBadges"></div>
                 <button class="btn" type="button" id="saveProfileEdit">Save Changes</button>
             </div>
 
@@ -513,12 +514,13 @@
 
         <div id="panel-admin" hidden>
           <h1>Admin</h1>
-          <div class="admin-tabs"><button type="button" data-admin="overview">Overview</button><button type="button" data-admin="users">Users</button><button type="button" data-admin="ranks">Ranks</button><button type="button" data-admin="news">Announcements</button><button type="button" data-admin="reports">Reports</button></div>
+          <div class="admin-tabs"><button type="button" data-admin="overview">Overview</button><button type="button" data-admin="users">Users</button><button type="button" data-admin="ranks">Ranks</button><button type="button" data-admin="news">Announcements</button><button type="button" data-admin="reports">Reports</button><button type="button" data-admin="cosmetics">Cosmetics</button></div>
           <div data-admin-panel="overview"><div class="stats" id="statTiles"></div><div class="settings-section"><div id="statCharts"></div><div id="statUsage"></div></div></div>
           <div data-admin-panel="users" class="settings-section"><input id="adminSearch" placeholder="Search by username or name" aria-label="Search users" /><div id="adminUsers"></div>
             <div class="pager"><button type="button" class="edit-btn" id="prevUsers">Back</button><span id="userPage"></span><button type="button" class="edit-btn" id="nextUsers">Next</button></div></div>
           <div data-admin-panel="ranks" class="settings-section"><form id="rankForm"><input id="rankName" maxlength="20" placeholder="Rank name" aria-label="Rank name" required /><input id="rankIcon" maxlength="4" placeholder="⭐" aria-label="Icon (an emoji)" size="3" required /><input type="color" id="rankColor" value="#f0b232" aria-label="Colour" /><button type="submit" class="btn">Create rank</button></form><div id="rankList"></div></div>
           <div data-admin-panel="news" class="settings-section"><form id="announceForm"><input id="announceTitle" maxlength="80" placeholder="Title" aria-label="Title" required /><textarea id="announceBody" maxlength="1000" rows="3" placeholder="Message to everyone" aria-label="Message" required></textarea><button type="submit" class="btn">Send pop-up to everyone</button></form><div id="adminAnnouncements"></div></div>
+          <div data-admin-panel="cosmetics" class="settings-section"><div id="adminCosmetics"></div></div>
           <div data-admin-panel="reports" class="settings-section"><div id="adminReports"></div></div>
         </div>
 
@@ -648,12 +650,14 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=8"></script>
-  <script src="js/extras.js?v=8"></script>
-  <script src="js/calls.js?v=8"></script>
-  <script src="js/notices.js?v=8"></script>
-  <script src="js/social.js?v=8"></script>
-  <script src="js/admin.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/extras.js?v=9"></script>
+  <script src="js/calls.js?v=9"></script>
+  <script src="js/notices.js?v=9"></script>
+  <script src="js/social.js?v=9"></script>
+  <script src="js/admin.js?v=9"></script>
+  <script src="js/quests.js?v=9"></script>
+  <script src="js/community.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
