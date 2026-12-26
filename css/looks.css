@@ -75,3 +75,12 @@ body::after { content: ""; position: fixed; z-index: 90; inset: -400px 0 0; poin
 #frameSet { margin-bottom: 8px; }
 #makeForm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .made { width: 32px; height: 32px; object-fit: contain; vertical-align: middle; margin-right: 8px; }
+
+/* encryption, feedback */
+.lock-btn { margin-left: 8px; color: var(--text-muted); }
+.lock-btn[hidden] { display: none; }
+.recovery { font-family: ui-monospace, Consolas, monospace; font-size: 17px; text-align: center; padding: 10px; border: 1px solid var(--border-subtle); border-radius: 8px; user-select: all; color: var(--text-normal) !important; overflow-wrap: anywhere; }
+#codeIn { width: 100%; }
+#codeIn, #feedbackForm select, #feedbackForm textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-secondary); color: var(--text-normal); }
+#feedbackForm { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+#resetCard[hidden], #inviteField[hidden] { display: none; }

@@ -41,7 +41,8 @@
   <ul>
     <li><strong>What we keep:</strong> email, username, date of birth, your profile and pictures, friends, blocks, messages, settings, reports, warnings, and a phone number if you add one. Sign-up also records your IP address to limit bots; old records are removed at later sign-ups.</li>
     <li><strong>Where:</strong> with our hosting provider Supabase, in London.</li>
-    <li><strong>Messages are not end-to-end encrypted.</strong> The people running Yappz can access them, for example to look into a report.</li>
+    <li><strong>Direct messages are end-to-end encrypted</strong> once both people have set up a recovery code. Before that, and for messages sent earlier, the people running Yappz can access them. Uploaded pictures, reactions, names and who messaged whom are not encrypted.</li>
+    <li>The owner can download a backup of chats, profiles and friends, and keeps it private. Feedback you send is read by the owner and admins.</li>
     <li>The owner and staff can see account details (such as your name, when you joined and were last online) to keep people safe. The owner and admins can also see your email.</li>
     <li>Voice, video and screen sharing connect directly between you and your friend, so they can see your IP address.</li>
     <li>Profile pictures and headers can be opened by anyone who has their link.</li>
@@ -51,7 +52,7 @@
   </ul>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=9"></script>
+<script src="js/config.js?v=10"></script>
 <script>if (window.YAPPZ?.contact) document.getElementById("contact").textContent = YAPPZ.contact;</script>
 </body>
 </html>

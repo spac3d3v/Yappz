@@ -12,7 +12,7 @@
   for (let y = thisYear; y >= thisYear - 100; y--) addOption($("regYear"), y, y);
 
   function showCard(id) {
-    ["loginCard", "registerCard", "mfaCard"].forEach((c) => ($(c).hidden = c !== id));
+    ["loginCard", "registerCard", "mfaCard", "resetCard"].forEach((c) => ($(c).hidden = c !== id));
   }
 
   function say(id, text, ok) {
@@ -97,12 +97,35 @@
       const email = $("regEmail").value.trim();
       const password = $("regPassword").value;
       const dob = [y, m, d].map((n) => String(n).padStart(2, "0")).join("-");
-      await callFunction("signup", { email, password, username, dob });
+      await callFunction("signup", { email, password, username, dob, invite: $("regInvite").value.trim() });
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       await enter();
     });
   });
+
+  $("showReset").addEventListener("click", () => showCard("resetCard"));
+  $("resetBack").addEventListener("click", () => showCard("loginCard"));
+  $("resetForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    say("resetMsg", "");
+    busy(e.target, async () => {
+      const username = $("resetUser").value.trim().toLowerCase();
+      const verifier = await YappzCrypto.verifier($("resetCode").value);
+      await callFunction("reset-password", { username, verifier, password: $("resetPassword").value });
+      $("resetForm").reset();
+      say("resetMsg", "Password changed. You can log in now.", true);
+    });
+  });
+
+  // invite links look like landing.html?invite=CODE
+  const invite = new URLSearchParams(location.search).get("invite");
+  if (invite) {
+    $("regInvite").value = invite.slice(0, 20);
+    $("inviteField").hidden = false;
+    showCard("registerCard");
+  }
+  sb.rpc("invite_required").then(({ data }) => { if (data) $("inviteField").hidden = false; });
 
   $("mfaForm").addEventListener("submit", (e) => {
     e.preventDefault();

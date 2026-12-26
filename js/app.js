@@ -29,7 +29,7 @@
   const state = {
     email: session.user.email,
     me: null, roles: {}, ranks: {}, looks: {}, settings: null, standing: null, presence: "online",
-    social: [], messages: [], editing: null, picking: null, dm: null, profileOf: null,
+    social: [], keys: {}, messages: [], editing: null, picking: null, dm: null, profileOf: null,
     reveal: { email: false, phone: false },
     muted: false, deafened: false
   };
@@ -82,8 +82,9 @@
     state.roles = Object.fromEntries(data.map((r) => [r.user_id, r.role]));
     const given = await run(sb.from("user_ranks").select("user_id, ranks(name, icon, color)"));
     state.ranks = Object.fromEntries(given.map((g) => [g.user_id, g.ranks]));
-    const looks = await run(sb.from("profiles").select("id, cosmetics"));
+    const looks = await run(sb.from("profiles").select("id, cosmetics, public_key"));
     state.looks = Object.fromEntries((Array.isArray(looks) ? looks : []).map((p) => [p.id, p.cosmetics || {}]));
+    Object.assign(state.keys, Object.fromEntries((Array.isArray(looks) ? looks : []).filter((p) => p.public_key).map((p) => [p.id, p.public_key])));
   }
 
   // uploaded chat images are private, so each one needs a temporary link
@@ -120,9 +121,9 @@
     window.dispatchEvent(new Event("yappz:sent"));
     $("#messageList").scrollTop = $("#messageList").scrollHeight;
     try {
-      const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content }).select().single());
+      const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content: await seal(to, content) }).select().single());
       state.messages = state.messages.filter((m) => m !== temp);
-      addMessage(saved);
+      addMessage({ ...saved, content });
       await refresh();
     } catch (err) {
       state.messages = state.messages.filter((m) => m !== temp);
@@ -179,7 +180,7 @@
     $("#gateTitle").textContent = needPledge ? "Time to stop and reset" : "Welcome to Yappz";
     $("#gateText").textContent = needPledge
       ? "You have " + n + " warnings. " + (s.last_reason ? "Latest reason: " + s.last_reason + ". " : "") + "To keep posting, choose to follow the rules."
-      : "Be kind, keep it safe and don't share private information. Messages are not end-to-end encrypted.";
+      : "Be kind, keep it safe and don't share private information. Direct messages are encrypted once you both set up a recovery code.";
     $("#gateLabel").textContent = needPledge ? "I'll stop and follow the rules" : "I agree to the Terms of Service, Community Guidelines and Privacy Policy";
     $("#gateOk").disabled = !$("#gateCheck").checked;
     $(".app")?.toggleAttribute("inert", !gate.hidden);
@@ -365,6 +366,7 @@
     $$(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.page === page));
     $(".home-btn").classList.toggle("active", page === "friends");
     $("#topbarIcon").className = "page-icon fa-solid " + PAGES[page][0];
+    $("#lockBtn").hidden = page !== "dm";
     $("#topbarTitle").textContent = page === "dm" ? byId(state.dm)?.display_name || "" : PAGES[page][1];
     $("#friendsTabs").hidden = page !== "friends";
     $("#callButtons").hidden = page !== "dm";
@@ -381,6 +383,46 @@
   }
 
   // ---------- direct messages ----------
+  // ---------- end-to-end encryption ----------
+  async function peerKey(id) {
+    if (!state.keys[id]) {
+      const { data, error } = await sb.from("profiles").select("public_key").eq("id", id).maybeSingle();
+      if (error) throw new Error("Couldn't check encryption. Try again.");
+      if (data?.public_key) state.keys[id] = data.public_key;
+    }
+    return state.keys[id];
+  }
+  async function unseal(m) {
+    if (!m?.content?.startsWith("e2:")) return m;
+    const other = m.sender_id === uid ? m.recipient_id : m.sender_id;
+    try {
+      const theirs = await peerKey(other);
+      return { ...m, content: await YappzCrypto.open(m.content, theirs, m.sender_id, m.recipient_id) };
+    } catch {
+      return { ...m, content: "🔒 This message can't be read on this device.", locked: true };
+    }
+  }
+  // Encrypt when the other person has a key. Never quietly send plain text to someone who has one.
+  async function seal(to, text) {
+    const theirs = await peerKey(to);
+    if (!theirs) return text;
+    if (!YappzCrypto.ready) {
+      App.unlock?.();
+      throw new Error("Unlock your encryption first.");
+    }
+    return YappzCrypto.seal(text, theirs, uid, to);
+  }
+  function lockState() {
+    if (!state.dm) return;
+    const on = !!state.keys[state.dm] && YappzCrypto.ready;
+    $("#messageInput").placeholder = "Message @" + byId(state.dm)?.username + (on ? " (encrypted)" : " (not encrypted)");
+    $("#lockBtn i").className = "fa-solid " + (on ? "fa-lock" : "fa-lock-open");
+  }
+  window.addEventListener("yappz:unlocked", async () => {
+    lockState();
+    if (state.dm) await loadMessages();
+  });
+
   async function loadMessages() {
     const other = state.dm;
     if (!other) return;
@@ -388,7 +430,9 @@
       .or("and(sender_id.eq." + uid + ",recipient_id.eq." + other + "),and(sender_id.eq." + other + ",recipient_id.eq." + uid + ")")
       .order("id", { ascending: false }).limit(100));
     if (other !== state.dm) return;
-    state.messages = data.reverse();
+    const opened = await Promise.all(data.reverse().map(unseal));
+    if (other !== state.dm) return;
+    state.messages = opened;
     renderMessages();
     if (!document.hidden && $("#page-dm").classList.contains("active") && data.some((m) => m.recipient_id === uid && !m.read_at)) {
       await run(sb.rpc("mark_read", { other_id: other }));
@@ -411,7 +455,9 @@
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   }
-  function replaceMessage(m) {
+  async function replaceMessage(row) {
+    if (!state.messages.some((x) => x.id === row.id)) return;
+    const m = await unseal(row);
     const i = state.messages.findIndex((x) => x.id === m.id);
     if (i < 0) return;
     state.messages[i] = m;
@@ -422,9 +468,10 @@
     const current = state.messages.find((m) => m.id === id);
     const body = draft?.trim();
     if (!current || !body || body === current.content) { state.editing = null; return renderMessages(); }
-    const saved = await run(sb.rpc("edit_message", { message: id, body }));
+    const to = current.sender_id === uid ? current.recipient_id : current.sender_id;
+    const saved = await run(sb.rpc("edit_message", { message: id, body: await seal(to, body) }));
     state.editing = null;
-    replaceMessage(saved);
+    await replaceMessage(saved);
   }
 
   function renderMessages() {
@@ -447,7 +494,7 @@
       const tools = !saved || editing ? "" : '<div class="msg-actions">' + (state.picking === m.id
         ? REACTIONS.map((e) => '<button type="button" data-react="' + e + '">' + e + "</button>").join("")
         : tool("react", '<i class="fa-solid fa-face-smile"></i>', "Add reaction") +
-          (mine && !m.content.startsWith("yappz-") ? tool("edit", '<i class="fa-solid fa-pen"></i>', "Edit message") : "") +
+          (mine && !m.locked && !m.content.startsWith("yappz-") ? tool("edit", '<i class="fa-solid fa-pen"></i>', "Edit message") : "") +
           (mine ? tool("delete", '<i class="fa-solid fa-trash"></i>', "Delete message") : "")) + "</div>";
       const chips = Object.entries(m.reactions || {}).filter(([e, ids]) => REACTIONS.includes(e) && Array.isArray(ids) && ids.length)
         .map(([e, ids]) => '<button type="button" data-react="' + e + '" aria-pressed="' + ids.includes(uid) + '">' + e + " " + ids.length + "</button>").join("");
@@ -472,8 +519,9 @@
     closeProfile();
     showPage("dm");
     $("#messageInput").value = "";
-    $("#messageInput").placeholder = "Message @" + byId(id).username;
     renderMessages();
+    await peerKey(id).catch(() => {});
+    lockState();
     await loadMessages();
     $("#messageList").scrollTop = $("#messageList").scrollHeight;
     $("#messageInput").focus();
@@ -985,7 +1033,8 @@
   }
 
   // ---------- live updates ----------
-  function onNewMessage({ new: m }) {
+  async function onNewMessage({ new: row }) {
+    const m = await unseal(row);
     window.dispatchEvent(new CustomEvent("yappz:message", { detail: m }));
     addMessage(m);
     refresh().then(async () => {

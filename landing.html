@@ -6,11 +6,11 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=9" />
-  <link rel="stylesheet" href="css/base.css?v=9" />
-  <link rel="stylesheet" href="css/landing.css?v=9" />
-  <link rel="stylesheet" href="css/looks.css?v=9" />
-  <script src="js/looks.js?v=9"></script>
+  <link rel="stylesheet" href="css/theme.css?v=10" />
+  <link rel="stylesheet" href="css/base.css?v=10" />
+  <link rel="stylesheet" href="css/landing.css?v=10" />
+  <link rel="stylesheet" href="css/looks.css?v=10" />
+  <script src="js/looks.js?v=10"></script>
 </head>
 <body>
   <div class="landing">
@@ -38,10 +38,23 @@
           <button type="submit" class="primary-btn">Log In</button>
           <p class="form-msg" id="loginMsg" role="alert"></p>
         </form>
+        <p class="switch"><button type="button" id="showReset">Forgot password?</button></p>
         <p class="switch">
           Need an account?
           <button type="button" id="showRegister">Sign Up</button>
         </p>
+      </div>
+
+      <div class="auth-card" id="resetCard" hidden>
+        <h2>Reset Password</h2>
+        <form id="resetForm" data-msg="resetMsg">
+          <div class="field"><label for="resetUser">Username</label><input type="text" id="resetUser" maxlength="32" required /></div>
+          <div class="field"><label for="resetCode">Recovery code</label><input type="text" id="resetCode" maxlength="30" autocomplete="off" spellcheck="false" required /></div>
+          <div class="field"><label for="resetPassword">New password</label><input type="password" id="resetPassword" minlength="8" maxlength="72" autocomplete="new-password" required /></div>
+          <button type="submit" class="primary-btn">Set new password</button>
+          <p class="form-msg" id="resetMsg" role="alert"></p>
+        </form>
+        <p class="switch"><button type="button" id="resetBack">Back to Log In</button></p>
       </div>
 
       <div class="auth-card" id="mfaCard" hidden>
@@ -86,6 +99,7 @@
               </select>
             </div>
           </div>
+          <div class="field" id="inviteField" hidden><label for="regInvite">Invite code</label><input type="text" id="regInvite" maxlength="20" autocomplete="off" /></div>
           <button type="submit" class="primary-btn">Sign Up</button>
           <p class="form-msg" id="regMsg" role="alert"></p>
         </form>
@@ -98,10 +112,11 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=9"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/crypto.js?v=10"></script>
   <dialog id="kicked" style="margin:auto;max-width:340px;padding:24px;text-align:center;border:2px solid #f23f43;border-radius:14px;background:#2b2d31;color:#fff">
     <form method="dialog"><div style="font-size:44px">👢</div><h2>You were kicked</h2><p id="kickedWhy" style="margin:10px 0 16px"></p><button class="primary-btn">OK</button></form>
   </dialog>
-  <script src="js/landing.js?v=9"></script>
+  <script src="js/landing.js?v=10"></script>
 </body>
 </html>

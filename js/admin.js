@@ -58,7 +58,7 @@ window.addEventListener("yappz:ready", () => {
   }
 
   const open = {
-    overview, users: loadUsers, ranks: loadRanks, news: loadOther, reports: loadOther, cosmetics: async () => {}
+    overview, users: loadUsers, ranks: loadRanks, news: loadOther, reports: loadOther, cosmetics: async () => {}, beta: async () => {}
   };
   function show(tab) {
     $$(".admin-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.admin === tab));

@@ -6,15 +6,15 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=9" />
-  <link rel="stylesheet" href="css/base.css?v=9" />
-  <link rel="stylesheet" href="css/layout.css?v=9" />
-  <link rel="stylesheet" href="css/friends.css?v=9" />
-  <link rel="stylesheet" href="css/settings.css?v=9" />
-  <link rel="stylesheet" href="css/extras.css?v=9" />
-  <link rel="stylesheet" href="css/profile.css?v=9" />
-  <link rel="stylesheet" href="css/looks.css?v=9" />
-  <script src="js/looks.js?v=9"></script>
+  <link rel="stylesheet" href="css/theme.css?v=10" />
+  <link rel="stylesheet" href="css/base.css?v=10" />
+  <link rel="stylesheet" href="css/layout.css?v=10" />
+  <link rel="stylesheet" href="css/friends.css?v=10" />
+  <link rel="stylesheet" href="css/settings.css?v=10" />
+  <link rel="stylesheet" href="css/extras.css?v=10" />
+  <link rel="stylesheet" href="css/profile.css?v=10" />
+  <link rel="stylesheet" href="css/looks.css?v=10" />
+  <script src="js/looks.js?v=10"></script>
 </head>
 <body>
   <div class="app">
@@ -79,6 +79,7 @@
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
         <i class="page-icon fa-solid fa-user-group" id="topbarIcon"></i>
         <span id="topbarTitle">Friends</span>
+        <button type="button" class="lock-btn" id="lockBtn" title="Encryption" aria-label="Encryption" hidden><i class="fa-solid fa-lock"></i></button>
         <div class="call-buttons" id="callButtons" hidden>
           <button type="button" class="tool" id="voiceCall" title="Voice call" aria-label="Voice call"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button>
           <button type="button" class="tool" id="videoCall" title="Video call" aria-label="Video call"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4z"/></svg></button>
@@ -210,6 +211,7 @@
       <div class="item" data-setting="connections"><i class="fa-solid fa-link"></i> Connections</div>
       <div class="item" data-setting="standing"><i class="fa-solid fa-star"></i> Standing</div>
       <div class="item" data-setting="legal"><i class="fa-solid fa-scale-balanced"></i> Rules &amp; Privacy</div>
+      <div class="item" data-setting="feedback"><i class="fa-solid fa-comment-dots"></i> Feedback</div>
       <div class="item" data-setting="blocked"><i class="fa-solid fa-ban"></i> Blocked Users</div>
       <div class="item" data-setting="notifications"><i class="fa-solid fa-bell"></i> Notifications</div>
 
@@ -227,6 +229,11 @@
       <button class="close-btn" id="closeSettings" title="Close"><i class="fa-solid fa-xmark"></i></button>
 
       <div class="settings-inner">
+        <div id="panel-feedback" hidden>
+          <h1>Feedback</h1>
+          <div class="settings-section"><p class="hint">Found a bug or have an idea? Staff can read what you send here.</p>
+            <form id="feedbackForm"><select id="feedbackKind" aria-label="Kind"><option value="bug">Bug</option><option value="idea">Idea</option><option value="other">Other</option></select><textarea id="feedbackBody" maxlength="1000" rows="4" placeholder="What happened, or what would help?" aria-label="Feedback" required></textarea><button type="submit" class="btn">Send</button></form></div>
+        </div>
         <div id="panel-account">
           <h1>My Account</h1>
           <div class="settings-section">
@@ -250,6 +257,8 @@
               <div class="value"><span class="masked" id="accountPhone"></span><button class="edit-btn" type="button" id="revealPhone">Reveal</button><button class="edit-btn" type="button" id="editPhone">Edit</button></div>
             </div>
           </div>
+
+          <div class="settings-section"><h2>Encryption</h2><p class="hint">Your direct messages are locked with keys only your devices hold. Your recovery code opens them on a new device and resets a forgotten password.</p><button type="button" class="btn secondary" id="newKeys">New recovery code</button></div>
 
           <div class="settings-section">
             <h2>Password &amp; Security</h2>
@@ -514,13 +523,18 @@
 
         <div id="panel-admin" hidden>
           <h1>Admin</h1>
-          <div class="admin-tabs"><button type="button" data-admin="overview">Overview</button><button type="button" data-admin="users">Users</button><button type="button" data-admin="ranks">Ranks</button><button type="button" data-admin="news">Announcements</button><button type="button" data-admin="reports">Reports</button><button type="button" data-admin="cosmetics">Cosmetics</button></div>
+          <div class="admin-tabs"><button type="button" data-admin="overview">Overview</button><button type="button" data-admin="users">Users</button><button type="button" data-admin="ranks">Ranks</button><button type="button" data-admin="news">Announcements</button><button type="button" data-admin="reports">Reports</button><button type="button" data-admin="cosmetics">Cosmetics</button><button type="button" data-admin="beta" hidden>Beta</button></div>
           <div data-admin-panel="overview"><div class="stats" id="statTiles"></div><div class="settings-section"><div id="statCharts"></div><div id="statUsage"></div></div></div>
           <div data-admin-panel="users" class="settings-section"><input id="adminSearch" placeholder="Search by username or name" aria-label="Search users" /><div id="adminUsers"></div>
             <div class="pager"><button type="button" class="edit-btn" id="prevUsers">Back</button><span id="userPage"></span><button type="button" class="edit-btn" id="nextUsers">Next</button></div></div>
           <div data-admin-panel="ranks" class="settings-section"><form id="rankForm"><input id="rankName" maxlength="20" placeholder="Rank name" aria-label="Rank name" required /><input id="rankIcon" maxlength="4" placeholder="⭐" aria-label="Icon (an emoji)" size="3" required /><input type="color" id="rankColor" value="#f0b232" aria-label="Colour" /><button type="submit" class="btn">Create rank</button></form><div id="rankList"></div></div>
           <div data-admin-panel="news" class="settings-section"><form id="announceForm"><input id="announceTitle" maxlength="80" placeholder="Title" aria-label="Title" required /><textarea id="announceBody" maxlength="1000" rows="3" placeholder="Message to everyone" aria-label="Message" required></textarea><button type="submit" class="btn">Send pop-up to everyone</button></form><div id="adminAnnouncements"></div></div>
           <div data-admin-panel="cosmetics" class="settings-section"><div id="adminCosmetics"></div></div>
+          <div data-admin-panel="beta">
+            <div class="settings-section"><h2>Invite codes</h2><div class="settings-row"><div class="label"><div class="title">Invite only</div><div class="desc">Off means anyone can sign up</div></div><button type="button" class="toggle" id="inviteOnly" aria-label="Invite only"></button></div><button type="button" class="btn secondary" id="newInvite">New code</button><div id="inviteList"></div></div>
+            <div class="settings-section"><h2>Feedback</h2><div id="feedbackList"></div></div>
+            <div class="settings-section" id="backupBox"><h2>Backup</h2><p class="hint">Downloads chats, profiles and friends as a file. Needs 2FA. Keep it private and never upload it to GitHub.</p><button type="button" class="btn secondary" id="backupBtn">Download backup</button></div>
+          </div>
           <div data-admin-panel="reports" class="settings-section"><div id="adminReports"></div></div>
         </div>
 
@@ -650,14 +664,16 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=9"></script>
-  <script src="js/extras.js?v=9"></script>
-  <script src="js/calls.js?v=9"></script>
-  <script src="js/notices.js?v=9"></script>
-  <script src="js/social.js?v=9"></script>
-  <script src="js/admin.js?v=9"></script>
-  <script src="js/quests.js?v=9"></script>
-  <script src="js/community.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/crypto.js?v=10"></script>
+  <script src="js/extras.js?v=10"></script>
+  <script src="js/calls.js?v=10"></script>
+  <script src="js/notices.js?v=10"></script>
+  <script src="js/social.js?v=10"></script>
+  <script src="js/admin.js?v=10"></script>
+  <script src="js/quests.js?v=10"></script>
+  <script src="js/community.js?v=10"></script>
+  <script src="js/secure.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

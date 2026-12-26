@@ -20,7 +20,7 @@ Changing an email address still sends a message and needs your own SMTP provider
 
 ## Not built yet
 Servers, Shop, Quests, voice/video calls (mute/deafen and device choice are not connected
-to calls), message scanning, account deletion, password reset.
+to calls), message scanning, account deletion.
 
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;
@@ -41,3 +41,11 @@ Atlas frames use a 240x240 canvas with the avatar filling the middle 164.
 
 ## Quests and community cosmetics
 Progress and badges are worked out in the database (`quests()`). Members can submit up to 5 cosmetics; owner and admins approve them under Admin, Cosmetics. Those files live in the Supabase `cosmetics` bucket.
+
+## Encryption and password reset
+Direct messages use ECDH P-256 and AES-GCM in the browser (`js/crypto.js`). The server stores public keys and a copy of each
+private key locked with the user's recovery code. Password reset (`supabase/functions/reset-password`) needs that code; no email.
+Not covered: uploaded pictures, reactions, metadata, call setup. Messages sent before setup stay readable.
+
+## Beta
+Admin, Beta: invite codes (off by default), feedback, and a backup download (owner with 2FA). Never commit a backup.

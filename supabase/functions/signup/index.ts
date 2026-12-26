@@ -17,6 +17,7 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => null);
   const { email, password, username, dob } = body ?? {};
+  const invite = typeof body?.invite === "string" ? body.invite.slice(0, 20) : "";
   if ([email, password, username, dob].some((v) => typeof v !== "string")) return fail("Fill in every field.");
   const name = username.trim().toLowerCase();
   if (!/^[a-z0-9_.]{2,32}$/.test(name)) return fail("Usernames are 2-32 letters, numbers, dots or underscores.");
@@ -37,6 +38,10 @@ Deno.serve(async (req) => {
   if (allowed.error) return fail("Sign-up is unavailable. Try again soon.", 500);
   if (!allowed.data) return fail("Too many new accounts. Try again in an hour.", 429);
 
+  const code = await admin.rpc("invite_ok", { code: invite });
+  if (code.error) return fail("Sign-up is unavailable. Try again soon.", 500);
+  if (!code.data) return fail("That invite code isn't valid.");
+
   const free = await admin.rpc("username_available", { name });
   if (free.error) return fail("Sign-up is unavailable. Try again soon.", 500);
   if (!free.data) return fail("That username is taken.");
@@ -45,7 +50,7 @@ Deno.serve(async (req) => {
     email,
     password,
     email_confirm: true,
-    user_metadata: { username: name, dob },
+    user_metadata: { username: name, dob, invite },
   });
   if (error) {
     return fail(error.code === "email_exists" ? "That email already has an account. Log in instead." : "Couldn't create the account.");
