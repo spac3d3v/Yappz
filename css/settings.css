@@ -394,55 +394,6 @@
 .status-option .dot.dnd { background: var(--status-dnd); }
 .status-option .dot.invisible { background: var(--status-offline); }
 
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.theme-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 8px;
-  border-radius: var(--radius-md);
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: border-color 0.1s ease, background 0.1s ease;
-}
-
-.theme-swatch:hover {
-  background: var(--bg-modifier-hover);
-}
-
-.theme-swatch.active {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.theme-swatch .preview {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border-strong);
-}
-
-.theme-swatch .preview.purple { background: linear-gradient(135deg, #8b5cf6, #1e1a24); }
-.theme-swatch .preview.blue { background: linear-gradient(135deg, #5865f2, #1e1a24); }
-.theme-swatch .preview.green { background: linear-gradient(135deg, #3ba55d, #1e1a24); }
-.theme-swatch .preview.rose { background: linear-gradient(135deg, #eb459e, #1e1a24); }
-
-.theme-swatch span {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.theme-swatch.active span {
-  color: var(--text-normal);
-}
-
 @media (max-width: 768px) {
   .settings-nav {
     display: none;
@@ -450,10 +401,6 @@
 
   .settings-content {
     padding: 48px 16px 48px;
-  }
-
-  .theme-grid {
-    grid-template-columns: 1fr 1fr;
   }
 
   .status-grid {

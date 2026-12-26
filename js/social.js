@@ -84,20 +84,30 @@ window.addEventListener("yappz:ready", async () => {
   try {
     const all = await (await fetch("assets/cosmetics/cosmetics.json", { cache: "no-cache" })).json();
     const sheet = document.createElement("style");
-    const target = { frame: (c) => ".frame-" + c + " > img", name: (c) => ".fx-" + c, banner: (c) => ".banner.banner-" + c };
+    const src = (item) => (/^[\w-]+\/[\w-]+\.(svg|webp|png|gif)$/.test(item.img) ? "assets/cosmetics/" + item.img : "");
+    const rule = {
+      frame: (id, url) => ".frame-" + id + "{position:relative}.frame-" + id + '::after{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:1;transform:scale(1.36);pointer-events:none;background:url("' + url + '") center/contain no-repeat}',
+      badge: (id, url) => ".cb-" + id + '::after{content:"";display:inline-block;width:1.1em;height:1.1em;margin-left:4px;vertical-align:-0.18em;background:url("' + url + '") center/contain no-repeat}',
+      banner: (id, url) => ".banner.banner-" + id + '{background:url("' + url + '") center/cover}'
+    };
     sheet.textContent = Object.entries(all).flatMap(([type, items]) =>
-      Object.entries(items).filter(([id]) => /^\w+$/.test(id)).map(([id, item]) => target[type]?.(id) + "{" + item.css.replace(/[{}<>]/g, "") + "}")).join("\n");
+      Object.entries(items).filter(([id, item]) => /^\w+$/.test(id) && src(item)).map(([id, item]) => rule[type]?.(id, src(item)))).join("\n");
     document.head.append(sheet);
     const preview = {
       frame: (id) => '<span class="pic frame-' + id + '"><img alt="" src="' + esc(A.avatarUrl(state.me.avatar_path)) + '" /></span>',
-      name: (id) => '<span class="sample fx-' + id + '">Aa</span>',
+      badge: (id, item) => item ? '<img class="icon" alt="" src="' + src(item) + '" />' : '<span class="icon"></span>',
       banner: (id) => '<span class="banner banner-' + id + '"></span>'
     };
     const draw = () => {
-      $("#cosmeticPickers").innerHTML = [["frame", "Avatar frame"], ["name", "Name style"], ["banner", "Banner"]].map(([type, label]) =>
+      const mine = state.me.cosmetics || {};
+      const face = $("#previewAvatar").parentElement;
+      face.className = "big-avatar frame-" + (mine.frame || "");
+      face.closest(".avatar-area").previousElementSibling.className = "banner banner-" + (mine.banner || "");
+      $("#previewDisplay").className = "display-name cb-" + (mine.badge || "");
+      $("#cosmeticPickers").innerHTML = [["frame", "Avatar frame"], ["badge", "Name badge"], ["banner", "Banner"]].map(([type, label]) =>
         '<div class="pick-label">' + label + '</div><div class="tiles">' +
         [["", { name: "None" }], ...Object.entries(all[type] || {}).filter(([id]) => /^\w+$/.test(id))].map(([id, item]) =>
-          '<button type="button" data-cos="' + type + '" data-id="' + id + '" aria-pressed="' + ((state.me.cosmetics?.[type] || "") === id) + '">' + preview[type](id) + esc(item.name) + "</button>").join("") +
+          '<button type="button" data-cos="' + type + '" data-id="' + id + '" aria-pressed="' + ((state.me.cosmetics?.[type] || "") === id) + '">' + preview[type](id, id && item) + esc(item.name) + "</button>").join("") +
         "</div>").join("");
     };
     draw();
@@ -121,7 +131,7 @@ window.addEventListener("yappz:ready", async () => {
     ask({
       title: "@" + p.username,
       html: '<div class="card-view"><div class="banner banner-' + esc(p.cosmetics?.banner || "") + '"></div><div class="frame-' + esc(p.cosmetics?.frame || "") + ' pic"><img alt="" src="' + esc(A.avatarUrl(p.avatar_path)) + '" /></div>' +
-        '<h3><span class="fx-' + esc(p.cosmetics?.name || "") + '">' + esc(p.display_name) + "</span>" + (p.rank ? ' <span class="chip" style="color:' + esc(p.rank.color) + '">' + esc(p.rank.icon + " " + p.rank.name) + "</span>" : "") +
+        '<h3><span class="cb-' + esc(p.cosmetics?.badge || "") + '">' + esc(p.display_name) + "</span>" + (p.rank ? ' <span class="chip" style="color:' + esc(p.rank.color) + '">' + esc(p.rank.icon + " " + p.rank.name) + "</span>" : "") +
         (p.role ? ' <span class="chip">' + esc(p.role) + "</span>" : "") + "</h3><p>" + esc(p.pronouns) + "</p><p>" + esc(p.bio || "No bio set.") +
         "</p><p>Member since " + new Date(p.created_at).toLocaleDateString("en-GB") + "</p></div>",
       submit: p.id === uid || friend ? "Close" : "Add friend",

@@ -33,7 +33,7 @@ Set `contact` in `js/config.js` so people can ask about their data.
 `space` is the Owner; staff tools are under Settings, Admin. Calls are one-to-one and use a public STUN server only, so some networks (strict school or mobile networks) will fail without a TURN relay.
 
 ## Appearance
-Themes, gradients, backgrounds and fonts are under Settings, Appearance (`js/looks.js`, `css/looks.css`). The choice is bit-packed into a short code and kept in the browser.
+Season themes (Auto, Space, Winter, Spring, Summer, Autumn) are under Settings, Appearance (`js/looks.js`, `css/looks.css`). The choice is bit-packed into a short code and kept in the browser.
 
 ## Cosmetics
-Add frames, name styles and banners in `assets/cosmetics/cosmetics.json` and push to GitHub. They use no Supabase storage.
+Frames, name badges and banners are images in `assets/cosmetics/`, listed in `cosmetics.json`. To add one, upload the image to GitHub and add a line to that file. Frames are square with the avatar filling the middle 100/136. `tools/make_art.py` redraws the built-in art (it overwrites `cosmetics.json`).

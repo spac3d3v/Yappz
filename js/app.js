@@ -29,7 +29,7 @@
   const state = {
     email: session.user.email,
     me: null, roles: {}, ranks: {}, looks: {}, settings: null, standing: null, presence: "online",
-    social: [], messages: [], dm: null, profileOf: null,
+    social: [], messages: [], editing: null, picking: null, dm: null, profileOf: null,
     reveal: { email: false, phone: false },
     muted: false, deafened: false
   };
@@ -244,7 +244,6 @@
     const p = prefs();
     document.documentElement.dataset.theme = s.theme;
     try { localStorage.setItem("yappz-theme", s.theme); } catch {}
-    $$(".theme-swatch").forEach((el) => el.classList.toggle("active", el.dataset.theme === s.theme));
     $$("[data-pref]").forEach((el) => {
       const on = !!p[el.dataset.pref];
       el.classList.toggle("on", on);
@@ -277,9 +276,9 @@
   // cosmetic classes; the styles come from assets/cosmetics/cosmetics.json
   const look = (id, type) => {
     const v = state.looks[id]?.[type];
-    return /^\w+$/.test(v || "") ? (type === "name" ? "fx-" : type + "-") + v : "";
+    return /^\w+$/.test(v || "") ? (type === "badge" ? "cb-" : type + "-") + v : "";
   };
-  const styled = (id, name) => '<span class="' + look(id, "name") + '">' + escapeHtml(name) + "</span>";
+  const styled = (id, name) => '<span class="' + look(id, "badge") + '">' + escapeHtml(name) + "</span>";
 
   function userRow(f, className, sub, actions = "") {
     return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar ' + look(f.id, "frame") + '"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
@@ -405,6 +404,29 @@
     renderMessages();
   }
 
+  const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥", "🎉", "❄️"];
+  function focusEdit() {
+    const box = $("#messageList .edit-box");
+    if (!box) return;
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }
+  function replaceMessage(m) {
+    const i = state.messages.findIndex((x) => x.id === m.id);
+    if (i < 0) return;
+    state.messages[i] = m;
+    renderMessages();
+  }
+  async function saveEdit() {
+    const { id, draft } = state.editing || {};
+    const current = state.messages.find((m) => m.id === id);
+    const body = draft?.trim();
+    if (!current || !body || body === current.content) { state.editing = null; return renderMessages(); }
+    const saved = await run(sb.rpc("edit_message", { message: id, body }));
+    state.editing = null;
+    replaceMessage(saved);
+  }
+
   function renderMessages() {
     const box = $("#messageList");
     const other = byId(state.dm);
@@ -412,20 +434,33 @@
     const p = prefs();
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     let previous = null;
+    const typing = document.activeElement?.classList.contains("edit-box");
     box.innerHTML = state.messages.map((m) => {
       const mine = m.sender_id === uid;
       const who = mine ? state.me : other;
       const at = new Date(m.created_at);
       const grouped = p.group_messages && previous && previous.sender_id === m.sender_id && at - new Date(previous.created_at) < 300000;
       previous = m;
-      return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + '">' +
-        (p.chat_avatars ? '<div class="gutter ' + look(m.sender_id, "frame") + '">' + (grouped ? "" : '<img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" />') + "</div>" : "") +
+      const saved = !String(m.id).startsWith("tmp");
+      const editing = state.editing?.id === m.id;
+      const tool = (name, icon, label) => '<button type="button" data-do="' + name + '" title="' + label + '" aria-label="' + label + '">' + icon + "</button>";
+      const tools = !saved || editing ? "" : '<div class="msg-actions">' + (state.picking === m.id
+        ? REACTIONS.map((e) => '<button type="button" data-react="' + e + '">' + e + "</button>").join("")
+        : tool("react", '<i class="fa-solid fa-face-smile"></i>', "Add reaction") +
+          (mine && !m.content.startsWith("yappz-") ? tool("edit", '<i class="fa-solid fa-pen"></i>', "Edit message") : "") +
+          (mine ? tool("delete", '<i class="fa-solid fa-trash"></i>', "Delete message") : "")) + "</div>";
+      const chips = Object.entries(m.reactions || {}).filter(([e, ids]) => REACTIONS.includes(e) && Array.isArray(ids) && ids.length)
+        .map(([e, ids]) => '<button type="button" data-react="' + e + '" aria-pressed="' + ids.includes(uid) + '">' + e + " " + ids.length + "</button>").join("");
+      const text = editing
+        ? '<textarea class="edit-box" maxlength="2000" aria-label="Edit message">' + escapeHtml(state.editing.draft) + '</textarea><div class="edit-help"><button type="button" data-do="save">Save</button> · <button type="button" data-do="cancel">Cancel</button></div>'
+        : messageBody(m) + (m.edited_at ? '<span class="edited">(edited)</span>' : "");
+      return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + (mine ? " mine" : "") + (state.picking === m.id ? " open" : "") + '" data-id="' + m.id + '">' +
+        (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<div class="face ' + look(m.sender_id, "frame") + '"><img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" /></div>') + "</div>" : "") +
         '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + styled(m.sender_id, who.display_name) + rankIcon(m.sender_id) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
-        '<div class="text">' + messageBody(m) + "</div></div>" +
-        (mine && !String(m.id).startsWith("tmp") ? '<button type="button" class="delete" data-delete="' + m.id + '" title="Delete message" aria-label="Delete message"><i class="fa-solid fa-trash"></i></button>' : "") +
-        "</div>";
+        '<div class="text">' + text + "</div>" + (chips ? '<div class="reactions">' + chips + "</div>" : "") + "</div>" + tools + "</div>";
     }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
+    if (typing) focusEdit();
     if (nearBottom) box.scrollTop = box.scrollHeight;
     showUploads().then(() => { if (nearBottom) box.scrollTop = box.scrollHeight; });
   }
@@ -433,6 +468,7 @@
   async function openDm(id) {
     state.dm = id;
     state.messages = [];
+    state.editing = state.picking = null;
     closeProfile();
     showPage("dm");
     $("#messageInput").value = "";
@@ -753,13 +789,47 @@
       }
     });
     on("#messageList", "click", async (e) => {
-      const btn = e.target.closest("[data-delete]");
-      if (!btn) return;
-      const gone = state.messages.find((m) => String(m.id) === btn.dataset.delete);
-      await run(sb.from("messages").delete().eq("id", btn.dataset.delete));
-      if (gone?.content.startsWith("yappz-file:" + uid + "/")) await sb.storage.from("chat").remove([gone.content.slice(11)]);
-      await loadMessages();
-      await refresh();
+      const row = e.target.closest(".message[data-id]");
+      if (!row) return;
+      const m = state.messages.find((x) => String(x.id) === row.dataset.id);
+      if (!m) return;
+      const react = e.target.closest("[data-react]")?.dataset.react;
+      const action = e.target.closest("[data-do]")?.dataset.do;
+      if (react) {
+        state.picking = null;
+        replaceMessage(await run(sb.rpc("toggle_reaction", { message: m.id, emoji: react })));
+      } else if (action === "react") {
+        state.picking = m.id;
+        renderMessages();
+      } else if (action === "edit") {
+        state.editing = { id: m.id, draft: m.content };
+        renderMessages();
+        focusEdit();
+      } else if (action === "cancel") {
+        state.editing = null;
+        renderMessages();
+      } else if (action === "save") {
+        await saveEdit();
+      } else if (action === "delete") {
+        ask({ title: "Delete this message?", submit: "Delete", onSubmit: async () => {
+          await must(sb.from("messages").delete().eq("id", m.id));
+          if (m.content.startsWith("yappz-file:" + uid + "/")) await sb.storage.from("chat").remove([m.content.slice(11)]);
+          await loadMessages();
+          await refresh();
+        } });
+      } else if (!e.target.closest("a, textarea, img")) {
+        // tap a message to show its actions on touch screens
+        const wasOpen = row.classList.contains("open");
+        $$("#messageList .message.open").forEach((el) => el.classList.remove("open"));
+        row.classList.toggle("open", !wasOpen);
+        if (state.picking) { state.picking = null; renderMessages(); }
+      }
+    });
+    on("#messageList", "input", (e) => { if (e.target.classList.contains("edit-box")) state.editing.draft = e.target.value; });
+    on("#messageList", "keydown", async (e) => {
+      if (!e.target.classList.contains("edit-box")) return;
+      if (e.key === "Escape") { e.stopPropagation(); state.editing = null; renderMessages(); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); await saveEdit(); }
     });
 
     // profile card
@@ -868,7 +938,6 @@
       await refresh();
     });
 
-    $$(".theme-swatch").forEach((sw) => sw.addEventListener("click", () => saveSettings({ theme: sw.dataset.theme })));
     $$("[data-pref]").forEach((t) => t.addEventListener("click", async () => {
       const key = t.dataset.pref;
       let value = !prefs()[key];
@@ -936,6 +1005,12 @@
   function subscribe() {
     sb.channel("yappz-" + uid)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onNewMessage)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, ({ new: m }) => replaceMessage(m))
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, ({ old }) => {
+        if (!state.messages.some((m) => m.id === old.id)) return;
+        state.messages = state.messages.filter((m) => m.id !== old.id);
+        renderMessages();
+      })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "friendships" }, () => refresh())
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "friendships" }, () => refresh())
       .subscribe();

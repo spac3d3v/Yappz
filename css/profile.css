@@ -24,7 +24,7 @@
 
 .profile-card-panel .banner {
   height: 120px;
-  background: linear-gradient(135deg, #5b21b6, #7c3aed 50%, #a78bfa);
+  background: var(--primary);
   position: relative;
 }
 
