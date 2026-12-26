@@ -1,4 +1,4 @@
-// Cosmetics made by members: submit, then staff approve them.
+// Cosmetics added by the owner and admins.
 window.addEventListener("yappz:ready", () => {
   const A = window.App;
   const { state, run, toast, must, escapeHtml: esc } = A;
@@ -7,6 +7,8 @@ window.addEventListener("yappz:ready", () => {
   const admin = ["owner", "admin"].includes(state.roles[uid]);
   const url = (path) => sb.storage.from("cosmetics").getPublicUrl(path).data.publicUrl;
   A.cosmeticUrl = url;
+  // the database enforces this too
+  $("#makeBox").hidden = !admin;
 
   // shrink to the right shape; small GIFs are kept as they are so they still move
   async function prepare(file, kind) {
@@ -32,13 +34,15 @@ window.addEventListener("yappz:ready", () => {
       const kind = $("#makeKind").value, blob = await prepare(file, kind);
       const path = uid + "/" + crypto.randomUUID() + "." + blob.type.split("/")[1];
       await must(sb.storage.from("cosmetics").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" }));
-      const { error } = await sb.from("custom_cosmetics").insert({ owner: uid, kind, name: $("#makeName").value.trim(), path });
+      const { data: added, error } = await sb.from("custom_cosmetics").insert({ owner: uid, kind, name: $("#makeName").value.trim(), path }).select("id").single();
       if (error) {
         await sb.storage.from("cosmetics").remove([path]);
-        throw new Error(error.code === "42501" ? "You can have 5 cosmetics at most. Delete one first." : error.message);
+        throw new Error(error.code === "42501" ? "Only the owner and admins can add cosmetics." : error.message);
       }
+      await must(sb.from("custom_cosmetics").update({ status: "approved" }).eq("id", added.id));
+      window.dispatchEvent(new Event("yappz:cosmetics"));
       $("#makeForm").reset();
-      toast("Sent. Staff will check it.");
+      toast("Added. Everyone can use it now.");
       await mine();
     } catch (err) {
       toast(err.message);

@@ -6,15 +6,15 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=10" />
-  <link rel="stylesheet" href="css/base.css?v=10" />
-  <link rel="stylesheet" href="css/layout.css?v=10" />
-  <link rel="stylesheet" href="css/friends.css?v=10" />
-  <link rel="stylesheet" href="css/settings.css?v=10" />
-  <link rel="stylesheet" href="css/extras.css?v=10" />
-  <link rel="stylesheet" href="css/profile.css?v=10" />
-  <link rel="stylesheet" href="css/looks.css?v=10" />
-  <script src="js/looks.js?v=10"></script>
+  <link rel="stylesheet" href="css/theme.css?v=11" />
+  <link rel="stylesheet" href="css/base.css?v=11" />
+  <link rel="stylesheet" href="css/layout.css?v=11" />
+  <link rel="stylesheet" href="css/friends.css?v=11" />
+  <link rel="stylesheet" href="css/settings.css?v=11" />
+  <link rel="stylesheet" href="css/extras.css?v=11" />
+  <link rel="stylesheet" href="css/profile.css?v=11" />
+  <link rel="stylesheet" href="css/looks.css?v=11" />
+  <script src="js/looks.js?v=11"></script>
 </head>
 <body>
   <div class="app">
@@ -344,10 +344,12 @@
               </div>
 
               <div id="cosmeticPickers"></div>
+              <div id="makeBox" hidden>
               <div class="pick-label">Make your own</div>
-              <form id="makeForm"><select id="makeKind" aria-label="Kind"><option value="frame">Avatar frame</option><option value="badge">Name badge</option><option value="banner">Banner</option></select><input id="makeName" maxlength="30" placeholder="Name it" aria-label="Name" required /><input type="file" id="makeFile" accept="image/png,image/webp,image/jpeg,image/gif" aria-label="Picture" required /><button type="submit" class="btn">Send for approval</button></form>
-              <p class="hint">Frames: a square picture with a see-through middle for the avatar. Staff check everything before others can use it.</p>
+              <form id="makeForm"><select id="makeKind" aria-label="Kind"><option value="frame">Avatar frame</option><option value="badge">Name badge</option><option value="banner">Banner</option></select><input id="makeName" maxlength="30" placeholder="Name it" aria-label="Name" required /><input type="file" id="makeFile" accept="image/png,image/webp,image/jpeg,image/gif" aria-label="Picture" required /><button type="submit" class="btn">Add cosmetic</button></form>
+              <p class="hint">Frames: a square picture with a see-through middle for the avatar. Everyone can use what you add.</p>
               <div id="myMade"></div>
+              </div>
               <div class="pick-label">Your badges</div><div class="medals" id="myBadges"></div>
                 <button class="btn" type="button" id="saveProfileEdit">Save Changes</button>
             </div>
@@ -664,16 +666,16 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=10"></script>
-  <script src="js/crypto.js?v=10"></script>
-  <script src="js/extras.js?v=10"></script>
-  <script src="js/calls.js?v=10"></script>
-  <script src="js/notices.js?v=10"></script>
-  <script src="js/social.js?v=10"></script>
-  <script src="js/admin.js?v=10"></script>
-  <script src="js/quests.js?v=10"></script>
-  <script src="js/community.js?v=10"></script>
-  <script src="js/secure.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/config.js?v=11"></script>
+  <script src="js/crypto.js?v=11"></script>
+  <script src="js/extras.js?v=11"></script>
+  <script src="js/calls.js?v=11"></script>
+  <script src="js/notices.js?v=11"></script>
+  <script src="js/social.js?v=11"></script>
+  <script src="js/admin.js?v=11"></script>
+  <script src="js/quests.js?v=11"></script>
+  <script src="js/community.js?v=11"></script>
+  <script src="js/secure.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

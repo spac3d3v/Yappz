@@ -84,3 +84,4 @@ body::after { content: ""; position: fixed; z-index: 90; inset: -400px 0 0; poin
 #codeIn, #feedbackForm select, #feedbackForm textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-secondary); color: var(--text-normal); }
 #feedbackForm { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 #resetCard[hidden], #inviteField[hidden] { display: none; }
+#makeBox[hidden] { display: none; }

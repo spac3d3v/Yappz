@@ -40,7 +40,7 @@ Frames, name badges and banners are images in `assets/cosmetics/`, listed in `co
 Atlas frames use a 240x240 canvas with the avatar filling the middle 164.
 
 ## Quests and community cosmetics
-Progress and badges are worked out in the database (`quests()`). Members can submit up to 5 cosmetics; owner and admins approve them under Admin, Cosmetics. Those files live in the Supabase `cosmetics` bucket.
+Progress and badges are worked out in the database (`quests()`). Only the owner and admins can add cosmetics; remove them under Admin, Cosmetics. Those files live in the Supabase `cosmetics` bucket.
 
 ## Encryption and password reset
 Direct messages use ECDH P-256 and AES-GCM in the browser (`js/crypto.js`). The server stores public keys and a copy of each
