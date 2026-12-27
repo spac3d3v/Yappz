@@ -77,7 +77,7 @@ window.addEventListener("yappz:ready", () => {
       '<button type="button" data-channel="' + c.id + '" aria-pressed="' + (c.id === channel) + '"># ' + esc(c.name) + "</button>").join("") +
       (current.owner_id === uid ? '<button type="button" data-do="channel">+ Channel</button>' : "");
     $("#spaceCall").hidden = $("#spaceVideo").hidden = current.kind !== "group";
-    $("#spaceInfo").textContent = current.members.length + " members · " +
+    $("#spaceInfo").textContent = current.members.length + (current.members.length === 1 ? " member · " : " members · ") +
       (encrypted(current) ? "End-to-end encrypted" : current.kind === "group" ? "Not encrypted until every member sets up a recovery code" : "Server chat is not encrypted");
     $("#spaceInput").placeholder = current.kind === "group" ? "Message " + current.name : "Message #" + current.channels.find((c) => c.id === channel)?.name;
   }

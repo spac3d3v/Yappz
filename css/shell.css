@@ -1,6 +1,5 @@
 :root {
   --zoom: 1;
-  --column: 860px;
 }
 
 body {
@@ -8,18 +7,17 @@ body {
 }
 
 .app {
-  max-width: 1480px;
+  width: 100%;
   height: calc(100dvh / var(--zoom));
-  margin: 0 auto;
 }
 
-@media (min-width: 1100px) {
-  .app {
-    height: calc(100dvh / var(--zoom) - 32px);
-    margin-top: 16px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+@media (min-width: 2200px) and (min-height: 1100px) {
+  :root {
+    --zoom: 1.2;
+  }
+
+  body {
+    zoom: var(--zoom);
   }
 }
 
@@ -54,7 +52,7 @@ body {
 
 .message-list {
   padding-block: 16px;
-  padding-inline: max(16px, calc((100% - var(--column)) / 2));
+  padding-inline: 16px;
   overflow-anchor: auto;
 }
 
@@ -62,7 +60,7 @@ body {
 .attach-tray,
 .suggest-bar,
 .picker {
-  width: min(var(--column), calc(100% - 32px));
+  width: calc(100% - 32px);
   margin-inline: auto;
 }
 
@@ -303,6 +301,12 @@ html[data-big] {
 
 html[data-big] body {
   zoom: var(--zoom);
+}
+
+@media (min-width: 2200px) and (min-height: 1100px) {
+  html[data-big] {
+    --zoom: 1.4;
+  }
 }
 
 html[data-bold] body,
@@ -546,7 +550,7 @@ html[data-pad] :focus {
 }
 
 #spaceComposer {
-  width: min(var(--column), calc(100% - 32px));
+  width: calc(100% - 32px);
 }
 
 .friend-checks {
@@ -701,5 +705,16 @@ html[data-pad] :focus {
   .call:not(.mini) .call-grid:not(.stage)[data-count="3"],
   .call:not(.mini) .call-grid:not(.stage)[data-count="4"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.code-block {
+  max-width: 900px;
+}
+
+@media (min-width: 1100px) {
+  .sidebar {
+    width: 272px;
+    min-width: 272px;
   }
 }
