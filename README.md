@@ -19,7 +19,12 @@ Changing an email address still sends a message and needs your own SMTP provider
 - `js/config.js` - project URL and publishable key
 
 ## Not built yet
-Servers, group chats, group calls, stories, Shop, message scanning, account deletion.
+Shop, message scanning, account deletion, pictures in groups and servers.
+
+## Groups, servers and stories
+Group chats hold up to 10 friends and are end-to-end encrypted once every member has set up encryption. Servers hold up to 100 people, have channels, are joined with an invite code and are not end-to-end encrypted. Stories last 24 hours, are visible to friends and are not end-to-end encrypted.
+
+These features and the new calls need `supabase/migrations/012_spaces_stories_group_calls.sql`. Apply it before putting this version live, or calls will not connect.
 
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;
@@ -29,7 +34,7 @@ Servers, group chats, group calls, stories, Shop, message scanning, account dele
 Set `contact` in `js/config.js` so people can ask about their data.
 
 ## Ranks and calls
-`space` is the Owner; staff tools are under Settings, Admin. Calls are one-to-one and use a public STUN server only, so some networks (strict school or mobile networks) will fail without a TURN relay.
+`space` is the Owner; staff tools are under Settings, Admin. Calls work between friends and inside group chats (up to 6 people, sent directly between browsers) and use a public STUN server only, so some networks (strict school or mobile networks) will fail without a TURN relay.
 
 ## Appearance
 Season themes (Auto, Space, Winter, Spring, Summer, Autumn) are under Settings, Appearance (`js/looks.js`, `css/looks.css`). The choice is bit-packed into a short code and kept in the browser.

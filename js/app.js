@@ -7,7 +7,8 @@
     friends: ["fa-user-group", "Friends"],
     shop: ["fa-store", "Shop"],
     quests: ["fa-trophy", "Quests"],
-    dm: ["fa-at", ""]
+    dm: ["fa-at", ""],
+    space: ["fa-hashtag", ""]
   };
   const DEFAULT_PREFS = {
     scan: "safe", server_dms: true, desktop_notifications: false,
@@ -386,6 +387,7 @@
     $("#activeNow").hidden = page !== "friends";
     closeSidebar();
     renderDmList();
+    window.dispatchEvent(new Event("yappz:page"));
   }
 
   function showFriendsTab(tab) {
@@ -810,8 +812,7 @@
     $$("#friendsTabs .tab").forEach((t) => t.addEventListener("click", () => showFriendsTab(t.dataset.tab)));
     on("#menuBtn", "click", () => { $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); });
     on("#scrim", "click", closeSidebar);
-    $$(".add-btn, .explore-btn").forEach((b) => b.addEventListener("click", () => toast("Servers are coming soon.")));
-    on("#newDm", "click", () => { showPage("friends"); showFriendsTab("all"); });
+        on("#newDm", "click", () => { showPage("friends"); showFriendsTab("all"); });
     on("#dmSearch", "input", renderDmList);
 
     document.addEventListener("click", async (e) => {
@@ -1149,6 +1150,6 @@
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");
-  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding, savePref, saveProfile, refresh, openDm, avatarUrl, formatText };
+  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding, savePref, saveProfile, refresh, openDm, avatarUrl, formatText, showPage, setTitle: (text) => ($("#topbarTitle").textContent = text) };
   window.dispatchEvent(new Event("yappz:ready"));
 })();

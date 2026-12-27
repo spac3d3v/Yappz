@@ -6,16 +6,16 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=12" />
-  <link rel="stylesheet" href="css/base.css?v=12" />
-  <link rel="stylesheet" href="css/layout.css?v=12" />
-  <link rel="stylesheet" href="css/friends.css?v=12" />
-  <link rel="stylesheet" href="css/settings.css?v=12" />
-  <link rel="stylesheet" href="css/extras.css?v=12" />
-  <link rel="stylesheet" href="css/profile.css?v=12" />
-  <link rel="stylesheet" href="css/looks.css?v=12" />
-  <link rel="stylesheet" href="css/shell.css?v=12" />
-  <script src="js/looks.js?v=12"></script>
+  <link rel="stylesheet" href="css/theme.css?v=13" />
+  <link rel="stylesheet" href="css/base.css?v=13" />
+  <link rel="stylesheet" href="css/layout.css?v=13" />
+  <link rel="stylesheet" href="css/friends.css?v=13" />
+  <link rel="stylesheet" href="css/settings.css?v=13" />
+  <link rel="stylesheet" href="css/extras.css?v=13" />
+  <link rel="stylesheet" href="css/profile.css?v=13" />
+  <link rel="stylesheet" href="css/looks.css?v=13" />
+  <link rel="stylesheet" href="css/shell.css?v=13" />
+  <script src="js/looks.js?v=13"></script>
 </head>
 <body>
   <div class="app">
@@ -24,7 +24,8 @@
         <img src="assets/Logo-P.png" alt="Yappz" />
       </button>
       <div class="separator"></div>
-      <button class="add-btn" title="Add a Server">
+      <div class="rail-servers" id="railServers"></div>
+      <button class="add-btn" id="addServerBtn" title="Add a Server">
         <i class="fa-solid fa-plus"></i>
       </button>
     </nav>
@@ -44,6 +45,15 @@
         <div class="nav-item" data-page="quests">
           <i class="fa-solid fa-trophy"></i>
           Quests
+        </div>
+
+        <div class="dm-section">
+          <div class="dm-header"><span>Group Chats</span><button type="button" id="newGroup" title="New group chat" aria-label="New group chat">+</button></div>
+          <div class="dm-list" id="groupList"></div>
+        </div>
+        <div class="dm-section">
+          <div class="dm-header"><span>Servers</span><span><button type="button" id="joinServer" title="Join a server">Join</button> <button type="button" id="newServer" title="New server" aria-label="New server">+</button></span></div>
+          <div class="dm-list" id="serverList"></div>
         </div>
 
         <div class="dm-section">
@@ -101,6 +111,7 @@
         <section class="page active" id="page-friends">
           <div class="friends-page">
             <div class="friends-main">
+              <div class="story-bar" id="storyBar" hidden></div>
               <div id="view-add" class="add-friend-section">
                 <h2>Add Friend</h2>
                 <p class="desc">You can add friends with their Yappz usernames.</p>
@@ -116,10 +127,10 @@
 
                 <div class="other-places">
                   <h3>Other Places to Make Friends</h3>
-                  <p>Don't have a username on hand? Check out our list of public servers that includes everything from gaming to cooking, music, anime and more.</p>
+                  <p>Got an invite code from a friend? Join their server here.</p>
                   <button class="explore-btn" type="button">
                     <i class="fa-solid fa-compass"></i>
-                    Explore Discoverable Servers
+                    Join a server with a code
                   </button>
                 </div>
                 <form id="lookupForm"><input id="lookupName" maxlength="32" placeholder="Look up a username" aria-label="Look up a username" /><button type="submit" class="btn">View profile</button></form>
@@ -183,6 +194,21 @@
             <button type="button" class="tool gif-label" id="gifBtn" title="GIFs" aria-label="GIFs">GIF</button>
             <button type="button" class="tool" id="emojiBtn" title="Emoji" aria-label="Emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
             <button type="submit" class="btn" aria-label="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          </form>
+        </section>
+
+        <section class="page" id="page-space">
+          <div class="space-head">
+            <span id="spaceInfo"></span>
+            <button type="button" class="btn secondary" id="spaceCall">Call</button>
+            <button type="button" class="btn secondary" id="spaceVideo">Video</button>
+            <button type="button" class="btn secondary" id="spaceDetails">Members</button>
+          </div>
+          <div class="space-channels" id="spaceChannels"></div>
+          <div class="message-list" id="spaceMessages"></div>
+          <form class="composer" id="spaceComposer">
+            <textarea id="spaceInput" rows="1" maxlength="2000" aria-label="Message"></textarea>
+            <button type="submit" class="btn">Send</button>
           </form>
         </section>
 
@@ -637,16 +663,27 @@
 
   <div class="call" id="call" hidden>
     <div class="call-head"><strong id="callName"></strong><span id="callState"></span></div>
-    <video id="remoteVideo" autoplay playsinline muted></video>
-    <audio id="remoteAudio" autoplay></audio>
+    <div class="call-grid" id="callGrid"></div>
     <button type="button" class="btn" id="callUnmute" hidden>Tap to hear the call</button>
-    <video id="localVideo" autoplay playsinline muted></video>
     <div class="call-controls">
       <button type="button" id="callAccept" title="Accept" aria-label="Accept"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button>
       <button type="button" id="callMic" title="Mute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
       <button type="button" id="callCam" title="Camera" aria-label="Camera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4z"/></svg></button>
       <button type="button" id="callScreen" title="Share screen" aria-label="Share screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+      <button type="button" id="callFull" title="Full screen" aria-label="Full screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" id="callMin" title="Minimise" aria-label="Minimise"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7"/></svg></button>
       <button type="button" id="callEnd" title="Hang up" aria-label="Hang up"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c5-5 13-5 18 0l-2.5 2.500-3-2v-2.500a12 12 0 0 0-7 0v2.500l-3 2z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="story-viewer" id="storyViewer" hidden>
+    <div class="story-card">
+      <div class="story-bars" id="storyBars"></div>
+      <div class="story-top"><strong id="storyWho"></strong><button type="button" id="storyDelete">Delete</button><button type="button" id="storyClose" aria-label="Close">&times;</button></div>
+      <img id="storyImage" alt="Story picture" hidden />
+      <p id="storyText2"></p>
+      <button type="button" class="story-nav prev" id="storyPrev" aria-label="Previous"></button>
+      <button type="button" class="story-nav next" id="storyNext" aria-label="Next"></button>
     </div>
   </div>
 
@@ -736,17 +773,19 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=12"></script>
-  <script src="js/crypto.js?v=12"></script>
-  <script src="js/plus.js?v=12"></script>
-  <script src="js/extras.js?v=12"></script>
-  <script src="js/calls.js?v=12"></script>
-  <script src="js/notices.js?v=12"></script>
-  <script src="js/social.js?v=12"></script>
-  <script src="js/admin.js?v=12"></script>
-  <script src="js/quests.js?v=12"></script>
-  <script src="js/community.js?v=12"></script>
-  <script src="js/secure.js?v=12"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/config.js?v=13"></script>
+  <script src="js/crypto.js?v=13"></script>
+  <script src="js/plus.js?v=13"></script>
+  <script src="js/extras.js?v=13"></script>
+  <script src="js/calls.js?v=13"></script>
+  <script src="js/notices.js?v=13"></script>
+  <script src="js/social.js?v=13"></script>
+  <script src="js/admin.js?v=13"></script>
+  <script src="js/spaces.js?v=13"></script>
+  <script src="js/stories.js?v=13"></script>
+  <script src="js/quests.js?v=13"></script>
+  <script src="js/community.js?v=13"></script>
+  <script src="js/secure.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>

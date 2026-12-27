@@ -1,216 +1,450 @@
 window.addEventListener("yappz:ready", () => {
-  const { state, run, toast, byId } = window.App;
+  const { state, run, toast, byId, avatarUrl } = window.App;
   const $ = (s) => document.querySelector(s);
   const uid = state.me.id;
-  let call = null; 
+  const MAX_PEERS = 5;
+  let call = null;
+  let sendQueue = Promise.resolve();
 
-  const signal = (to, kind, payload = {}) => run(sb.from("signals").insert({ sender_id: uid, recipient_id: to, kind, payload }));
-  const audio = $("#remoteAudio");
-
-  function applyVoice() {
-    audio.muted = state.deafened;
-    const output = state.settings.prefs.audiooutput;
-    if (audio.setSinkId) audio.setSinkId(output || "").catch(() => {});
-    const track = call?.local?.getAudioTracks()[0];
-    if (track) track.enabled = !(state.muted || call.micOff);
-    $("#callMic").classList.toggle("off", !!(state.muted || call?.micOff));
-  }
-  const playRemote = () => audio.play().then(() => ($("#callUnmute").hidden = true), () => ($("#callUnmute").hidden = false));
-  $("#callUnmute").onclick = playRemote;
-  window.addEventListener("yappz:voice", applyVoice);
-
-  function flushIce(c) {
-    c.described = true;
-    c.outbox.splice(0).forEach((candidate) => signal(c.peer, "ice", candidate).catch(() => {}));
+  function signal(to, kind, extra = {}, current = call) {
+    const payload = { call: current?.id, room: current?.room ?? null, ...extra };
+    sendQueue = sendQueue
+      .then(() => run(sb.from("signals").insert({ sender_id: uid, recipient_id: to, kind, payload })))
+      .catch(() => {});
+    return sendQueue;
   }
 
-  function show(text, ringing) {
-    window.dispatchEvent(new CustomEvent("yappz:ring", { detail: ringing ? byId(call.peer)?.display_name || "Friend" : "" }));
+  const person = (id) => {
+    if (id === uid) return state.me;
+    return byId(id) || window.App.spaceMember?.(id) || { display_name: "Someone", avatar_path: null };
+  };
+
+  const myState = () => ({
+    muted: !!(state.muted || call?.micOff),
+    camera: !!call?.camera,
+    screen: !!call?.screen
+  });
+  const tellState = () => call?.peers.forEach((_, id) => signal(id, "state", myState()));
+
+  function tile(id) {
+    let el = $('#callGrid [data-peer="' + id + '"]');
+    if (el) return el;
+    el = document.createElement("div");
+    el.className = "tile";
+    el.dataset.peer = id;
+    el.innerHTML = '<img class="tile-face" alt="" /><video autoplay playsinline muted></video><span class="tile-name"></span><span class="tile-muted" hidden>Muted</span>';
+    el.querySelector("img").src = avatarUrl(person(id).avatar_path, id);
+    el.querySelector(".tile-name").textContent = id === uid ? "You" : person(id).display_name;
+    el.onclick = () => {
+      if (!call) return;
+      call.focus = call.focus === id ? null : id;
+      layout();
+    };
+    $("#callGrid").append(el);
+    return el;
+  }
+
+  function layout() {
+    if (!call) return;
+    const tiles = [...$("#callGrid").children];
+    const sharing = tiles.find((t) => t.classList.contains("screen"));
+    const chosen = tiles.find((t) => t.dataset.peer === call.focus) || sharing;
+    tiles.forEach((t) => t.classList.toggle("main-tile", t === chosen));
+    $("#callGrid").classList.toggle("stage", !!chosen && tiles.length > 1);
+    $("#callGrid").dataset.count = tiles.length;
+  }
+
+  function paint(id, info) {
+    const el = tile(id);
+    el.classList.toggle("has-video", !!(info.camera || info.screen));
+    el.classList.toggle("screen", !!info.screen);
+    el.classList.toggle("mirror", id === uid && !info.screen);
+    el.querySelector(".tile-muted").hidden = !info.muted;
+    layout();
+  }
+
+  function paintSelf() {
+    if (!call?.local) return;
+    const video = tile(uid).querySelector("video");
+    const track = call.screen?.getVideoTracks()[0] || call.camera;
+    video.srcObject = track ? new MediaStream([track]) : null;
+    paint(uid, myState());
+    $("#callMic").classList.toggle("off", myState().muted);
+    $("#callCam").classList.toggle("off", !call.camera);
+    $("#callScreen").classList.toggle("live", !!call.screen);
+  }
+
+  function open(text, ringing) {
     $("#call").hidden = false;
-    $("#callName").textContent = byId(call.peer)?.display_name || "Friend";
+    $("#call").classList.remove("mini");
+    $("#callName").textContent = call.title;
     $("#callState").textContent = text;
     $("#callAccept").hidden = !ringing;
-    ["#callMic", "#callCam", "#callScreen"].forEach((s) => ($(s).hidden = ringing));
-    $("#callScreen").hidden = ringing || !navigator.mediaDevices?.getDisplayMedia;
+    ["#callMic", "#callCam", "#callScreen", "#callMin", "#callFull"].forEach((s) => ($(s).hidden = ringing));
+    if (!navigator.mediaDevices?.getDisplayMedia) $("#callScreen").hidden = true;
+    window.dispatchEvent(new CustomEvent("yappz:ring", { detail: ringing ? call.title : "" }));
   }
 
   function end(tell = true) {
     if (!call) return;
     const c = call;
+    if (tell) [...new Set([...c.peers.keys(), ...c.targets])].forEach((id) => signal(id, "end", {}, c));
     call = null;
     clearTimeout(c.timer);
+    c.peers.forEach((p) => {
+      p.pc.close();
+      p.audio.remove();
+    });
     c.local?.getTracks().forEach((t) => t.stop());
+    c.camera?.stop();
     c.screen?.getTracks().forEach((t) => t.stop());
-    c.pc?.close();
     c.mix?.close();
-    $("#remoteVideo").srcObject = $("#localVideo").srcObject = audio.srcObject = null;
-    $("#callUnmute").hidden = true;
+    $("#callGrid").replaceChildren();
     $("#call").hidden = true;
+    $("#callUnmute").hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     window.dispatchEvent(new CustomEvent("yappz:ring", { detail: "" }));
-    if (tell) signal(c.peer, "end").catch(() => {});
   }
+
+  function dropPeer(id) {
+    const p = call?.peers.get(id);
+    if (p) {
+      p.pc.close();
+      p.audio.remove();
+      call.peers.delete(id);
+    }
+    $('#callGrid [data-peer="' + id + '"]')?.remove();
+    layout();
+  }
+
+  function applyVoice() {
+    if (!call) return;
+    const output = state.settings.prefs.audiooutput;
+    call.peers.forEach((p) => {
+      p.audio.muted = state.deafened;
+      if (p.audio.setSinkId) p.audio.setSinkId(output || "").catch(() => {});
+    });
+    const mic = call.local?.getAudioTracks()[0];
+    if (mic) mic.enabled = !(state.muted || call.micOff);
+  }
+
+  const playAll = () => {
+    $("#callUnmute").hidden = true;
+    call?.peers.forEach((p) => p.audio.play().catch(() => ($("#callUnmute").hidden = false)));
+  };
 
   async function media(video) {
     const id = state.settings.prefs.audioinput;
-    const local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(id && { deviceId: { ideal: id } }) }, video });
-    return local;
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(id && { deviceId: { ideal: id } }) };
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio, video });
+    } catch (err) {
+      if (!video) throw err;
+      stream = await navigator.mediaDevices.getUserMedia({ audio });
+      toast("No camera available, joining with audio.");
+    }
+    const camera = stream.getVideoTracks()[0];
+    if (camera) stream.removeTrack(camera);
+    return { local: stream, camera };
   }
 
-  function connect(c) {
-    c.pc = new RTCPeerConnection({ iceServers: window.YAPPZ.iceServers || [{ urls: "stun:stun.l.google.com:19302" }] });
-    c.outbox = [];
-    const remoteAudio = new MediaStream(), remoteVideo = new MediaStream();
-    c.pc.ontrack = (e) => {
+  const outgoing = (kind) => {
+    if (kind === "audio") return call.mixTrack || call.local.getAudioTracks()[0] || null;
+    return call.screen?.getVideoTracks()[0] || call.camera || null;
+  };
+  const replace = (kind) => Promise.all([...call.peers.values()].map((p) => p.senders[kind]?.replaceTrack(outgoing(kind))));
+
+  function makePeer(id) {
+    dropPeer(id);
+    const current = call;
+    const pc = new RTCPeerConnection({ iceServers: window.YAPPZ.iceServers || [{ urls: "stun:stun.l.google.com:19302" }] });
+    const audio = document.createElement("audio");
+    audio.autoplay = true;
+    $("#call").append(audio);
+    const p = { pc, audio, senders: {}, ice: [], described: false, outbox: [] };
+    current.peers.set(id, p);
+    const video = tile(id).querySelector("video");
+    pc.ontrack = (e) => {
+      const stream = new MediaStream([e.track]);
       if (e.track.kind === "audio") {
-        remoteAudio.addTrack(e.track);
-        audio.srcObject = remoteAudio;
+        audio.srcObject = stream;
         applyVoice();
-        playRemote();
+        playAll();
       } else {
-        remoteVideo.addTrack(e.track);
-        $("#remoteVideo").srcObject = remoteVideo;
-        $("#remoteVideo").play().catch(() => {});
+        video.srcObject = stream;
+        video.play().catch(() => {});
       }
     };
-    c.pc.onicecandidate = (e) => {
+    pc.onicecandidate = (e) => {
       if (!e.candidate) return;
-      if (c.described) signal(c.peer, "ice", e.candidate.toJSON()).catch(() => {});
-      else c.outbox.push(e.candidate.toJSON());
+      if (p.described) signal(id, "ice", { candidate: e.candidate.toJSON() });
+      else p.outbox.push(e.candidate.toJSON());
     };
-    c.pc.onconnectionstatechange = () => {
-      if (call !== c) return;
-      if (c.pc.connectionState === "connected") { clearTimeout(c.timer); $("#callState").textContent = "Connected"; }
-      if (c.pc.connectionState === "failed") { toast("Couldn't connect. Some networks block direct calls."); end(); }
+    pc.onconnectionstatechange = () => {
+      if (call !== current || current.peers.get(id) !== p) return;
+      if (pc.connectionState === "connected") {
+        clearTimeout(current.timer);
+        $("#callState").textContent = "Connected";
+        tellState();
+      }
+      if (pc.connectionState === "failed") {
+        toast("Couldn't connect to " + person(id).display_name + ". Some networks block direct calls.");
+        current.room ? dropPeer(id) : end();
+      }
     };
+    layout();
+    return p;
   }
 
-  const sender = (c, kind) => c.pc.getTransceivers().find((t) => t.receiver.track.kind === kind).sender;
+  function described(id, p) {
+    p.described = true;
+    p.outbox.splice(0).forEach((candidate) => signal(id, "ice", { candidate }));
+  }
 
-  async function start(video) {
-    if (call || !state.dm) return;
-    const c = (call = { peer: state.dm, ice: [] });
-    show("Calling…");
-    try {
-      c.local = await media(video);
-      if (call !== c) return c.local.getTracks().forEach((t) => t.stop());
-      connect(c);
-      c.pc.addTransceiver(c.local.getAudioTracks()[0], { direction: "sendrecv", streams: [c.local] });
-      c.pc.addTransceiver(c.local.getVideoTracks()[0] || "video", { direction: "sendrecv", streams: [c.local] });
-      $("#localVideo").srcObject = c.local;
-      await c.pc.setLocalDescription(await c.pc.createOffer());
-      await signal(c.peer, "offer", { sdp: c.pc.localDescription.sdp, video });
-      flushIce(c);
-      applyVoice();
-      c.timer = setTimeout(() => { toast("No answer."); end(); }, 45000);
-    } catch (e) {
-      toast(e.name === "NotAllowedError" ? "Allow the microphone to make calls." : "Couldn't start the call.");
-      end(false);
+  async function addIce(p) {
+    while (p.pc.remoteDescription && p.ice.length) await p.pc.addIceCandidate(p.ice.shift()).catch(() => {});
+  }
+
+  async function offerTo(id) {
+    if (call.peers.size >= MAX_PEERS && !call.peers.has(id)) return toast("The call is full.");
+    const p = makePeer(id);
+    for (const kind of ["audio", "video"]) {
+      const t = p.pc.addTransceiver(outgoing(kind) || kind, { direction: "sendrecv" });
+      p.senders[kind] = t.sender;
     }
+    await p.pc.setLocalDescription(await p.pc.createOffer());
+    signal(id, "offer", { sdp: p.pc.localDescription.sdp });
+    described(id, p);
   }
 
-  async function addIce(c) {
-    while (c.pc?.remoteDescription && c.ice.length) await c.pc.addIceCandidate(c.ice.shift()).catch(() => {});
+  async function answerTo(id, sdp, early) {
+    const p = makePeer(id);
+    p.ice.push(...early);
+    await p.pc.setRemoteDescription({ type: "offer", sdp });
+    for (const t of p.pc.getTransceivers()) {
+      const kind = t.receiver.track.kind;
+      t.direction = "sendrecv";
+      p.senders[kind] = t.sender;
+      await t.sender.replaceTrack(outgoing(kind));
+    }
+    await p.pc.setLocalDescription(await p.pc.createAnswer());
+    signal(id, "answer", { sdp: p.pc.localDescription.sdp });
+    described(id, p);
+    await addIce(p);
+  }
+
+  async function begin({ targets, room, title, video }) {
+    if (call) return toast("You're already in a call.");
+    if (!targets.length) return toast("There's nobody to call yet.");
+    const c = (call = { id: crypto.randomUUID(), room, title, video, targets, peers: new Map(), early: new Map(), ringing: false });
+    open("Calling…", false);
+    try {
+      Object.assign(c, await media(video));
+    } catch (err) {
+      toast(err.name === "NotAllowedError" ? "Allow the microphone to make calls." : "Couldn't start the call.");
+      return end(false);
+    }
+    if (call !== c) return;
+    paintSelf();
+    applyVoice();
+    targets.forEach((id) => signal(id, "ring", { video }));
+    c.timer = setTimeout(() => {
+      if (call === c && !c.peers.size) {
+        toast("No answer.");
+        end();
+      }
+    }, 45000);
   }
 
   async function accept() {
     const c = call;
-    show("Connecting…");
+    if (!c?.ringing) return;
+    c.ringing = false;
+    clearTimeout(c.timer);
+    open("Connecting…", false);
     try {
-      c.local = await media(c.video);
-      if (call !== c) return c.local.getTracks().forEach((t) => t.stop());
-      connect(c);
-      await c.pc.setRemoteDescription({ type: "offer", sdp: c.offer });
-      for (const kind of ["audio", "video"]) {
-        const t = c.pc.getTransceivers().find((x) => x.receiver.track.kind === kind);
-        t.direction = "sendrecv";
-        const track = c.local.getTracks().find((x) => x.kind === kind);
-        if (track) await t.sender.replaceTrack(track);
-      }
-      $("#localVideo").srcObject = c.local;
-      await c.pc.setLocalDescription(await c.pc.createAnswer());
-      await signal(c.peer, "answer", { sdp: c.pc.localDescription.sdp });
-      flushIce(c);
-      applyVoice();
-      await addIce(c);
+      Object.assign(c, await media(c.video));
     } catch {
-      toast("Couldn't join the call.");
-      end();
+      toast("Allow the microphone to join the call.");
+      return end();
     }
+    if (call !== c) return;
+    paintSelf();
+    applyVoice();
+    c.targets.forEach((id) => signal(id, "join"));
+    c.timer = setTimeout(() => {
+      if (call === c && !c.peers.size) {
+        toast("The call has ended.");
+        end();
+      }
+    }, 20000);
+  }
+
+  function ring(from, data) {
+    const space = data.room ? window.App.spaceById?.(data.room) : null;
+    const allowed = data.room ? space?.kind === "group" && space.members.some((m) => m.id === from) : byId(from)?.relation === "friend";
+    if (!allowed) return;
+    if (call) {
+      if (!call.room || call.room !== data.room) return signal(from, "end", { call: data.call, busy: true });
+      if (call.ringing) return;
+      if (data.existing) {
+        call.id = data.call;
+        return signal(from, "join");
+      }
+      return signal(from, "ring", { existing: true });
+    }
+    call = {
+      id: data.call,
+      from,
+      room: data.room,
+      title: space ? space.name : person(from).display_name,
+      video: !!data.video,
+      targets: space ? space.members.map((m) => m.id).filter((id) => id !== uid) : [from],
+      peers: new Map(),
+      early: new Map(),
+      ringing: true
+    };
+    const c = call;
+    c.timer = setTimeout(() => call === c && end(false), 45000);
+    open(data.video ? "Incoming video call" : "Incoming voice call", true);
   }
 
   async function onSignal({ new: s }) {
-    if (s.recipient_id !== uid) return;
-    if (s.kind === "offer") {
-      if (call) return signal(s.sender_id, "end");
-      if (byId(s.sender_id)?.relation !== "friend") return;
-      call = { peer: s.sender_id, offer: s.payload.sdp, video: !!s.payload.video, ice: [] };
-      call.timer = setTimeout(() => end(false), 45000);
-      return show(call.video ? "Incoming video call" : "Incoming voice call", true);
-    }
+    if (s.recipient_id !== uid || Date.now() - new Date(s.created_at) > 60000) return;
+    const data = s.payload || {};
+    const from = s.sender_id;
+    if (s.kind === "ring") return ring(from, data);
     const c = call;
-    if (!c || s.sender_id !== c.peer) return;
-    if (s.kind === "end") return end(false);
-    if (s.kind === "answer" && c.pc) await c.pc.setRemoteDescription({ type: "answer", sdp: s.payload.sdp });
-    if (s.kind === "ice") c.ice.push(s.payload);
-    await addIce(c);
+    if (!c || data.call !== c.id || !c.targets.includes(from)) return;
+    if (s.kind === "end") {
+      if (c.ringing) return from === c.from ? end(false) : undefined;
+      dropPeer(from);
+      if (!c.room || (data.busy && c.targets.length === 1) || (c.hadPeer && !c.peers.size)) end(false);
+      return;
+    }
+    if (c.ringing || !c.local) return;
+    if (s.kind === "join") {
+      c.hadPeer = true;
+      return offerTo(from);
+    }
+    if (s.kind === "offer") {
+      const mine = c.peers.get(from);
+      if (mine?.pc.signalingState === "have-local-offer" && uid > from) return;
+      c.hadPeer = true;
+      const early = c.early.get(from) || [];
+      c.early.delete(from);
+      return answerTo(from, data.sdp, early);
+    }
+    const p = c.peers.get(from);
+    if (s.kind === "ice") {
+      if (!p) return c.early.set(from, [...(c.early.get(from) || []), data.candidate]);
+      p.ice.push(data.candidate);
+      return addIce(p);
+    }
+    if (!p) return;
+    if (s.kind === "answer" && p.pc.signalingState === "have-local-offer") {
+      await p.pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+      await addIce(p);
+    }
+    if (s.kind === "state") paint(from, data);
   }
 
   let queue = Promise.resolve();
   sb.channel("calls-" + uid)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "signals", filter: "recipient_id=eq." + uid },
-      (p) => (queue = queue.then(() => onSignal(p)).catch(() => {})))
+      (payload) => (queue = queue.then(() => onSignal(payload)).catch(() => {})))
     .subscribe();
 
-  $("#voiceCall").onclick = () => start(false);
-  $("#videoCall").onclick = () => start(true);
+  const direct = (video) => {
+    const friend = byId(state.dm);
+    if (friend) begin({ targets: [friend.id], room: null, title: friend.display_name, video });
+  };
+  $("#voiceCall").onclick = () => direct(false);
+  $("#videoCall").onclick = () => direct(true);
+  window.App.groupCall = (space, video) =>
+    begin({ targets: space.members.map((m) => m.id).filter((id) => id !== uid), room: space.id, title: space.name, video });
+
   $("#callAccept").onclick = accept;
   $("#callEnd").onclick = () => end();
+  $("#callUnmute").onclick = playAll;
+  $("#callMin").onclick = () => $("#call").classList.toggle("mini");
+  $("#callFull").onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $("#call").requestFullscreen?.().catch(() => {});
+  };
+  window.addEventListener("yappz:voice", () => {
+    applyVoice();
+    if (!call?.local) return;
+    paintSelf();
+    tellState();
+  });
   window.addEventListener("pagehide", () => end());
 
   $("#callMic").onclick = () => {
     if (!call) return;
     call.micOff = !call.micOff;
     applyVoice();
+    paintSelf();
+    tellState();
   };
+
   $("#callCam").onclick = async () => {
     const c = call;
-    if (!c?.pc || !c.local) return;
-    let t = c.local.getVideoTracks()[0];
-    if (t) { t.stop(); c.local.removeTrack(t); t = null; }
-    else {
-      try { t = (await navigator.mediaDevices.getUserMedia({ video: true })).getVideoTracks()[0]; }
-      catch { return toast("Allow the camera first."); }
-      if (call !== c) return t.stop();
-      c.local.addTrack(t);
+    if (!c?.local) return;
+    if (c.camera) {
+      c.camera.stop();
+      c.camera = null;
+    } else {
+      try {
+        const track = (await navigator.mediaDevices.getUserMedia({ video: true })).getVideoTracks()[0];
+        if (call !== c) return track.stop();
+        c.camera = track;
+      } catch {
+        return toast("Allow the camera first.");
+      }
     }
-    if (!c.screen) await sender(c, "video").replaceTrack(t);
-    $("#localVideo").srcObject = c.local;
+    await replace("video");
+    paintSelf();
+    tellState();
   };
+
   async function stopScreen(c) {
     c.screen?.getTracks().forEach((t) => t.stop());
     c.screen = null;
     c.mix?.close();
-    c.mix = null;
-    if (call === c) await sender(c, "audio").replaceTrack(c.local.getAudioTracks()[0] || null);
-    if (call === c) await sender(c, "video").replaceTrack(c.local.getVideoTracks()[0] || null);
+    c.mix = c.mixTrack = null;
+    if (call !== c) return;
+    await replace("video");
+    await replace("audio");
+    paintSelf();
+    tellState();
   }
+
   $("#callScreen").onclick = async () => {
     const c = call;
-    if (!c?.pc) return;
+    if (!c?.local) return;
     if (c.screen) return stopScreen(c);
-    let s;
-    try { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch { return; }
-    if (call !== c) return s.getTracks().forEach((t) => t.stop());
-    c.screen = s;
-    s.getVideoTracks()[0].onended = () => stopScreen(c);
-    await sender(c, "video").replaceTrack(s.getVideoTracks()[0]);
-    if (s.getAudioTracks().length) {
+    let shared;
+    try {
+      shared = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    } catch {
+      return;
+    }
+    if (call !== c) return shared.getTracks().forEach((t) => t.stop());
+    c.screen = shared;
+    shared.getVideoTracks()[0].onended = () => stopScreen(c);
+    if (shared.getAudioTracks().length) {
       c.mix = new AudioContext();
       const out = c.mix.createMediaStreamDestination();
       c.mix.createMediaStreamSource(c.local).connect(out);
-      c.mix.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(out);
-      await sender(c, "audio").replaceTrack(out.stream.getAudioTracks()[0]);
+      c.mix.createMediaStreamSource(new MediaStream(shared.getAudioTracks())).connect(out);
+      c.mixTrack = out.stream.getAudioTracks()[0];
+      await replace("audio");
     }
-    toast("Sharing your screen.");
+    await replace("video");
+    call.focus = null;
+    paintSelf();
+    tellState();
   };
 });
