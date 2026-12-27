@@ -18,11 +18,15 @@ window.addEventListener("yappz:ready", () => {
   let iceAt = 0;
   async function loadIce() {
     if (Date.now() - iceAt < 3600000) return;
-    const request = sb.functions.invoke("turn", { body: {} }).then(({ data }) => {
-      if (!data?.iceServers) return;
-      ice = [].concat(data.iceServers);
-      iceAt = Date.now();
-    }, () => {});
+    const request = sb.auth.getSession()
+      .then(({ data }) => fetch(window.YAPPZ.turn, { method: "POST", headers: { authorization: "Bearer " + data.session.access_token } }))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.iceServers) return;
+        ice = [].concat(data.iceServers);
+        iceAt = Date.now();
+      })
+      .catch(() => {});
     await Promise.race([request, new Promise((resolve) => setTimeout(resolve, 3000))]);
   }
 
