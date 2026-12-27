@@ -21,12 +21,8 @@ Changing an email address still sends a message and needs your own SMTP provider
 ## Not built yet
 Shop, message scanning, account deletion, pictures in groups and servers.
 
-## Groups, servers and stories
-Group chats hold up to 10 friends and are end-to-end encrypted once every member has set up encryption. Servers hold up to 100 people, have channels, are joined with an invite code and are not end-to-end encrypted. Stories last 24 hours, are visible to friends and are not end-to-end encrypted.
-
-These features and group calls rely on `supabase/migrations/012_spaces_stories_group_calls.sql` (already applied).
-
-Server settings (picture, colour, description), voice rooms, the pinned board, announcement rooms and removing members need `supabase/migrations/013_server_settings.sql`, which is not applied yet. The site hides them until it is.
+## Group chats
+Group chats hold up to 10 friends and are end-to-end encrypted once every member has set up encryption. Servers and stories are switched off in the site for now; their tables stay in the database.
 
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;

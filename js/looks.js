@@ -56,8 +56,8 @@
       "--text-normal": text, "--text-muted": muted, "--text-faint": muted,
       "--interactive-normal": muted, "--interactive-hover": text, "--interactive-active": text,
       "--desk": desk, "--veil": "rgba(" + rgb + ",0.82)",
-      "--scene": look.art ? 'url("' + art(id + ".webp") + '")' : "none",
-      "--particles": look.anim ? 'url("' + art(id + "-fx.svg") + '")' : "none",
+      "--scene": "none",
+      "--particles": "none",
     };
     for (const k in vars) root.style.setProperty(k, vars[k]);
     root.style.colorScheme = light ? "light" : "dark";
@@ -79,8 +79,6 @@
       '<div class="settings-section"><h2>Season</h2><p>Auto follows the date.</p><div class="scenes">' +
       THEMES.map(([id, name], i) => choice("theme", i, '<img alt="" loading="lazy" src="assets/cosmetics/banners/' + themeFor(id)[0] + '.webp" /><span>' + name + "</span>")).join("") + "</div></div>" +
       '<div class="settings-section"><h2>Messages</h2><div class="chips">' + choice("msg", 0, "Flat") + choice("msg", 1, "Bubbles") + "</div></div>" +
-      '<div class="settings-section"><h2>Scenery</h2><div class="chips">' + choice("art", 1, "Picture on") + choice("art", 0, "Picture off") +
-      choice("anim", 1, "Snow and leaves on") + choice("anim", 0, "Off") + "</div></div>" +
       '<div class="settings-section"><h2>Look code</h2><p>Saved in this browser. Copy it to use the same look on another device.</p>' +
       '<div class="chips"><input id="lookCode" spellcheck="false" aria-label="Look code" maxlength="8" value="' + encode(look) + '" />' +
       '<button type="button" data-do="copy">Copy</button><button type="button" data-do="load">Use code</button></div><p id="lookMsg" role="status"></p></div>';

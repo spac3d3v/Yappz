@@ -1143,9 +1143,10 @@
   renderMe();
   renderSettings();
   showPage("friends");
-  showFriendsTab("add");
+  showFriendsTab("all");
   await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
   await refresh();
+  if (!state.social.some((f) => f.relation === "friend")) showFriendsTab("add");
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");

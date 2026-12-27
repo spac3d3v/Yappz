@@ -6,17 +6,17 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=18" />
-  <link rel="stylesheet" href="css/base.css?v=18" />
-  <link rel="stylesheet" href="css/layout.css?v=18" />
-  <link rel="stylesheet" href="css/friends.css?v=18" />
-  <link rel="stylesheet" href="css/settings.css?v=18" />
-  <link rel="stylesheet" href="css/extras.css?v=18" />
-  <link rel="stylesheet" href="css/profile.css?v=18" />
-  <link rel="stylesheet" href="css/looks.css?v=18" />
-  <link rel="stylesheet" href="css/shell.css?v=18" />
-  <link rel="stylesheet" href="css/yappz.css?v=18" />
-  <script src="js/looks.js?v=18"></script>
+  <link rel="stylesheet" href="css/theme.css?v=19" />
+  <link rel="stylesheet" href="css/base.css?v=19" />
+  <link rel="stylesheet" href="css/layout.css?v=19" />
+  <link rel="stylesheet" href="css/friends.css?v=19" />
+  <link rel="stylesheet" href="css/settings.css?v=19" />
+  <link rel="stylesheet" href="css/extras.css?v=19" />
+  <link rel="stylesheet" href="css/profile.css?v=19" />
+  <link rel="stylesheet" href="css/looks.css?v=19" />
+  <link rel="stylesheet" href="css/shell.css?v=19" />
+  <link rel="stylesheet" href="css/yappz.css?v=19" />
+  <script src="js/looks.js?v=19"></script>
 </head>
 <body>
   <div class="app">
@@ -41,11 +41,6 @@
           <div class="dm-header"><span>Group Chats</span><button type="button" id="newGroup" title="New group chat" aria-label="New group chat">+</button></div>
           <div class="dm-list" id="groupList"></div>
         </div>
-        <div class="dm-section">
-          <div class="dm-header"><span>Servers</span><span><button type="button" id="joinServer" title="Join a server">Join</button> <button type="button" id="newServer" title="New server" aria-label="New server">+</button></span></div>
-          <div class="dm-list" id="serverList"></div>
-        </div>
-
         <div class="dm-section">
           <div class="dm-header">
             <span>Direct Messages</span>
@@ -89,9 +84,9 @@
         </div>
         <div class="divider" id="topbarDivider"></div>
         <div class="tabs" id="friendsTabs">
-          <button class="tab active" data-tab="add"><i class="fa-solid fa-user-plus"></i><span>Add Friend</span></button>
+          <button class="tab" data-tab="add"><i class="fa-solid fa-user-plus"></i><span>Add Friend</span></button>
           <button class="tab" data-tab="online"><i class="fa-solid fa-circle" style="font-size:10px"></i><span>Online</span></button>
-          <button class="tab" data-tab="all"><i class="fa-solid fa-users"></i><span>All</span></button>
+          <button class="tab active" data-tab="all"><i class="fa-solid fa-users"></i><span>All</span></button>
           <button class="tab" data-tab="pending"><i class="fa-solid fa-clock"></i><span>Pending</span></button>
         </div>
         <div class="spacer"></div>
@@ -101,8 +96,7 @@
         <section class="page active" id="page-friends">
           <div class="friends-page">
             <div class="friends-main">
-              <div class="story-bar" id="storyBar" hidden></div>
-              <div id="view-add" class="add-friend-section">
+              <div id="view-add" class="add-friend-section" hidden>
                 <h2>Add Friend</h2>
                 <p class="desc">You can add friends with their Yappz usernames.</p>
                 <div class="add-friend-form">
@@ -115,14 +109,6 @@
                   <p class="hint">What you write here will also show up in your DM if you become friends.</p>
                 </div>
 
-                <div class="other-places">
-                  <h3>Other Places to Make Friends</h3>
-                  <p>Got an invite code from a friend? Join their server here.</p>
-                  <button class="explore-btn" type="button">
-                    <i class="fa-solid fa-compass"></i>
-                    Join a server with a code
-                  </button>
-                </div>
                 <form id="lookupForm"><input id="lookupName" maxlength="32" placeholder="Look up a username" aria-label="Look up a username" /><button type="submit" class="btn">View profile</button></form>
           </div>
 
@@ -136,7 +122,7 @@
                 </div>
               </div>
 
-              <div id="view-all" class="friend-list-section" hidden>
+              <div id="view-all" class="friend-list-section">
                 <div class="section-header">All Friends - <span id="allCount">0</span></div>
                 <div id="allList"></div>
                 <div class="empty-friends" id="allEmpty">
@@ -189,21 +175,11 @@
 
         <section class="page" id="page-space">
           <header class="space-front">
-            <div id="spaceBadge"></div>
-            <div class="space-words">
-              <h2 id="spaceName"></h2>
-              <p id="spaceAbout"></p>
-              <small id="spaceInfo"></small>
-            </div>
-            <div class="space-do">
-              <button type="button" id="spaceCall">Call</button>
-              <button type="button" id="spaceVideo">Video</button>
-              <button type="button" id="spaceInvite">Invite</button>
-              <button type="button" id="spaceMembers">Members</button>
-              <button type="button" id="spaceSettings">Settings</button>
-            </div>
+            <small id="spaceInfo"></small>
+            <button type="button" class="btn secondary" id="spaceCall">Call</button>
+            <button type="button" class="btn secondary" id="spaceVideo">Video</button>
+            <button type="button" class="btn secondary" id="spaceMembers">Members</button>
           </header>
-          <nav class="space-channels" id="spaceChannels" aria-label="Rooms"></nav>
           <div class="message-list" id="spaceMessages"></div>
           <form class="composer" id="spaceComposer">
             <textarea id="spaceInput" rows="1" maxlength="2000" aria-label="Message"></textarea>
@@ -675,17 +651,6 @@
     </div>
   </div>
 
-  <div class="story-viewer" id="storyViewer" hidden>
-    <div class="story-card">
-      <div class="story-bars" id="storyBars"></div>
-      <div class="story-top"><strong id="storyWho"></strong><button type="button" id="storyDelete">Delete</button><button type="button" id="storyClose" aria-label="Close">&times;</button></div>
-      <img id="storyImage" alt="Story picture" hidden />
-      <p id="storyText2"></p>
-      <button type="button" class="story-nav prev" id="storyPrev" aria-label="Previous"></button>
-      <button type="button" class="story-nav next" id="storyNext" aria-label="Next"></button>
-    </div>
-  </div>
-
   <div class="gate" id="gate" hidden>
     <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
       <h1 id="gateTitle"></h1>
@@ -772,19 +737,18 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=18"></script>
-  <script src="js/crypto.js?v=18"></script>
-  <script src="js/plus.js?v=18"></script>
-  <script src="js/extras.js?v=18"></script>
-  <script src="js/calls.js?v=18"></script>
-  <script src="js/notices.js?v=18"></script>
-  <script src="js/social.js?v=18"></script>
-  <script src="js/admin.js?v=18"></script>
-  <script src="js/spaces.js?v=18"></script>
-  <script src="js/stories.js?v=18"></script>
-  <script src="js/quests.js?v=18"></script>
-  <script src="js/community.js?v=18"></script>
-  <script src="js/secure.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/config.js?v=19"></script>
+  <script src="js/crypto.js?v=19"></script>
+  <script src="js/plus.js?v=19"></script>
+  <script src="js/extras.js?v=19"></script>
+  <script src="js/calls.js?v=19"></script>
+  <script src="js/notices.js?v=19"></script>
+  <script src="js/social.js?v=19"></script>
+  <script src="js/admin.js?v=19"></script>
+  <script src="js/spaces.js?v=19"></script>
+  <script src="js/quests.js?v=19"></script>
+  <script src="js/community.js?v=19"></script>
+  <script src="js/secure.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>
