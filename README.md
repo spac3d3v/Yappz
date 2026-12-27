@@ -49,12 +49,5 @@ Not covered: uploaded pictures, reactions, metadata, call setup. Messages sent b
 ## Beta
 Admin, Beta: invite codes (off by default), feedback, and a backup download (owner with 2FA). Never commit a backup.
 
-## Pending database change
-`supabase/migrations/011_privacy_wallet_roles.sql` has not been applied yet. Until it is:
-- YapyGams and Gems stay hidden
-- staff badges show only to friends
-- the database still sends emails to admins (the site no longer shows them)
-- the old report limit applies and owner backups still include unencrypted messages
-
 ## Calls on strict networks
 Add a TURN server as `iceServers` in `js/config.js` if calls fail to connect.
