@@ -14,6 +14,18 @@ window.addEventListener("yappz:ready", () => {
     return sendQueue;
   }
 
+  let ice = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+  let iceAt = 0;
+  async function loadIce() {
+    if (Date.now() - iceAt < 3600000) return;
+    const request = sb.functions.invoke("turn", { body: {} }).then(({ data }) => {
+      if (!data?.iceServers) return;
+      ice = [].concat(data.iceServers);
+      iceAt = Date.now();
+    }, () => {});
+    await Promise.race([request, new Promise((resolve) => setTimeout(resolve, 3000))]);
+  }
+
   const person = (id) => {
     if (id === uid) return state.me;
     return byId(id) || window.App.spaceMember?.(id) || { display_name: "Someone", avatar_path: null };
@@ -158,7 +170,7 @@ window.addEventListener("yappz:ready", () => {
   function makePeer(id) {
     dropPeer(id);
     const current = call;
-    const pc = new RTCPeerConnection({ iceServers: window.YAPPZ.iceServers || [{ urls: "stun:stun.l.google.com:19302" }] });
+    const pc = new RTCPeerConnection({ iceServers: ice });
     const audio = document.createElement("audio");
     audio.autoplay = true;
     $("#call").append(audio);
@@ -241,6 +253,7 @@ window.addEventListener("yappz:ready", () => {
     open("Calling…", false);
     try {
       Object.assign(c, await media(video));
+      await loadIce();
     } catch (err) {
       toast(err.name === "NotAllowedError" ? "Allow the microphone to make calls." : "Couldn't start the call.");
       return end(false);
@@ -265,6 +278,7 @@ window.addEventListener("yappz:ready", () => {
     open("Connecting…", false);
     try {
       Object.assign(c, await media(c.video));
+      await loadIce();
     } catch {
       toast("Allow the microphone to join the call.");
       return end();
