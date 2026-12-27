@@ -123,7 +123,7 @@ begin
   select * into s from public.spaces x where x.id = space;
   if s.id is null or not private.is_member(space) or not private.are_friends(me, friend) then raise exception 'You can''t add them.'; end if;
   perform pg_advisory_xact_lock(space);
-  if (select count(*) from public.space_members m where m.space_id = space) >= case when s.kind = 'group' then 10 else 100 end then
+  if (select count(*) from public.space_members m where m.space_id = space) >= (case when s.kind = 'group' then 10 else 100 end) then
     raise exception 'It''s full.';
   end if;
   insert into public.space_members (space_id, user_id) values (space, friend) on conflict do nothing;

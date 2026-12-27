@@ -24,7 +24,7 @@ Shop, message scanning, account deletion, pictures in groups and servers.
 ## Groups, servers and stories
 Group chats hold up to 10 friends and are end-to-end encrypted once every member has set up encryption. Servers hold up to 100 people, have channels, are joined with an invite code and are not end-to-end encrypted. Stories last 24 hours, are visible to friends and are not end-to-end encrypted.
 
-These features and the new calls need `supabase/migrations/012_spaces_stories_group_calls.sql`. Apply it before putting this version live, or calls will not connect.
+These features and group calls rely on `supabase/migrations/012_spaces_stories_group_calls.sql` (already applied).
 
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;
