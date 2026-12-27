@@ -19,12 +19,11 @@ Changing an email address still sends a message and needs your own SMTP provider
 - `js/config.js` - project URL and publishable key
 
 ## Not built yet
-Servers, Shop, Quests, voice/video calls (mute/deafen and device choice are not connected
-to calls), message scanning, account deletion.
+Servers, group chats, group calls, stories, Shop, message scanning, account deletion.
 
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;
-    select warn_user('username', 'reason');   -- raises their wanted level
+    select warn_user('username', 'reason');   -- lowers their trust level
     select ban_user('username', 7);           -- days
     select clear_warnings('username');
 Set `contact` in `js/config.js` so people can ask about their data.
@@ -49,3 +48,13 @@ Not covered: uploaded pictures, reactions, metadata, call setup. Messages sent b
 
 ## Beta
 Admin, Beta: invite codes (off by default), feedback, and a backup download (owner with 2FA). Never commit a backup.
+
+## Pending database change
+`supabase/migrations/011_privacy_wallet_roles.sql` has not been applied yet. Until it is:
+- YapyGams and Gems stay hidden
+- staff badges show only to friends
+- the database still sends emails to admins (the site no longer shows them)
+- the old report limit applies and owner backups still include unencrypted messages
+
+## Calls on strict networks
+Add a TURN server as `iceServers` in `js/config.js` if calls fail to connect.

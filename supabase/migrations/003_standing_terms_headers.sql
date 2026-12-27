@@ -69,7 +69,6 @@ begin
   insert into public.reports (reporter_id, target_id, reason) values (me, other_id, btrim(why));
 end $$;
 
--- Owner only: run these from the Supabase SQL editor.
 create function public.warn_user(name text, why text) returns int
 language sql security definer set search_path = '' as $$
   insert into public.account_standing (user_id, warnings, last_reason)
@@ -92,7 +91,6 @@ revoke execute on function public.accept_terms(text), public.take_pledge(), publ
   public.warn_user(text, text), public.ban_user(text, int), public.clear_warnings(text) from public, anon, authenticated;
 grant execute on function public.accept_terms(text), public.take_pledge(), public.report_user(uuid, text) to authenticated;
 
--- profile headers live in the same bucket as avatars
 alter table public.profiles add column header_path text
   check (header_path is null or (split_part(header_path, '/', 1) = id::text and char_length(header_path) <= 200));
 grant update (header_path) on public.profiles to authenticated;

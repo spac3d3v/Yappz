@@ -1,5 +1,3 @@
-// End-to-end encryption for direct messages, done with the browser's own WebCrypto.
-// Private keys never leave this device unencrypted. The server only holds a copy locked with the recovery code.
 (() => {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -14,13 +12,11 @@
     const base = await crypto.subtle.importKey("raw", enc.encode(clean(code)), "PBKDF2", false, ["deriveBits"]);
     return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 310000 }, base, 256);
   }
-  // proves you hold the code (for password reset) without revealing what unlocks your messages
   const verifier = async (code) => [...new Uint8Array(await derive(code, "yappz-reset"))]
     .map((n) => n.toString(16).padStart(2, "0")).join("");
   const lock = async (code, salt) => crypto.subtle.importKey("raw", await derive(code, "yappz-wrap:" + salt), "AES-GCM", false, ["encrypt", "decrypt"]);
   const usable = (jwk) => crypto.subtle.importKey("jwk", jwk, curve, false, ["deriveKey"]);
 
-  // ----- this device's copy, stored as a non-extractable key -----
   const db = () => new Promise((ok, no) => {
     const r = indexedDB.open("yappz-keys", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("keys");
@@ -58,7 +54,6 @@
       if (saved && publicKey && saved.x === publicKey.x && saved.y === publicKey.y) { mine = saved.key; myPublic = publicKey; }
       return !!mine;
     },
-    // Make a new key pair. Returns what the server should keep.
     async create(uid, code) {
       const pair = await crypto.subtle.generateKey(curve, true, ["deriveKey"]);
       const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
@@ -69,7 +64,6 @@
       const server = { public_key: pub, wrapped: b64(wrapped), salt, iv: b64(iv), verifier: await verifier(code) };
       return { server, async keep() { mine = await usable(jwk); myPublic = pub; shared.clear(); await store("readwrite", (s) => s.put({ key: mine, x: pub.x, y: pub.y }, uid)); } };
     },
-    // Unlock the server copy with the recovery code. Throws if the code is wrong.
     async restore(uid, code, row, publicKey) {
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(row.iv) }, await lock(code, row.salt), bytes(row.wrapped));
       mine = await usable(JSON.parse(dec.decode(plain)));
@@ -78,7 +72,6 @@
       await store("readwrite", (s) => s.put({ key: mine, x: publicKey.x, y: publicKey.y }, uid));
     },
 
-    // "e2:" + iv + ":" + data. Sender and recipient ids are bound in, so a message can't be moved to another chat.
     async seal(text, theirs, from, to) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(from + ">" + to) }, await pairKey(theirs), enc.encode(text));

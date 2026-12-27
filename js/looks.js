@@ -1,6 +1,4 @@
-// Season themes. The choice is packed into bits and kept in this browser as a short code.
 (() => {
-  // id, name, accent, background, sidebar, raised, border
   const THEMES = [
     ["auto", "Auto"],
     ["space", "Space", "#6e7bf2", "#0c0f1c", "#090b15", "#171b2e", "#262b45"],
@@ -9,7 +7,6 @@
     ["summer", "Summer", "#e0823d", "#131c2d", "#0e1523", "#1f2a40", "#31405c"],
     ["autumn", "Autumn", "#cf6a32", "#1d1518", "#161012", "#2b2023", "#423034"],
   ];
-  // [field, number of bits]
   const LAYOUT = [["theme", 3], ["msg", 1], ["art", 1], ["anim", 1]];
   const DEFAULT = { theme: 0, msg: 0, art: 1, anim: 1 };
   const KEY = "yappz-season";

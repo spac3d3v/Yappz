@@ -19,7 +19,6 @@
 
   const toLanding = () => location.replace("landing.html");
 
-  // ---------- session ----------
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return toLanding();
   const aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -31,10 +30,9 @@
     me: null, roles: {}, ranks: {}, looks: {}, settings: null, standing: null, presence: "online",
     social: [], keys: {}, messages: [], editing: null, picking: null, dm: null, profileOf: null,
     reveal: { email: false, phone: false },
-    muted: false, deafened: false
+    muted: false, deafened: false, limit: 50, loadingOlder: false
   };
 
-  // Every database call goes through here so errors are never silent.
   async function run(query) {
     const { data, error } = await query;
     if (error) {
@@ -52,7 +50,17 @@
     toast.timer = setTimeout(() => el.classList.remove("show"), 3500);
   }
 
-  const avatarUrl = (path) => (path ? sb.storage.from("avatars").getPublicUrl(path).data.publicUrl : LOGO);
+  const identicon = (seed) => {
+    let h = 2166136261;
+    for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const color = "hsl(" + (h % 360) + ",55%,62%)";
+    let cells = "";
+    for (let x = 0; x < 3; x++) for (let y = 0; y < 5; y++) if ((h >>> (x * 5 + y)) & 1) {
+      for (const col of new Set([x, 4 - x])) cells += '<rect x="' + (col + 1) + '" y="' + (y + 1) + '" width="1.02" height="1.02"/>';
+    }
+    return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7"><rect width="7" height="7" fill="#1d2133"/><g fill="' + color + '">' + cells + "</g></svg>");
+  };
+  const avatarUrl = (path, seed) => (path ? sb.storage.from("avatars").getPublicUrl(path).data.publicUrl : seed ? identicon(seed) : LOGO);
   const friends = () => state.social.filter((s) => s.relation === "friend");
   const byId = (id) => state.social.find((s) => s.id === id);
   const prefs = () => ({ ...DEFAULT_PREFS, ...state.settings.prefs });
@@ -69,7 +77,6 @@
 
   const savePref = (key, value) => saveSettings({ prefs: { ...state.settings.prefs, [key]: value } });
 
-  // ---------- ranks ----------
   const RANKS = { owner: ["fa-crown", "Owner"], admin: ["fa-shield-halved", "Admin"], mod: ["fa-gavel", "Moderator"] };
   function rankIcon(id) {
     const r = state.roles[id], k = state.ranks[id];
@@ -77,9 +84,14 @@
     return custom + (r ? '<i class="rank ' + r + " fa-solid " + RANKS[r][0] + '" title="' + RANKS[r][1] + '" aria-label="' + RANKS[r][1] + '"></i>' : "");
   }
 
-  async function loadRoles() {
+  let rolesAt = 0;
+  async function loadRoles(force) {
+    if (!force && Date.now() - rolesAt < 300000) return;
+    rolesAt = Date.now();
+    const myRole = state.roles[uid];
     const data = await run(sb.from("user_roles").select("*"));
     state.roles = Object.fromEntries(data.map((r) => [r.user_id, r.role]));
+    if (document.body.classList.contains("ready") && myRole !== state.roles[uid]) return location.reload();
     const given = await run(sb.from("user_ranks").select("user_id, ranks(name, icon, color)"));
     state.ranks = Object.fromEntries(given.map((g) => [g.user_id, g.ranks]));
     const looks = await run(sb.from("profiles").select("id, cosmetics, public_key"));
@@ -87,7 +99,6 @@
     Object.assign(state.keys, Object.fromEntries((Array.isArray(looks) ? looks : []).filter((p) => p.public_key).map((p) => [p.id, p.public_key])));
   }
 
-  // uploaded chat images are private, so each one needs a temporary link
   const signed = new Map();
   async function showUploads() {
     for (const img of $$("#messageList img[data-file]:not([src])")) {
@@ -107,7 +118,6 @@
     const sticker = m.content.startsWith("yappz-gif:") && m.content.slice(10);
     if (STICKERS.includes(sticker)) return '<img class="sticker" src="assets/gifs/' + sticker + '.gif" alt="' + sticker + ' GIF" />';
     const path = m.content.startsWith("yappz-file:") ? m.content.slice(11) : "";
-    // only show files that belong to the person who sent this message to this recipient
     if (path.startsWith(m.sender_id + "/" + m.recipient_id + "/") && /^[\w./-]+$/.test(path)) {
       const hit = signed.get(path);
       return '<img class="upload" data-file="' + path + '" alt="Image"' + (hit ? ' src="' + escapeHtml(hit.url) + '"' : "") + " />";
@@ -119,7 +129,7 @@
     const temp = { id: "tmp" + Date.now() + Math.random(), sender_id: uid, recipient_id: to, content, created_at: new Date().toISOString() };
     addMessage(temp);
     window.dispatchEvent(new Event("yappz:sent"));
-    $("#messageList").scrollTop = $("#messageList").scrollHeight;
+    toBottom();
     try {
       const saved = await run(sb.from("messages").insert({ sender_id: uid, recipient_id: to, content: await seal(to, content) }).select().single());
       state.messages = state.messages.filter((m) => m !== temp);
@@ -132,8 +142,6 @@
     }
   }
 
-  // ---------- links and GIFs ----------
-  // Only these sites are loaded automatically; any other link is just a link.
   function gifUrl(url) {
     if (url.protocol !== "https:") return null;
     const host = url.hostname;
@@ -143,6 +151,15 @@
   }
 
   function formatText(text) {
+    return text.split(/```/).map((part, i, all) => {
+      if (i % 2 === 0 || i === all.length - 1) return formatLinks((i % 2 ? "```" : "") + part);
+      const [, lang = "", code = part] = part.match(/^([\w+#.-]{0,20})\n([\s\S]*)$/) || [];
+      return '<div class="code-block"><div class="code-head"><span>' + escapeHtml(lang || "code") + '</span><button type="button" data-do="copy">Copy</button></div><pre><code>' +
+        escapeHtml(code.replace(/\n$/, "")) + "</code></pre></div>";
+    }).join("");
+  }
+
+  function formatLinks(text) {
     return text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) => {
       if (i % 2 === 0) return escapeHtml(part);
       let url;
@@ -153,7 +170,6 @@
     }).join("");
   }
 
-  // ---------- standing and terms ----------
   async function loadStanding() {
     const data = await run(sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle());
     state.standing = data || { warnings: 0, pledged_level: 0, terms_version: "", last_reason: "", banned_until: null };
@@ -165,8 +181,8 @@
     const n = s.warnings;
     const banned = s.banned_until && new Date(s.banned_until) > new Date();
     const level = banned || n >= 3 ? "bad" : n ? "warn" : "good";
-    $("#wantedStars").className = "wanted " + level;
-    $("#wantedStars").innerHTML = [1, 2, 3, 4].map((i) => '<i class="fa-solid fa-star' + (i <= n ? " lit" : "") + '"></i>').join("");
+    $("#trustMeter").className = "trust " + level;
+    $("#trustMeter").innerHTML = [1, 2, 3, 4].map((i) => '<i class="' + (i <= 4 - n && !banned ? "lit" : "") + '"></i>').join("");
     $("#wantedText").textContent = banned ? "Banned from posting until " + new Date(s.banned_until).toLocaleDateString("en-GB") + "."
       : ["Good standing. No warnings.", "1 warning. Please follow the rules.", "2 warnings. Keep to the rules.",
          "3 warnings. This is your final warning."][n] || "Under review. Your account may be banned for a while.";
@@ -186,7 +202,6 @@
     $(".app")?.toggleAttribute("inert", !gate.hidden);
   }
 
-  // ---------- dialog ----------
   function ask({ title, text = "", html = "", fields = [], submit = "Save", danger = false, onSubmit }) {
     const dlg = $("#dialog");
     $("#dialogTitle").textContent = title;
@@ -221,10 +236,9 @@
     return res.data;
   };
 
-  // ---------- rendering: me ----------
   function renderMe() {
     const p = state.me;
-    const src = avatarUrl(p.avatar_path);
+    const src = avatarUrl(p.avatar_path, uid);
     ["#userAvatar", "#settingsAvatar", "#editAvatarPreview", "#previewAvatar"].forEach((s) => ($(s).src = src));
     $("#userDisplayName").innerHTML = escapeHtml(p.display_name) + rankIcon(uid);
     $("#settingsName").textContent = p.display_name;
@@ -273,8 +287,6 @@
     ).join("");
   }
 
-  // ---------- rendering: friends ----------
-  // cosmetic classes; the styles come from assets/cosmetics/cosmetics.json
   const look = (id, type) => {
     const v = state.looks[id]?.[type];
     return /^\w+$/.test(v || "") ? (type === "badge" ? "cb-" : type + "-") + v : "";
@@ -282,7 +294,7 @@
   const styled = (id, name) => '<span class="' + look(id, "badge") + '">' + escapeHtml(name) + "</span>";
 
   function userRow(f, className, sub, actions = "") {
-    return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar ' + look(f.id, "frame") + '"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) +
+    return '<div class="' + className + '" data-user="' + f.id + '"><div class="avatar ' + look(f.id, "frame") + '"><img src="' + escapeHtml(avatarUrl(f.avatar_path, f.id)) +
       '" alt="" /><div class="status-indicator ' + f.status + '"></div></div><div class="meta"><div class="name">' +
       styled(f.id, f.display_name) + rankIcon(f.id) + '</div><div class="sub">' + escapeHtml(sub) + "</div></div>" + actions + "</div>";
   }
@@ -330,7 +342,7 @@
       .sort((a, b) => (b.last_message_id || 0) - (a.last_message_id || 0));
     $("#dmList").innerHTML = list.map((f) =>
       '<div class="dm-item' + (state.dm === f.id && $("#page-dm").classList.contains("active") ? " active" : "") + '" data-user="' + f.id + '" tabindex="0">' +
-      '<div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path)) + '" alt="" /><div class="status-indicator ' + f.status + '"></div></div>' +
+      '<div class="avatar"><img src="' + escapeHtml(avatarUrl(f.avatar_path, f.id)) + '" alt="" /><div class="status-indicator ' + f.status + '"></div></div>' +
       '<div class="name">' + styled(f.id, f.display_name) + rankIcon(f.id) + "</div>" +
       (badge && f.unread ? '<span class="badge">' + Math.min(f.unread, 99) + "</span>" : "") + "</div>"
     ).join("");
@@ -339,11 +351,11 @@
   }
 
   let refreshRun = 0;
-  async function refresh() {
+  async function refresh(force) {
     const mine = ++refreshRun;
     const data = await run(sb.rpc("get_social"));
     if (mine !== refreshRun) return;
-    await loadRoles();
+    await loadRoles(force || data.some((s) => !(s.id in state.looks)));
     state.social = data;
     renderMe();
     renderLists();
@@ -355,7 +367,6 @@
     }
   }
 
-  // ---------- pages ----------
   function closeSidebar() {
     $("#sidebar").classList.remove("open");
     $("#scrim").classList.remove("show");
@@ -382,8 +393,6 @@
     ["add", "online", "all", "pending"].forEach((id) => ($("#view-" + id).hidden = id !== tab));
   }
 
-  // ---------- direct messages ----------
-  // ---------- end-to-end encryption ----------
   async function peerKey(id) {
     if (!state.keys[id]) {
       const { data, error } = await sb.from("profiles").select("public_key").eq("id", id).maybeSingle();
@@ -402,7 +411,6 @@
       return { ...m, content: "🔒 This message can't be read on this device.", locked: true };
     }
   }
-  // Encrypt when the other person has a key. Never quietly send plain text to someone who has one.
   async function seal(to, text) {
     const theirs = await peerKey(to);
     if (!theirs) return text;
@@ -428,7 +436,7 @@
     if (!other) return;
     const data = await run(sb.from("messages").select("*")
       .or("and(sender_id.eq." + uid + ",recipient_id.eq." + other + "),and(sender_id.eq." + other + ",recipient_id.eq." + uid + ")")
-      .order("id", { ascending: false }).limit(100));
+      .order("id", { ascending: false }).limit(state.limit));
     if (other !== state.dm) return;
     const opened = await Promise.all(data.reverse().map(unseal));
     if (other !== state.dm) return;
@@ -440,7 +448,6 @@
     }
   }
 
-  // Add one message without downloading the whole conversation again.
   function addMessage(m) {
     const other = m.sender_id === uid ? m.recipient_id : m.sender_id;
     if (other !== state.dm || state.messages.some((x) => x.id === m.id)) return;
@@ -474,15 +481,22 @@
     await replaceMessage(saved);
   }
 
+  let lastHtml = "", lastChat = null;
+  const atBottom = (box) => box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  const toBottom = () => { const box = $("#messageList"); box.scrollTop = box.scrollHeight; $("#jumpBtn").hidden = true; };
+
   function renderMessages() {
     const box = $("#messageList");
     const other = byId(state.dm);
-    if (!other) { box.innerHTML = ""; return; }
+    if (!other) { box.innerHTML = lastHtml = ""; return; }
     const p = prefs();
-    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    const sameChat = lastChat === state.dm;
+    const nearBottom = !sameChat || atBottom(box);
+    const keep = box.scrollTop, height = box.scrollHeight;
+    lastChat = state.dm;
     let previous = null;
     const typing = document.activeElement?.classList.contains("edit-box");
-    box.innerHTML = state.messages.map((m) => {
+    const html = state.messages.map((m) => {
       const mine = m.sender_id === uid;
       const who = mine ? state.me : other;
       const at = new Date(m.created_at);
@@ -502,19 +516,28 @@
         ? '<textarea class="edit-box" maxlength="2000" aria-label="Edit message">' + escapeHtml(state.editing.draft) + '</textarea><div class="edit-help"><button type="button" data-do="save">Save</button> · <button type="button" data-do="cancel">Cancel</button></div>'
         : messageBody(m) + (m.edited_at ? '<span class="edited">(edited)</span>' : "");
       return '<div class="message' + (grouped ? " grouped" : "") + (p.chat_avatars ? "" : " no-avatar") + (mine ? " mine" : "") + (state.picking === m.id ? " open" : "") + '" data-id="' + m.id + '">' +
-        (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<div class="face ' + look(m.sender_id, "frame") + '"><img src="' + escapeHtml(avatarUrl(who.avatar_path)) + '" alt="" /></div>') + "</div>" : "") +
-        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author">' + styled(m.sender_id, who.display_name) + rankIcon(m.sender_id) +
+        (p.chat_avatars ? '<div class="gutter">' + (grouped ? "" : '<div class="face ' + look(m.sender_id, "frame") + '" data-who="' + m.sender_id + '" tabindex="0" role="button" aria-label="Open profile"><img src="' + escapeHtml(avatarUrl(who.avatar_path, m.sender_id)) + '" alt="" /></div>') + "</div>" : "") +
+        '<div class="body">' + (grouped ? "" : '<div class="head"><span class="author" data-who="' + m.sender_id + '" tabindex="0" role="button">' + styled(m.sender_id, who.display_name) + rankIcon(m.sender_id) +
           '</span><time>' + at.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</time></div>") +
         '<div class="text">' + text + "</div>" + (chips ? '<div class="reactions">' + chips + "</div>" : "") + "</div>" + tools + "</div>";
     }).join("") || '<div class="empty-friends"><i class="fa-solid fa-comment"></i><h3>Say hello</h3><p>This is the start of your conversation.</p></div>';
+    const older = state.messages.length >= state.limit ? '<button type="button" class="load-older" data-older>Load older messages</button>' : "";
+    if (older + html === lastHtml) return;
+    lastHtml = older + html;
+    box.innerHTML = older + html;
     if (typing) focusEdit();
-    if (nearBottom) box.scrollTop = box.scrollHeight;
-    showUploads().then(() => { if (nearBottom) box.scrollTop = box.scrollHeight; });
+    if (nearBottom) toBottom();
+    else {
+      box.scrollTop = state.loadingOlder ? keep + box.scrollHeight - height : keep;
+      if (box.scrollHeight > height && !state.loadingOlder) $("#jumpBtn").hidden = false;
+    }
+    showUploads().then(() => { if (nearBottom) toBottom(); });
   }
 
   async function openDm(id) {
     state.dm = id;
     state.messages = [];
+    state.limit = 50;
     state.editing = state.picking = null;
     closeProfile();
     showPage("dm");
@@ -523,18 +546,18 @@
     await peerKey(id).catch(() => {});
     lockState();
     await loadMessages();
-    $("#messageList").scrollTop = $("#messageList").scrollHeight;
+    toBottom();
+    window.dispatchEvent(new Event("yappz:chat"));
     $("#messageInput").focus();
   }
 
-  // ---------- profile card ----------
   function openProfile(id = uid) {
     const own = id === uid;
     const p = own ? state.me : byId(id);
     if (!p) return;
     state.profileOf = id;
     const status = own ? state.presence : p.status;
-    $("#profileAvatar").src = avatarUrl(p.avatar_path);
+    $("#profileAvatar").src = avatarUrl(p.avatar_path, id);
     $("#profileStatusDot").className = "status " + status;
     $("#profileDisplay").innerHTML = styled(id, p.display_name) + rankIcon(id);
     $(".profile-card-panel .banner").className = "banner " + look(id, "banner");
@@ -594,7 +617,6 @@
     });
   }
 
-  // ---------- settings ----------
   function openSettings(panel = "account") {
     closeSidebar();
     closeProfile();
@@ -632,6 +654,12 @@
     const pronouns = $("#editPronouns").value.trim();
     $("#previewPronouns").textContent = pronouns ? " · " + pronouns : "";
     $("#previewBio").textContent = $("#editBio").value.trim() || "No bio set.";
+    const status = $("#editCustomStatus").value.trim();
+    $("#previewCustom").textContent = status;
+    $("#previewCustom").hidden = !status;
+    const games = $$("#gamePicker .game-chip.selected").map((c) => c.dataset.game);
+    $("#previewGames").innerHTML = games.map((g) => '<span class="game-tag">' + escapeHtml(g) + "</span>").join("") || '<span class="muted-text">No games added</span>';
+    $("#previewBanner").style.backgroundImage = state.me.header_path ? 'url("' + avatarUrl(state.me.header_path) + '")' : "";
   }
 
   async function saveProfileEdit() {
@@ -656,10 +684,17 @@
   async function uploadImage(file, column = "avatar_path") {
     const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[file.type];
     if (!ext) return toast("Choose a PNG, JPG, WebP or GIF image.");
-    if (file.size > 2 * 1024 * 1024) return toast("Images must be under 2 MB.");
-    const path = uid + "/" + Date.now() + "." + ext;
+    let blob = file, type = file.type, suffix = ext;
+    if (file.type !== "image/gif") {
+      blob = await window.YappzCrop(file, column === "avatar_path" ? [384, 384] : [960, 320], column === "avatar_path");
+      if (!blob) return;
+      type = blob.type;
+      suffix = type.split("/")[1];
+    }
+    if (blob.size > 2 * 1024 * 1024) return toast("Images must be under 2 MB.");
+    const path = uid + "/" + Date.now() + "." + suffix;
     const old = state.me[column];
-    await run(sb.storage.from("avatars").upload(path, file, { contentType: file.type }));
+    await run(sb.storage.from("avatars").upload(path, blob, { contentType: type, cacheControl: "31536000" }));
     await saveProfile({ [column]: path });
     if (old) await sb.storage.from("avatars").remove([old]);
     toast("Picture updated.");
@@ -690,7 +725,6 @@
   }
 
   async function enableMfa(all) {
-    // clear out any half-finished setup first
     for (const f of all.filter((x) => x.status === "unverified")) await sb.auth.mfa.unenroll({ factorId: f.id });
     const data = await must(sb.auth.mfa.enroll({ factorType: "totp" }));
     ask({
@@ -765,12 +799,11 @@
     mic.innerHTML = '<i class="fa-solid fa-microphone"></i>';
     deaf.classList.toggle("off", state.deafened);
     deaf.title = state.deafened ? "Undeafen" : "Deafen";
+    window.dispatchEvent(new Event("yappz:voice"));
   }
 
-  // ---------- events ----------
   function bind() {
     const on = (sel, event, fn) => $(sel).addEventListener(event, fn);
-    // errors from async handlers are already shown by run()
     window.addEventListener("unhandledrejection", (e) => toast(e.reason?.message || "Something went wrong."));
 
     $$("[data-page]").forEach((el) => el.addEventListener("click", () => showPage(el.dataset.page)));
@@ -781,7 +814,6 @@
     on("#newDm", "click", () => { showPage("friends"); showFriendsTab("all"); });
     on("#dmSearch", "input", renderDmList);
 
-    // friend rows, DM rows and active-now rows
     document.addEventListener("click", async (e) => {
       const row = e.target.closest("[data-user]");
       if (!row) return;
@@ -827,16 +859,36 @@
       e.preventDefault();
       const box = $("#messageInput");
       const content = box.value.trim();
-      if (!content || !state.dm) return;
+      if (!state.dm) return;
+      const to = state.dm;
       box.value = "";
+      box.dispatchEvent(new Event("input"));
       try {
-        await sendMessage(content);
+        if (content) await sendMessage(content, to);
       } catch (err) {
         if (!box.value) box.value = content;
         throw err;
       }
+      await window.App.sendAttachments?.(to);
     });
+    on("#messageInput", "keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#composer").requestSubmit(); }
+    });
+    on("#messageList", "scroll", () => { if (atBottom($("#messageList"))) $("#jumpBtn").hidden = true; });
+    on("#jumpBtn", "click", toBottom);
+    const openWho = (id) => (id === uid || byId(id)?.relation === "friend" ? openProfile(id) : window.App.lookup?.(byId(id)?.username));
+    on("#messageList", "keydown", (e) => { if (e.key === "Enter" && e.target.dataset.who) openWho(e.target.dataset.who); });
     on("#messageList", "click", async (e) => {
+      const who = e.target.closest("[data-who]");
+      if (who) return openWho(who.dataset.who);
+      const copy = e.target.closest('[data-do="copy"]');
+      if (copy) return navigator.clipboard?.writeText(copy.closest(".code-block").querySelector("code").textContent).then(() => toast("Copied."), () => {});
+      if (e.target.closest("[data-older]")) {
+        state.limit += 50;
+        state.loadingOlder = true;
+        await loadMessages().finally(() => (state.loadingOlder = false));
+        return;
+      }
       const row = e.target.closest(".message[data-id]");
       if (!row) return;
       const m = state.messages.find((x) => String(x.id) === row.dataset.id);
@@ -865,8 +917,7 @@
           await loadMessages();
           await refresh();
         } });
-      } else if (!e.target.closest("a, textarea, img")) {
-        // tap a message to show its actions on touch screens
+      } else if (!e.target.closest("a, textarea, img, pre")) {
         const wasOpen = row.classList.contains("open");
         $$("#messageList .message.open").forEach((el) => el.classList.remove("open"));
         row.classList.toggle("open", !wasOpen);
@@ -880,7 +931,6 @@
       else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); await saveEdit(); }
     });
 
-    // profile card
     on("#openProfile", "click", () => openProfile());
     on("#openProfileInfo", "click", () => openProfile());
     on("#profileModal", "click", (e) => {
@@ -893,7 +943,6 @@
     on("#profileNote", "change", (e) => saveSettings({ note: e.target.value }));
     $$(".status-option").forEach((o) => o.addEventListener("click", () => setStatus(o.dataset.status)));
 
-    // settings
     on("#openSettings", "click", () => openSettings());
     on("#closeSettings", "click", closeSettings);
     $$(".settings-nav .item").forEach((item) => item.addEventListener("click", async () => {
@@ -928,8 +977,8 @@
     });
 
     on("#saveProfileEdit", "click", saveProfileEdit);
-    $$("#gamePicker .game-chip").forEach((c) => c.addEventListener("click", () => c.classList.toggle("selected")));
-    ["#editDisplayName", "#editUsername", "#editPronouns", "#editBio"].forEach((s) => on(s, "input", updateLivePreview));
+    $$("#gamePicker .game-chip").forEach((c) => c.addEventListener("click", () => { c.classList.toggle("selected"); updateLivePreview(); }));
+    ["#editDisplayName", "#editUsername", "#editPronouns", "#editBio", "#editCustomStatus"].forEach((s) => on(s, "input", updateLivePreview));
     on("#changeAvatarBtn", "click", () => $("#avatarFile").click());
     on("#changeAvatarBtn", "keydown", (e) => { if (e.key === "Enter") $("#avatarFile").click(); });
     on("#avatarFile", "change", async (e) => {
@@ -1019,7 +1068,6 @@
     $("#dialogCancel").addEventListener("click", () => $("#dialog").close());
   }
 
-  // A staff kick signs this device out and leaves a note for the login page.
   async function checkStanding() {
     const { data, error } = await sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle();
     if (error) return;
@@ -1032,7 +1080,6 @@
     await loadStanding();
   }
 
-  // ---------- live updates ----------
   async function onNewMessage({ new: row }) {
     const m = await unseal(row);
     window.dispatchEvent(new CustomEvent("yappz:message", { detail: m }));
@@ -1046,12 +1093,14 @@
       if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
           "Notification" in window && Notification.permission === "granted") {
         const from = byId(m.sender_id);
-        new Notification(from?.display_name || "New message", { body: m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.startsWith("yappz-gif:") ? "Sent a GIF" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path) });
+        const note = new Notification(from?.display_name || "New message", { body: prefs().hide_preview ? "New message" : m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.startsWith("yappz-gif:") ? "Sent a GIF" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path, m.sender_id), tag: "yappz-" + m.sender_id });
+        note.onclick = () => { window.focus(); note.close(); openDm(m.sender_id); };
       }
     });
   }
 
   function subscribe() {
+    let live = false;
     sb.channel("yappz-" + uid)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onNewMessage)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, ({ new: m }) => replaceMessage(m))
@@ -1062,26 +1111,23 @@
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "friendships" }, () => refresh())
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "friendships" }, () => refresh())
-      .subscribe();
+      .subscribe((status) => (live = status === "SUBSCRIBED"));
 
-    // heartbeat + catch anything realtime doesn't send (status changes, removals, deletes)
     const beat = async () => {
       await checkStanding();
       await run(sb.from("presence").update({ status: state.presence }).eq("user_id", uid));
       if (document.hidden) return;
       await refresh();
-      if ($("#page-dm").classList.contains("active")) await loadMessages();
+      if (!live && $("#page-dm").classList.contains("active")) await loadMessages();
     };
     setInterval(beat, 30000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return; beat(); if (state.dm) loadMessages(); });
     sb.auth.onAuthStateChange((event, s) => {
       if (event === "SIGNED_OUT") return toLanding();
-      // defer: calling Supabase from inside this callback can deadlock
       if (event === "USER_UPDATED") setTimeout(() => { state.email = s.user.email; renderSettings(); });
     });
   }
 
-  // ---------- start ----------
   try {
     const [me, settings, presence] = await Promise.all([
       run(sb.from("profiles").select("*").eq("id", uid).single()),
@@ -1103,6 +1149,6 @@
   await loadStanding();
   subscribe();
   document.body.classList.add("ready");
-  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding, savePref, saveProfile, refresh, openDm, avatarUrl };
+  window.App = { state, run, toast, ask, must, byId, escapeHtml, gifUrl, send: sendMessage, STICKERS, checkStanding, savePref, saveProfile, refresh, openDm, avatarUrl, formatText };
   window.dispatchEvent(new Event("yappz:ready"));
 })();

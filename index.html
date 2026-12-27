@@ -6,15 +6,16 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=11" />
-  <link rel="stylesheet" href="css/base.css?v=11" />
-  <link rel="stylesheet" href="css/layout.css?v=11" />
-  <link rel="stylesheet" href="css/friends.css?v=11" />
-  <link rel="stylesheet" href="css/settings.css?v=11" />
-  <link rel="stylesheet" href="css/extras.css?v=11" />
-  <link rel="stylesheet" href="css/profile.css?v=11" />
-  <link rel="stylesheet" href="css/looks.css?v=11" />
-  <script src="js/looks.js?v=11"></script>
+  <link rel="stylesheet" href="css/theme.css?v=12" />
+  <link rel="stylesheet" href="css/base.css?v=12" />
+  <link rel="stylesheet" href="css/layout.css?v=12" />
+  <link rel="stylesheet" href="css/friends.css?v=12" />
+  <link rel="stylesheet" href="css/settings.css?v=12" />
+  <link rel="stylesheet" href="css/extras.css?v=12" />
+  <link rel="stylesheet" href="css/profile.css?v=12" />
+  <link rel="stylesheet" href="css/looks.css?v=12" />
+  <link rel="stylesheet" href="css/shell.css?v=12" />
+  <script src="js/looks.js?v=12"></script>
 </head>
 <body>
   <div class="app">
@@ -54,6 +55,8 @@
         </div>
       </div>
 
+      <div class="wallet" id="wallet" hidden><span title="YapyGams: 1 per minute on Yappz"><i class="fa-solid fa-coins"></i> <b id="gamCount">0</b> YapyGams</span><span title="Gems: 1 per hour on Yappz"><i class="fa-solid fa-gem"></i> <b id="gemCount">0</b> Gems</span></div>
+
       <div class="user-panel">
         <div class="avatar-wrap" id="openProfile">
           <img src="assets/Logo-P.png" alt="" id="userAvatar" />
@@ -86,10 +89,10 @@
         </div>
         <div class="divider" id="topbarDivider"></div>
         <div class="tabs" id="friendsTabs">
-          <button class="tab active" data-tab="add" data-tooltip="Add Friend"><i class="fa-solid fa-user-plus"></i></button>
-          <button class="tab" data-tab="online" data-tooltip="Online"><i class="fa-solid fa-circle" style="font-size:10px"></i></button>
-          <button class="tab" data-tab="all" data-tooltip="All Friends"><i class="fa-solid fa-users"></i></button>
-          <button class="tab" data-tab="pending" data-tooltip="Pending"><i class="fa-solid fa-clock"></i></button>
+          <button class="tab active" data-tab="add"><i class="fa-solid fa-user-plus"></i><span>Add Friend</span></button>
+          <button class="tab" data-tab="online"><i class="fa-solid fa-circle" style="font-size:10px"></i><span>Online</span></button>
+          <button class="tab" data-tab="all"><i class="fa-solid fa-users"></i><span>All</span></button>
+          <button class="tab" data-tab="pending"><i class="fa-solid fa-clock"></i><span>Pending</span></button>
         </div>
         <div class="spacer"></div>
       </header>
@@ -169,11 +172,14 @@
 
         <section class="page" id="page-dm">
           <div class="message-list" id="messageList"></div>
+          <button type="button" class="jump-btn" id="jumpBtn" hidden>Jump to latest</button>
           <div class="picker" id="picker" hidden><div id="pickerBody"></div></div>
+          <div class="attach-tray" id="attachTray" hidden></div>
+          <div class="suggest-bar" id="suggestBar" hidden></div>
           <form class="composer" id="composer">
-            <button type="button" class="tool" id="attachBtn" title="Send an image" aria-label="Send an image"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.5 6.6"/></svg></button>
-            <input type="file" id="chatFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
-            <input type="text" id="messageInput" maxlength="2000" autocomplete="off" aria-label="Message" />
+            <button type="button" class="tool" id="attachBtn" title="Attach images or code" aria-label="Attach images or code"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.5 6.6"/></svg></button>
+            <input type="file" id="chatFile" accept="image/png,image/jpeg,image/gif,image/webp,.txt,.md,.js,.ts,.jsx,.tsx,.py,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.php,.html,.css,.json,.sql,.sh,.lua,.yml,.yaml,.toml,.xml,.kt,.swift" multiple hidden />
+            <textarea id="messageInput" rows="1" maxlength="2000" autocomplete="off" aria-label="Message"></textarea>
             <button type="button" class="tool gif-label" id="gifBtn" title="GIFs" aria-label="GIFs">GIF</button>
             <button type="button" class="tool" id="emojiBtn" title="Emoji" aria-label="Emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
             <button type="submit" class="btn" aria-label="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
@@ -209,7 +215,7 @@
       <div class="item" data-setting="profiles"><i class="fa-solid fa-id-card"></i> Profiles</div>
       <div class="item" data-setting="privacy"><i class="fa-solid fa-shield-halved"></i> Privacy &amp; Safety</div>
       <div class="item" data-setting="connections"><i class="fa-solid fa-link"></i> Connections</div>
-      <div class="item" data-setting="standing"><i class="fa-solid fa-star"></i> Standing</div>
+      <div class="item" data-setting="standing"><i class="fa-solid fa-shield"></i> Account Standing</div>
       <div class="item" data-setting="legal"><i class="fa-solid fa-scale-balanced"></i> Rules &amp; Privacy</div>
       <div class="item" data-setting="feedback"><i class="fa-solid fa-comment-dots"></i> Feedback</div>
       <div class="item" data-setting="blocked"><i class="fa-solid fa-ban"></i> Blocked Users</div>
@@ -218,6 +224,7 @@
       <div class="category">App Settings</div>
       <div class="item" data-setting="appearance"><i class="fa-solid fa-palette"></i> Appearance</div>
       <div class="item" data-setting="accessibility"><i class="fa-solid fa-universal-access"></i> Accessibility</div>
+      <div class="item" data-setting="data"><i class="fa-solid fa-database"></i> Your Data</div>
       <div class="item" data-setting="voice"><i class="fa-solid fa-microphone"></i> Voice &amp; Video</div>
 
       <div class="divider"></div>
@@ -357,7 +364,7 @@
             <div class="profile-live-preview">
               <div class="preview-label">Preview</div>
               <div class="profile-card-panel preview-card">
-                <div class="banner"></div>
+                <div class="banner" id="previewBanner"></div>
                 <div class="avatar-area">
                   <div class="big-avatar">
                     <img src="assets/Logo-P.png" alt="" id="previewAvatar" />
@@ -370,9 +377,14 @@
                     <span id="previewUsername"></span>
                     <span class="add-pronouns" id="previewPronouns"></span>
                   </div>
+                  <div class="custom-status" id="previewCustom" hidden></div>
                   <div class="section">
                     <div class="label">Bio</div>
                     <div class="value" id="previewBio"></div>
+                  </div>
+                  <div class="section">
+                    <div class="label">Games</div>
+                    <div class="games" id="previewGames"></div>
                   </div>
                 </div>
               </div>
@@ -477,6 +489,12 @@
               </div>
               <button type="button" class="toggle" role="switch" aria-label="Toggle" data-pref="unread_badge"></button>
             </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Hide message text in notifications</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Hide message text in notifications" data-pref="hide_preview"></button>
+            </div>
           </div>
         </div>
 
@@ -503,21 +521,71 @@
         <div id="panel-accessibility" hidden>
           <h1>Accessibility</h1>
           <div class="settings-section">
-            <h2>Under Development</h2>
+            <h2>Reading and control</h2>
             <div class="settings-row">
               <div class="label">
-                <div class="title">Accessibility options</div>
-                <div class="desc">These settings are under development and will be available soon.</div>
+                <div class="title">Bigger text</div>
+                <div class="desc">Enlarges the whole app</div>
               </div>
+              <button type="button" class="toggle" role="switch" aria-label="Bigger text" data-a11y="big"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Bold text</div>
+                <div class="desc">Heavier letters everywhere</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Bold text" data-a11y="bold"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">High contrast</div>
+                <div class="desc">Brighter text and borders</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="High contrast" data-a11y="contrast"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Reduce motion</div>
+                <div class="desc">Stops snow, leaves and transitions</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Reduce motion" data-a11y="calm"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Word suggestions</div>
+                <div class="desc">Offers words while you type. Nothing you type is saved for this</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Word suggestions" data-a11y="suggest"></button>
+            </div>
+            <div class="settings-row">
+              <div class="label">
+                <div class="title">Controller navigation</div>
+                <div class="desc">D-pad moves, A selects, B goes back</div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-label="Controller navigation" data-a11y="pad"></button>
             </div>
           </div>
         </div>
 
-        <div id="panel-standing" hidden>
-          <h1>Standing</h1>
+        <div id="panel-data" hidden>
+          <h1>Your Data</h1>
           <div class="settings-section">
-            <h2>Wanted level</h2>
-            <div class="wanted" id="wantedStars"></div>
+            <h2>Saved in this browser</h2>
+            <div id="localList"></div>
+            <button type="button" class="btn secondary" id="clearLocal">Clear saved preferences</button>
+          </div>
+          <div class="settings-section">
+            <h2>Your account</h2>
+            <p class="section-note">Download your profile and settings as a file. Messages are not included.</p>
+            <button type="button" class="btn secondary" id="exportData">Download my information</button>
+          </div>
+        </div>
+
+        <div id="panel-standing" hidden>
+          <h1>Account Standing</h1>
+          <div class="settings-section">
+            <h2>Trust level</h2>
+            <div class="trust" id="trustMeter"></div>
             <p id="wantedText"></p>
             <p class="section-note" id="wantedReason"></p>
           </div>
@@ -569,7 +637,9 @@
 
   <div class="call" id="call" hidden>
     <div class="call-head"><strong id="callName"></strong><span id="callState"></span></div>
-    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="remoteVideo" autoplay playsinline muted></video>
+    <audio id="remoteAudio" autoplay></audio>
+    <button type="button" class="btn" id="callUnmute" hidden>Tap to hear the call</button>
     <video id="localVideo" autoplay playsinline muted></video>
     <div class="call-controls">
       <button type="button" id="callAccept" title="Accept" aria-label="Accept"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button>
@@ -666,16 +736,17 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=11"></script>
-  <script src="js/crypto.js?v=11"></script>
-  <script src="js/extras.js?v=11"></script>
-  <script src="js/calls.js?v=11"></script>
-  <script src="js/notices.js?v=11"></script>
-  <script src="js/social.js?v=11"></script>
-  <script src="js/admin.js?v=11"></script>
-  <script src="js/quests.js?v=11"></script>
-  <script src="js/community.js?v=11"></script>
-  <script src="js/secure.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/crypto.js?v=12"></script>
+  <script src="js/plus.js?v=12"></script>
+  <script src="js/extras.js?v=12"></script>
+  <script src="js/calls.js?v=12"></script>
+  <script src="js/notices.js?v=12"></script>
+  <script src="js/social.js?v=12"></script>
+  <script src="js/admin.js?v=12"></script>
+  <script src="js/quests.js?v=12"></script>
+  <script src="js/community.js?v=12"></script>
+  <script src="js/secure.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

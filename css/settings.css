@@ -86,7 +86,9 @@
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .settings-nav .item i {
@@ -132,7 +134,9 @@
   display: grid;
   place-items: center;
   font-size: 18px;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .settings-content .close-btn:hover {
@@ -292,7 +296,9 @@
   color: #fff;
   font-size: 14px;
   font-weight: 500;
-  transition: background 0.1s ease, opacity 0.1s ease;
+  transition:
+    background 0.1s ease,
+    opacity 0.1s ease;
 }
 
 .btn:hover {
@@ -370,7 +376,9 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  transition: border-color 0.1s ease, background 0.1s ease;
+  transition:
+    border-color 0.1s ease,
+    background 0.1s ease;
 }
 
 .status-option:hover {
@@ -389,10 +397,18 @@
   flex-shrink: 0;
 }
 
-.status-option .dot.online { background: var(--status-online); }
-.status-option .dot.idle { background: var(--status-idle); }
-.status-option .dot.dnd { background: var(--status-dnd); }
-.status-option .dot.invisible { background: var(--status-offline); }
+.status-option .dot.online {
+  background: var(--status-online);
+}
+.status-option .dot.idle {
+  background: var(--status-idle);
+}
+.status-option .dot.dnd {
+  background: var(--status-dnd);
+}
+.status-option .dot.invisible {
+  background: var(--status-offline);
+}
 
 @media (max-width: 768px) {
   .settings-nav {
@@ -407,7 +423,6 @@
     grid-template-columns: 1fr;
   }
 }
-
 
 .profile-edit-layout {
   display: grid;
@@ -619,7 +634,11 @@
   }
 }
 
-.game-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 .game-chip {
   padding: 6px 12px;
@@ -644,15 +663,30 @@
   border-radius: var(--radius-sm);
 }
 
-.section-note { font-size: 13px; color: var(--text-muted); margin: -8px 0 14px; }
-.on-text { color: var(--text-positive); }
-button.toggle { padding: 0; }
-.settings-row .value { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
-.settings-row .value span { overflow-wrap: anywhere; }
+.section-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: -8px 0 14px;
+}
+.on-text {
+  color: var(--text-positive);
+}
+button.toggle {
+  padding: 0;
+}
+.settings-row .value {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.settings-row .value span {
+  overflow-wrap: anywhere;
+}
 
-/* Phones: keep the settings menu (as a scrolling strip) instead of hiding it. */
 @media (max-width: 768px) {
-  .settings-overlay.open { flex-direction: column; }
+  .settings-overlay.open {
+    flex-direction: column;
+  }
 
   .settings-nav {
     display: flex;
@@ -668,36 +702,111 @@ button.toggle { padding: 0; }
 
   .settings-nav .profile-card,
   .settings-nav .category,
-  .settings-nav .divider { display: none; }
+  .settings-nav .divider {
+    display: none;
+  }
 
-  .settings-nav .item { flex-shrink: 0; margin: 0; font-size: 14px; }
+  .settings-nav .item {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 14px;
+  }
 
-  .settings-content { position: static; flex: 1; min-height: 0; padding: 16px 16px 48px; }
-  .settings-content .close-btn { position: fixed; top: 7px; right: 10px; }
+  .settings-content {
+    position: static;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 16px 48px;
+  }
+  .settings-content .close-btn {
+    position: fixed;
+    top: 7px;
+    right: 10px;
+  }
 }
 
 @media (max-width: 520px) {
-  .settings-content { padding: 16px 16px 48px; }
-  .settings-row:has(.value > :nth-child(2)) { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .settings-row .value { justify-content: flex-start; }
+  .settings-content {
+    padding: 16px 16px 48px;
+  }
+  .settings-row:has(.value > :nth-child(2)) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .settings-row .value {
+    justify-content: flex-start;
+  }
 }
 
-/* Keep the scrolling menu from sliding under the close button. */
 @media (max-width: 768px) {
-  .settings-nav { width: calc(100% - 52px); max-width: calc(100% - 52px); padding-right: 8px; }
+  .settings-nav {
+    width: calc(100% - 52px);
+    max-width: calc(100% - 52px);
+    padding-right: 8px;
+  }
 }
 
-.wanted { display: flex; gap: 8px; font-size: 28px; margin-bottom: 8px; color: var(--text-faint); }
-.wanted.good { color: var(--text-positive); }
-.wanted.warn .lit { color: #f0b232; }
-.wanted.bad .lit { color: var(--text-danger); }
-a.edit-btn { text-decoration: none; }
-.message .gif { display: block; max-width: min(320px, 100%); max-height: 260px; border-radius: 8px; margin-top: 4px; }
-.message .text a { color: var(--primary); }
-.profile-card-panel .banner { background-size: cover; background-position: center; }
+.wanted {
+  display: flex;
+  gap: 8px;
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: var(--text-faint);
+}
+.wanted.good {
+  color: var(--text-positive);
+}
+.wanted.warn .lit {
+  color: #f0b232;
+}
+.wanted.bad .lit {
+  color: var(--text-danger);
+}
+a.edit-btn {
+  text-decoration: none;
+}
+.message .gif {
+  display: block;
+  max-width: min(320px, 100%);
+  max-height: 260px;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+.message .text a {
+  color: var(--primary);
+}
+.profile-card-panel .banner {
+  background-size: cover;
+  background-position: center;
+}
 
-.gate { position: fixed; inset: 0; z-index: 150; overflow-y: auto; display: flex; padding: 24px 16px; background: var(--bg-tertiary); }
-.gate-box { margin: auto; max-width: 440px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
-.gate-box a { color: var(--primary); }
-.gate-box .check { display: flex; gap: 10px; align-items: center; text-align: left; }
-.gate-box .btn { min-height: 40px; }
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow-y: auto;
+  display: flex;
+  padding: 24px 16px;
+  background: var(--bg-tertiary);
+}
+.gate-box {
+  margin: auto;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+.gate-box a {
+  color: var(--primary);
+}
+.gate-box .check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+}
+.gate-box .btn {
+  min-height: 40px;
+}

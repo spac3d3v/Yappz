@@ -1,7 +1,6 @@
 create table private.signup_attempts (ip text not null, at timestamptz not null default now());
 create index signup_attempts_at on private.signup_attempts (at);
 
--- 10 per address and 200 overall each hour
 create function public.allow_signup(client_ip text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -17,7 +16,6 @@ end $$;
 revoke execute on function public.allow_signup(text) from public, anon, authenticated;
 grant execute on function public.allow_signup(text), public.username_available(text) to service_role;
 
--- nobody can fill the storage: at most 3 avatar files each (the app keeps 1)
 create function private.avatar_count() returns bigint
 language sql stable security definer set search_path = '' as $$
   select count(*) from storage.objects where bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text

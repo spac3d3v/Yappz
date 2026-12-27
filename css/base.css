@@ -24,7 +24,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-
 button,
 input,
 textarea,
@@ -105,7 +104,6 @@ textarea:focus-visible,
   border: 0;
 }
 
-/* The hidden attribute must win over display:flex / grid rules. */
 [hidden] {
   display: none !important;
 }

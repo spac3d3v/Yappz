@@ -27,7 +27,6 @@ end $$;
 revoke execute on function public.admin_announce(text, text), public.admin_unannounce(bigint) from public, anon;
 grant execute on function public.admin_announce(text, text), public.admin_unannounce(bigint) to authenticated;
 
--- keep the reason for a kick so it can be shown to the person
 create function private.kick_reason() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if new.action = 'kick' then

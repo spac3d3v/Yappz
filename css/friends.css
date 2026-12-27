@@ -134,7 +134,9 @@
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background 0.1s ease, opacity 0.1s ease;
+  transition:
+    background 0.1s ease,
+    opacity 0.1s ease;
 }
 
 .add-friend-form .send-btn:hover {
@@ -314,7 +316,9 @@
   display: grid;
   place-items: center;
   font-size: 16px;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .friend-card .actions button:hover {
@@ -461,19 +465,30 @@
   }
 }
 
-.friend-card .actions button[data-act="accept"]:hover { color: var(--text-positive); }
+.friend-card .actions button[data-act="accept"]:hover {
+  color: var(--text-positive);
+}
 .friend-card .actions button[data-act="decline"]:hover,
-.friend-card .actions button[data-act="cancel"]:hover { color: var(--text-danger); }
-
-.friend-card:focus-within .actions,
-.friend-card.pending .actions { opacity: 1; }
-
-@media (hover: none) {
-  .friend-card .actions { opacity: 1; }
+.friend-card .actions button[data-act="cancel"]:hover {
+  color: var(--text-danger);
 }
 
-/* In the stacked phone layout, flex-basis was becoming a 140px-tall input. */
+.friend-card:focus-within .actions,
+.friend-card.pending .actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .friend-card .actions {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 640px) {
-  .add-friend-form input[type="text"] { flex: 0 0 auto; }
-  .add-friend-form .send-btn { flex: 0 0 auto; }
+  .add-friend-form input[type="text"] {
+    flex: 0 0 auto;
+  }
+  .add-friend-form .send-btn {
+    flex: 0 0 auto;
+  }
 }

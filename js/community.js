@@ -1,4 +1,3 @@
-// Cosmetics added by the owner and admins.
 window.addEventListener("yappz:ready", () => {
   const A = window.App;
   const { state, run, toast, must, escapeHtml: esc } = A;
@@ -7,10 +6,8 @@ window.addEventListener("yappz:ready", () => {
   const admin = ["owner", "admin"].includes(state.roles[uid]);
   const url = (path) => sb.storage.from("cosmetics").getPublicUrl(path).data.publicUrl;
   A.cosmeticUrl = url;
-  // the database enforces this too
   $("#makeBox").hidden = !admin;
 
-  // shrink to the right shape; small GIFs are kept as they are so they still move
   async function prepare(file, kind) {
     if (!/^image\/(png|webp|jpeg|gif)$/.test(file.type)) throw new Error("Use a PNG, WebP, JPG or GIF.");
     if (file.type === "image/gif") {

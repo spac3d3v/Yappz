@@ -42,7 +42,6 @@
     return data;
   }
 
-  // Go to the app, asking for the 2FA code first if the account needs one.
   async function enter() {
     const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (error) throw error;
@@ -118,7 +117,6 @@
     });
   });
 
-  // invite links look like landing.html?invite=CODE
   const invite = new URLSearchParams(location.search).get("invite");
   if (invite) {
     $("regInvite").value = invite.slice(0, 20);
@@ -151,7 +149,6 @@
     }
   } catch {}
 
-  // Already signed in? Skip the form.
   sb.auth.getSession().then(({ data }) => {
     if (data.session) enter().catch(() => {});
   });

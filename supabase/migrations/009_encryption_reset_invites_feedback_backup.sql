@@ -1,4 +1,3 @@
--- encrypted messages are longer than the text inside them
 do $$ declare c text; begin
   select conname into c from pg_constraint where conrelid = 'public.messages'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%content%';
   execute format('alter table public.messages drop constraint %I', c);

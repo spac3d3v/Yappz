@@ -1,4 +1,3 @@
-// Encryption setup, feedback, and the staff tools for beta testing (invites, feedback, backup).
 window.addEventListener("yappz:ready", async () => {
   const A = window.App;
   const { state, run, toast, must, ask, escapeHtml: esc } = A;
@@ -7,7 +6,6 @@ window.addEventListener("yappz:ready", async () => {
   const C = window.YappzCrypto;
   const level = { owner: 3, admin: 2, mod: 1 }[state.roles[uid]] || 0;
 
-  // ---------- keys ----------
   async function myPublicKey() {
     return (await must(sb.from("profiles").select("public_key").eq("id", uid).maybeSingle()))?.public_key || null;
   }
@@ -49,7 +47,6 @@ window.addEventListener("yappz:ready", async () => {
     publicKey ? restore(publicKey) : await makeKeys();
   }
   A.unlock = () => setup().catch((e) => toast(e.message));
-  // wait until the terms screen and any pop-up are out of the way
   const whenFree = () => ($("#gate").hidden && !$("dialog[open]") ? A.unlock() : setTimeout(whenFree, 700));
   setTimeout(whenFree, 600);
 
@@ -63,7 +60,6 @@ window.addEventListener("yappz:ready", async () => {
   $("#newKeys").onclick = () => ask({ title: "Make new keys?", text: "You get a new recovery code. Encrypted messages sent before now can never be read again.",
     submit: "Make new keys", danger: true, onSubmit: () => void setTimeout(makeKeys, 0) });
 
-  // ---------- feedback ----------
   $("#feedbackForm").onsubmit = async (e) => {
     e.preventDefault();
     const { error } = await sb.from("feedback").insert({ user_id: uid, kind: $("#feedbackKind").value, body: $("#feedbackBody").value.trim() });
@@ -72,7 +68,6 @@ window.addEventListener("yappz:ready", async () => {
     toast("Thanks, sent.");
   };
 
-  // ---------- staff: invites, feedback, backup ----------
   if (level < 2) return;
   $('[data-admin="beta"]').hidden = false;
   $("#backupBox").hidden = level < 3;

@@ -1,5 +1,3 @@
-// Sets a new password for someone who proves they have their recovery code. No email is sent.
-// The browser sends a value derived from the code, never the code itself.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {

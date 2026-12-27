@@ -1,4 +1,3 @@
-// Announcements, plus the pop-ups for bans.
 window.addEventListener("yappz:ready", () => {
   const { state, run } = window.App;
   const $ = (s) => document.querySelector(s);

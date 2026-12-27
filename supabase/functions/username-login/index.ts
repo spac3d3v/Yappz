@@ -1,4 +1,3 @@
-// Lets people log in with a username without ever exposing anyone's email.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -25,7 +24,6 @@ Deno.serve(async (req) => {
   const { data: email } = await admin.rpc("email_for_username", { name: username });
 
   const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, opts);
-  // Unknown usernames still go through a sign-in attempt so both cases look alike.
   const { data, error } = await anon.auth.signInWithPassword({
     email: email ?? "nobody@invalid.invalid",
     password,

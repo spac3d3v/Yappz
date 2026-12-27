@@ -19,7 +19,6 @@ revoke all on public.mod_log from anon, authenticated;
 
 alter table public.account_standing add column kicked_at timestamptz;
 
--- a kicked user's existing tokens stop working at once
 create or replace function private.mfa_ok() returns boolean
 language sql stable security definer set search_path = '' as $$
   select (coalesce(auth.jwt()->>'aal', '') = 'aal2'
@@ -90,7 +89,6 @@ end $$;
 revoke execute on function private.staff_rank(uuid), public.admin_users(text), public.admin_reports(), public.admin_action(uuid, text, text, int) from public, anon, authenticated;
 grant execute on function public.admin_users(text), public.admin_reports(), public.admin_action(uuid, text, text, int) to authenticated;
 
--- images in chats: private, readable only by the two people
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('chat', 'chat', false, 2097152, array['image/png','image/jpeg','image/webp','image/gif']);
 create function private.chat_file_count() returns bigint
@@ -109,7 +107,6 @@ create policy chat_select on storage.objects for select to authenticated using (
 create policy chat_delete on storage.objects for delete to authenticated using (
   bucket_id = 'chat' and (storage.foldername(name))[1] = (select auth.uid())::text and (select private.mfa_ok()));
 
--- call signalling (connection setup only; audio and video go directly between browsers)
 create table public.signals (
   id bigint generated always as identity primary key,
   sender_id uuid not null references public.profiles(id) on delete cascade,

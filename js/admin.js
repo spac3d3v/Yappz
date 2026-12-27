@@ -1,4 +1,3 @@
-// Staff dashboard: overview, users, ranks, announcements and reports.
 window.addEventListener("yappz:ready", () => {
   const A = window.App;
   const { state, run, toast, must, ask, escapeHtml: esc } = A;
@@ -32,8 +31,8 @@ window.addEventListener("yappz:ready", () => {
     users = await run(sb.rpc("admin_users", { q: $("#adminSearch").value.trim(), page }));
     const total = users[0]?.total || 0;
     $("#adminUsers").innerHTML = users.map((u) =>
-      row('<img class="mini" alt="" src="' + esc(A.avatarUrl(u.avatar_path)) + '" />' + button('data-view="' + esc(u.username) + '"', "@" + esc(u.username)) + " " + esc(u.display_name) + (u.role ? ' <span class="chip">' + u.role + "</span>" : ""),
-        (u.email ? esc(u.email) + " · " : "") + "Joined " + date(u.created_at) + " · Seen " + date(u.last_seen) + " · Warnings: " + u.warnings +
+      row('<img class="mini" alt="" src="' + esc(A.avatarUrl(u.avatar_path, u.id)) + '" />' + button('data-view="' + esc(u.username) + '"', "@" + esc(u.username)) + " " + esc(u.display_name) + (u.role ? ' <span class="chip">' + u.role + "</span>" : ""),
+        "Joined " + date(u.created_at) + " · Seen " + date(u.last_seen) + " · Warnings: " + u.warnings +
         (u.banned_until && new Date(u.banned_until) > new Date() ? " · BANNED until " + date(u.banned_until) : ""),
         button('data-manage="' + u.id + '"', "Manage"))).join("") || "<p>No one found.</p>";
     $("#userPage").textContent = total + " users · page " + (page + 1) + " of " + Math.max(1, Math.ceil(total / 25));
@@ -69,7 +68,7 @@ window.addEventListener("yappz:ready", () => {
   function manage(u) {
     const actions = [["warn", "Warn (needs a reason)"], ["ban", "Ban for a number of days"], ["unban", "Unban"]];
     if (level >= 2) actions.push(["kick", "Kick (sign out everywhere)"], ["clear", "Clear warnings and ban"], ["rank:", "Remove custom rank"], ...ranks.map((r) => ["rank:" + r.id, "Give rank " + r.icon + " " + r.name]));
-    if (level === 3) actions.push(["role:admin", "Make Admin"], ["role:mod", "Make Moderator"], ["role:none", "Remove staff role"]);
+    if (level === 3) actions.unshift(["role:mod", "Make Moderator"], ["role:admin", "Make Admin"], ["role:none", "Remove staff role"]);
     ask({
       title: "Manage @" + u.username,
       html: '<div class="form-group"><label for="adminDo">Action</label><select id="adminDo" name="do">' + actions.map(([v, t]) => '<option value="' + v + '">' + esc(t) + "</option>").join("") + "</select></div>",
@@ -80,9 +79,9 @@ window.addEventListener("yappz:ready", () => {
         await must(action === "rank"
           ? sb.rpc("admin_rank", { action: "give", target: u.id, rank: extra ? +extra : null })
           : sb.rpc("admin_action", { target: u.id, action, detail: extra || v.why, days: action === "ban" ? Math.floor(+v.days) || 0 : 0 }));
-        toast("Done.");
+        toast(action === "role" ? (extra === "none" ? "Staff role removed from @" : "@") + u.username + (extra === "none" ? "." : " is now " + (extra === "mod" ? "a Moderator." : "an Admin.")) : "Done.");
         await loadUsers();
-        await A.refresh();
+        await A.refresh(true);
       }
     });
   }
@@ -94,7 +93,7 @@ window.addEventListener("yappz:ready", () => {
     if (d.admin) show(d.admin);
     else if (d.view) A.lookup(d.view);
     else if (d.manage) { if (!ranks.length) await loadRanks(); manage(users.find((u) => u.id === d.manage)); }
-    else if (d.droprank) { await run(sb.rpc("admin_rank", { action: "delete", rank: +d.droprank })); await loadRanks(); await A.refresh(); }
+    else if (d.droprank) { await run(sb.rpc("admin_rank", { action: "delete", rank: +d.droprank })); await loadRanks(); await A.refresh(true); }
     else if (d.unannounce) { await run(sb.rpc("admin_unannounce", { announcement: +d.unannounce })); await loadOther(); }
     else if (t.id === "prevUsers") { page--; await loadUsers(); }
     else if (t.id === "nextUsers") { page++; await loadUsers(); }

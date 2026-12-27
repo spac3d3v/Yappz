@@ -205,7 +205,6 @@ body {
   }
 }
 
-/* base.css locks scrolling for the app; this page has to scroll. */
 html,
 body {
   height: auto;

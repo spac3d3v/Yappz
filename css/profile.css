@@ -162,7 +162,9 @@
   display: grid;
   place-items: center;
   font-size: 16px;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .profile-card-panel .actions .icon-btn:hover {
@@ -360,7 +362,10 @@
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
+  transition:
+    border-color 0.1s ease,
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .profile-edit-panel .game-picker .game-chip:hover {
@@ -382,16 +387,21 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* The card can be taller than short screens. */
 .profile-modal .profile-card-panel {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
 
-.profile-card-panel .status.idle { background: var(--status-idle) !important; }
-.profile-card-panel .status.dnd { background: var(--status-dnd) !important; }
+.profile-card-panel .status.idle {
+  background: var(--status-idle) !important;
+}
+.profile-card-panel .status.dnd {
+  background: var(--status-dnd) !important;
+}
 .profile-card-panel .status.offline,
-.profile-card-panel .status.invisible { background: var(--status-offline) !important; }
+.profile-card-panel .status.invisible {
+  background: var(--status-offline) !important;
+}
 
 .profile-card-panel .note {
   width: 100%;
@@ -403,11 +413,25 @@
   font-size: 13px;
 }
 
-.profile-card-panel .muted-text { color: var(--text-faint); font-size: 14px; }
-.profile-card-panel .status-grid { gap: 6px; }
-.profile-card-panel .status-option { height: 34px; gap: 8px; padding: 0 8px; font-size: 13px; }
-.profile-card-panel .banner .edit:focus-visible { opacity: 1; }
+.profile-card-panel .muted-text {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+.profile-card-panel .status-grid {
+  gap: 6px;
+}
+.profile-card-panel .status-option {
+  height: 34px;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.profile-card-panel .banner .edit:focus-visible {
+  opacity: 1;
+}
 
 @media (hover: none) {
-  .profile-card-panel .banner .edit { opacity: 1; }
+  .profile-card-panel .banner .edit {
+    opacity: 1;
+  }
 }

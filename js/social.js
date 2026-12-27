@@ -1,11 +1,9 @@
-// Sounds, notification cards, cosmetics and looking people up by username.
 window.addEventListener("yappz:ready", async () => {
   const A = window.App;
   const { state, run, toast, must, ask, escapeHtml: esc } = A;
   const $ = (s) => document.querySelector(s);
   const uid = state.me.id;
 
-  // ---------- sounds (made in the browser, no files) ----------
   let audio;
   const TONES = { message: [660, 880], send: [520], friend: [523, 659, 784], announce: [784, 988], danger: [220, 165], ring: [740, 587, 740, 587] };
   function play(name) {
@@ -23,11 +21,9 @@ window.addEventListener("yappz:ready", async () => {
       o.stop(t + 0.18);
     });
   }
-  // browsers only allow sound after the first tap or key press
   ["pointerdown", "keydown"].forEach((e) => document.addEventListener(e, () => { audio ||= window.AudioContext && new AudioContext(); audio?.resume(); }, { once: true }));
   A.play = play;
 
-  // ---------- notification cards ----------
   function card(title, text, onClick) {
     const el = document.createElement("button");
     el.type = "button";
@@ -80,7 +76,6 @@ window.addEventListener("yappz:ready", async () => {
   };
   paint();
 
-  // ---------- cosmetics: assets/cosmetics/cosmetics.json plus approved community ones ----------
   const sheet = document.createElement("style");
   document.head.append(sheet);
   let builtin, all, set = "";
@@ -91,7 +86,7 @@ window.addEventListener("yappz:ready", async () => {
     banner: (id, u) => ".banner.banner-" + id + '{background:url("' + u + '") center/cover}'
   };
   const preview = {
-    frame: (item) => '<span class="pic"><img alt="" src="' + esc(A.avatarUrl(state.me.avatar_path)) + '" />' + (item ? '<img class="over" loading="lazy" alt="" src="' + esc(src(item)) + '" />' : "") + "</span>",
+    frame: (item) => '<span class="pic"><img alt="" src="' + esc(A.avatarUrl(state.me.avatar_path, uid)) + '" />' + (item ? '<img class="over" loading="lazy" alt="" src="' + esc(src(item)) + '" />' : "") + "</span>",
     badge: (item) => item ? '<img class="icon" loading="lazy" alt="" src="' + esc(src(item)) + '" />' : '<span class="icon"></span>',
     banner: (item) => item ? '<img class="banner" loading="lazy" alt="" src="' + esc(src(item)) + '" />' : '<span class="banner"></span>'
   };
@@ -133,7 +128,6 @@ window.addEventListener("yappz:ready", async () => {
   window.addEventListener("yappz:cosmetics", loadCosmetics);
   loadCosmetics().catch(() => { $("#cosmeticPickers").textContent = "Cosmetics could not be loaded."; });
 
-  // ---------- look up a username ----------
   async function lookup(name) {
     const p = await run(sb.rpc("view_profile", { name }));
     if (!p) return toast("No one found with that username.");
@@ -141,7 +135,7 @@ window.addEventListener("yappz:ready", async () => {
     const friend = A.byId(p.id)?.relation === "friend";
     ask({
       title: "@" + p.username,
-      html: '<div class="card-view"><div class="banner banner-' + esc(p.cosmetics?.banner || "") + '"></div><div class="frame-' + esc(p.cosmetics?.frame || "") + ' pic"><img alt="" src="' + esc(A.avatarUrl(p.avatar_path)) + '" /></div>' +
+      html: '<div class="card-view"><div class="banner banner-' + esc(p.cosmetics?.banner || "") + '"></div><div class="frame-' + esc(p.cosmetics?.frame || "") + ' pic"><img alt="" src="' + esc(A.avatarUrl(p.avatar_path, p.id)) + '" /></div>' +
         '<h3><span class="cb-' + esc(p.cosmetics?.badge || "") + '">' + esc(p.display_name) + "</span>" + (p.rank ? ' <span class="chip" style="color:' + esc(p.rank.color) + '">' + esc(p.rank.icon + " " + p.rank.name) + "</span>" : "") +
         (p.role ? ' <span class="chip">' + esc(p.role) + "</span>" : "") + "</h3><p>" + esc(p.pronouns) + "</p><p>" + esc(p.bio || "No bio set.") +
         "</p><div class=\"medals\">" + (A.badges?.((Array.isArray(won) ? won : []).map((b) => b.badge)) || "") + "</div><p>Member since " + new Date(p.created_at).toLocaleDateString("en-GB") + "</p></div>",

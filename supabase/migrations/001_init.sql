@@ -23,7 +23,6 @@ create table public.user_settings (
   note text not null default '' check (char_length(note) <= 256)
 );
 
--- Date of birth: no API access at all.
 create table private.birthdates (
   user_id uuid primary key references auth.users(id) on delete cascade,
   dob date not null
@@ -68,7 +67,6 @@ create index messages_pair on public.messages (least(sender_id, recipient_id), g
 create index messages_unread on public.messages (recipient_id) where read_at is null;
 create index messages_sender on public.messages (sender_id);
 
--- ---------- helpers (not exposed through the API) ----------
 create function private.mfa_ok() returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce(auth.jwt()->>'aal', '') = 'aal2'
@@ -97,7 +95,6 @@ begin
   return auth.uid();
 end $$;
 
--- ---------- row level security ----------
 alter table public.profiles enable row level security;
 alter table public.user_settings enable row level security;
 alter table public.presence enable row level security;
@@ -120,7 +117,6 @@ create policy settings_update on public.user_settings for update to authenticate
 create policy presence_select on public.presence for select to authenticated using (user_id = (select auth.uid()));
 create policy presence_update on public.presence for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
--- friendships and blocks are changed only through the functions below
 grant select on public.friendships, public.blocks to authenticated;
 create policy friendships_select on public.friendships for select to authenticated using ((select auth.uid()) in (requester_id, addressee_id));
 create policy blocks_select on public.blocks for select to authenticated using (blocker_id = (select auth.uid()));
@@ -137,7 +133,6 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- ---------- sign-up ----------
 create function private.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -151,7 +146,6 @@ begin
   insert into public.user_settings (user_id) values (new.id);
   insert into public.presence (user_id) values (new.id);
   insert into private.birthdates (user_id, dob) values (new.id, born);
-  -- don't keep the date of birth in the token metadata
   update auth.users set raw_user_meta_data = raw_user_meta_data - 'dob' where id = new.id;
   return new;
 end $$;
@@ -163,13 +157,11 @@ language sql stable security definer set search_path = '' as $$
      and not exists (select 1 from public.profiles where username = lower(btrim(name)))
 $$;
 
--- used only by the username-login Edge Function
 create function public.email_for_username(name text) returns text
 language sql stable security definer set search_path = '' as $$
   select u.email::text from public.profiles p join auth.users u on u.id = p.id where p.username = lower(btrim(name))
 $$;
 
--- ---------- friends ----------
 create function public.send_friend_request(target_username text, note text default '') returns text
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_user(); them uuid; f public.friendships;
@@ -208,7 +200,6 @@ begin
   end if;
 end $$;
 
--- removes a friend, or cancels a request you sent
 create function public.remove_friend(other_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_user();
@@ -241,7 +232,6 @@ begin
   update public.messages set read_at = now() where recipient_id = me and sender_id = other_id and read_at is null;
 end $$;
 
--- everything the sidebar and friend lists need, in one call
 create function public.get_social() returns table (
   id uuid, relation text, username text, display_name text, pronouns text, bio text, custom_status text,
   games text[], connections jsonb, avatar_path text, created_at timestamptz,
@@ -278,7 +268,6 @@ begin
   order by p.display_name;
 end $$;
 
--- presence heartbeat uses server time
 create function private.stamp_presence() returns trigger language plpgsql set search_path = '' as $$
 begin new.last_seen := now(); return new; end $$;
 create trigger presence_stamp before update on public.presence for each row execute function private.stamp_presence();
@@ -292,7 +281,6 @@ grant execute on function public.send_friend_request(text, text), public.respond
   public.remove_friend(uuid), public.block_user(text), public.unblock_user(uuid), public.mark_read(uuid),
   public.get_social() to authenticated;
 
--- ---------- avatars ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', true, 2097152, array['image/png','image/jpeg','image/webp','image/gif']);
 create policy avatars_insert on storage.objects for insert to authenticated

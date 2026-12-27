@@ -2,7 +2,7 @@
 import math, random, json
 from PIL import Image, ImageDraw, ImageFilter
 
-W, H, S = 1600, 1000, 2  # S = supersampling
+W, H, S = 1600, 1000, 2
 
 def rgb(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 
@@ -171,13 +171,12 @@ badges = {
 for key, (_, body) in badges.items(): svg(f"assets/cosmetics/badges/{key}.svg", "0 0 24 24", body)
 banners = {"space": "Deep space", "winter": "Snow peaks", "aurora": "Aurora", "glacier": "Glacier", "spring": "Spring", "summer": "Summer sea", "autumn": "Autumn woods"}
 import os
-keep = json.load(open("assets/cosmetics/cosmetics.json")).get("frame", {})  # frames come from tools/split_atlas.py
+keep = json.load(open("assets/cosmetics/cosmetics.json")).get("frame", {})
 data = {"frame": keep,
         "badge": {k: {"name": n, "img": f"badges/{k}.svg"} for k, (n, _) in badges.items()},
         "banner": {k: {"name": n, "img": f"banners/{k}.webp"} for k, n in banners.items()}}
 open("assets/cosmetics/cosmetics.json", "w").write(json.dumps(data, indent=2) + "\n")
 
-# falling / drifting particles, one repeating tile per season
 rnd = random.Random(2)
 def tile(name, draw, n):
     svg(f"assets/seasons/{name}-fx.svg", "0 0 400 400", "".join(draw(rnd.uniform(12, 388), rnd.uniform(12, 388)) for _ in range(n)))
@@ -187,7 +186,6 @@ tile("spring", lambda x, y: leaf(x, y, rnd.randint(0, 360), "#f6b8d2aa", .45), 1
 tile("summer", lambda x, y: dot(x, y, rnd.choice([1.2, 1.8]), "#ffe58a99"), 16)
 tile("autumn", lambda x, y: leaf(x, y, rnd.randint(0, 360), rnd.choice(["#e0772fbb", "#e8a63abb", "#c2451fbb"]), .6), 10)
 
-# quest medals: a coloured disc with a simple symbol
 os.makedirs("assets/quests", exist_ok=True)
 def medal(name, color, body):
     svg(f"assets/quests/{name}.svg", "0 0 64 64", f'<circle cx="32" cy="32" r="30" fill="{color}"/><circle cx="32" cy="32" r="24" fill="#111a30"/><g stroke="{color}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">{body}</g>')

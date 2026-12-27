@@ -1,12 +1,28 @@
-// One-to-one voice, video and screen sharing. Media goes directly between the two browsers;
-// Supabase only passes the connection setup messages (the signals table).
 window.addEventListener("yappz:ready", () => {
   const { state, run, toast, byId } = window.App;
   const $ = (s) => document.querySelector(s);
   const uid = state.me.id;
-  let call = null; // { peer, pc, local, screen, ice: [], offer }
+  let call = null; 
 
   const signal = (to, kind, payload = {}) => run(sb.from("signals").insert({ sender_id: uid, recipient_id: to, kind, payload }));
+  const audio = $("#remoteAudio");
+
+  function applyVoice() {
+    audio.muted = state.deafened;
+    const output = state.settings.prefs.audiooutput;
+    if (audio.setSinkId) audio.setSinkId(output || "").catch(() => {});
+    const track = call?.local?.getAudioTracks()[0];
+    if (track) track.enabled = !(state.muted || call.micOff);
+    $("#callMic").classList.toggle("off", !!(state.muted || call?.micOff));
+  }
+  const playRemote = () => audio.play().then(() => ($("#callUnmute").hidden = true), () => ($("#callUnmute").hidden = false));
+  $("#callUnmute").onclick = playRemote;
+  window.addEventListener("yappz:voice", applyVoice);
+
+  function flushIce(c) {
+    c.described = true;
+    c.outbox.splice(0).forEach((candidate) => signal(c.peer, "ice", candidate).catch(() => {}));
+  }
 
   function show(text, ringing) {
     window.dispatchEvent(new CustomEvent("yappz:ring", { detail: ringing ? byId(call.peer)?.display_name || "Friend" : "" }));
@@ -26,7 +42,9 @@ window.addEventListener("yappz:ready", () => {
     c.local?.getTracks().forEach((t) => t.stop());
     c.screen?.getTracks().forEach((t) => t.stop());
     c.pc?.close();
-    $("#remoteVideo").srcObject = $("#localVideo").srcObject = null;
+    c.mix?.close();
+    $("#remoteVideo").srcObject = $("#localVideo").srcObject = audio.srcObject = null;
+    $("#callUnmute").hidden = true;
     $("#call").hidden = true;
     window.dispatchEvent(new CustomEvent("yappz:ring", { detail: "" }));
     if (tell) signal(c.peer, "end").catch(() => {});
@@ -34,16 +52,31 @@ window.addEventListener("yappz:ready", () => {
 
   async function media(video) {
     const id = state.settings.prefs.audioinput;
-    const local = await navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: id } : true, video });
+    const local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(id && { deviceId: { ideal: id } }) }, video });
     return local;
   }
 
   function connect(c) {
-    c.pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-    const remote = new MediaStream();
-    $("#remoteVideo").srcObject = remote;
-    c.pc.ontrack = (e) => { remote.addTrack(e.track); $("#remoteVideo").play().catch(() => {}); };
-    c.pc.onicecandidate = (e) => e.candidate && signal(c.peer, "ice", e.candidate.toJSON());
+    c.pc = new RTCPeerConnection({ iceServers: window.YAPPZ.iceServers || [{ urls: "stun:stun.l.google.com:19302" }] });
+    c.outbox = [];
+    const remoteAudio = new MediaStream(), remoteVideo = new MediaStream();
+    c.pc.ontrack = (e) => {
+      if (e.track.kind === "audio") {
+        remoteAudio.addTrack(e.track);
+        audio.srcObject = remoteAudio;
+        applyVoice();
+        playRemote();
+      } else {
+        remoteVideo.addTrack(e.track);
+        $("#remoteVideo").srcObject = remoteVideo;
+        $("#remoteVideo").play().catch(() => {});
+      }
+    };
+    c.pc.onicecandidate = (e) => {
+      if (!e.candidate) return;
+      if (c.described) signal(c.peer, "ice", e.candidate.toJSON()).catch(() => {});
+      else c.outbox.push(e.candidate.toJSON());
+    };
     c.pc.onconnectionstatechange = () => {
       if (call !== c) return;
       if (c.pc.connectionState === "connected") { clearTimeout(c.timer); $("#callState").textContent = "Connected"; }
@@ -51,7 +84,6 @@ window.addEventListener("yappz:ready", () => {
     };
   }
 
-  // Both directions for audio and video are set up once, so turning on a camera or screen later just swaps tracks.
   const sender = (c, kind) => c.pc.getTransceivers().find((t) => t.receiver.track.kind === kind).sender;
 
   async function start(video) {
@@ -67,6 +99,8 @@ window.addEventListener("yappz:ready", () => {
       $("#localVideo").srcObject = c.local;
       await c.pc.setLocalDescription(await c.pc.createOffer());
       await signal(c.peer, "offer", { sdp: c.pc.localDescription.sdp, video });
+      flushIce(c);
+      applyVoice();
       c.timer = setTimeout(() => { toast("No answer."); end(); }, 45000);
     } catch (e) {
       toast(e.name === "NotAllowedError" ? "Allow the microphone to make calls." : "Couldn't start the call.");
@@ -95,6 +129,8 @@ window.addEventListener("yappz:ready", () => {
       $("#localVideo").srcObject = c.local;
       await c.pc.setLocalDescription(await c.pc.createAnswer());
       await signal(c.peer, "answer", { sdp: c.pc.localDescription.sdp });
+      flushIce(c);
+      applyVoice();
       await addIce(c);
     } catch {
       toast("Couldn't join the call.");
@@ -119,7 +155,6 @@ window.addEventListener("yappz:ready", () => {
     await addIce(c);
   }
 
-  // handle one at a time so an answer is applied before the candidates that follow it
   let queue = Promise.resolve();
   sb.channel("calls-" + uid)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "signals", filter: "recipient_id=eq." + uid },
@@ -133,8 +168,9 @@ window.addEventListener("yappz:ready", () => {
   window.addEventListener("pagehide", () => end());
 
   $("#callMic").onclick = () => {
-    const t = call?.local?.getAudioTracks()[0];
-    if (t) { t.enabled = !t.enabled; $("#callMic").classList.toggle("off", !t.enabled); }
+    if (!call) return;
+    call.micOff = !call.micOff;
+    applyVoice();
   };
   $("#callCam").onclick = async () => {
     const c = call;
@@ -153,6 +189,9 @@ window.addEventListener("yappz:ready", () => {
   async function stopScreen(c) {
     c.screen?.getTracks().forEach((t) => t.stop());
     c.screen = null;
+    c.mix?.close();
+    c.mix = null;
+    if (call === c) await sender(c, "audio").replaceTrack(c.local.getAudioTracks()[0] || null);
     if (call === c) await sender(c, "video").replaceTrack(c.local.getVideoTracks()[0] || null);
   }
   $("#callScreen").onclick = async () => {
@@ -160,11 +199,18 @@ window.addEventListener("yappz:ready", () => {
     if (!c?.pc) return;
     if (c.screen) return stopScreen(c);
     let s;
-    try { s = await navigator.mediaDevices.getDisplayMedia({ video: true }); } catch { return; }
+    try { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch { return; }
     if (call !== c) return s.getTracks().forEach((t) => t.stop());
     c.screen = s;
     s.getVideoTracks()[0].onended = () => stopScreen(c);
     await sender(c, "video").replaceTrack(s.getVideoTracks()[0]);
+    if (s.getAudioTracks().length) {
+      c.mix = new AudioContext();
+      const out = c.mix.createMediaStreamDestination();
+      c.mix.createMediaStreamSource(c.local).connect(out);
+      c.mix.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(out);
+      await sender(c, "audio").replaceTrack(out.stream.getAudioTracks()[0]);
+    }
     toast("Sharing your screen.");
   };
 });

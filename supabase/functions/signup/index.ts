@@ -1,5 +1,3 @@
-// Creates an account that can be used straight away, without sending any email.
-// (Supabase's built-in mail is limited to a couple of messages an hour.)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -32,7 +30,6 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Without an email step, this limit is what slows down bots.
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   const allowed = await admin.rpc("allow_signup", { client_ip: ip });
   if (allowed.error) return fail("Sign-up is unavailable. Try again soon.", 500);

@@ -77,7 +77,6 @@ begin
       from generate_series(date_trunc('day', now()) - interval '6 days', date_trunc('day', now()), interval '1 day') d));
 end $$;
 
--- look someone up by their exact username
 create function public.view_profile(name text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := private.require_user(); p public.profiles;

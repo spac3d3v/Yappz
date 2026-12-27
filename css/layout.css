@@ -61,7 +61,9 @@
   display: grid;
   place-items: center;
   font-size: 22px;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .server-rail .add-btn:hover {
@@ -125,7 +127,9 @@
   font-weight: 500;
   font-size: 16px;
   cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .nav-item i {
@@ -187,7 +191,9 @@
   border-radius: var(--radius-md);
   color: var(--interactive-normal);
   cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
 }
 
 .dm-item:hover {
@@ -260,10 +266,16 @@
   background: var(--status-online);
 }
 
-.status-indicator.idle { background: var(--status-idle); }
-.status-indicator.dnd { background: var(--status-dnd); }
+.status-indicator.idle {
+  background: var(--status-idle);
+}
+.status-indicator.dnd {
+  background: var(--status-dnd);
+}
 .status-indicator.offline,
-.status-indicator.invisible { background: var(--status-offline); }
+.status-indicator.invisible {
+  background: var(--status-offline);
+}
 
 .user-panel .info {
   flex: 1;
@@ -301,7 +313,9 @@
   display: grid;
   place-items: center;
   font-size: 16px;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
   position: relative;
 }
 
@@ -372,7 +386,9 @@
   color: var(--interactive-normal);
   display: grid;
   place-items: center;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
   position: relative;
 }
 
@@ -537,7 +553,6 @@
   margin-top: 0;
 }
 
-/* ~175% zoom on 1080p ≈ 1097px CSS width — tighten panels early */
 @media (max-width: 1400px) {
   :root {
     --right-panel-width: 280px;
@@ -553,7 +568,6 @@
   }
 }
 
-/* Hide Active Now before main content gets crushed (covers 175% on most laptops) */
 @media (max-width: 1100px) {
   .right-panel {
     display: none;
@@ -637,7 +651,6 @@
   }
 }
 
-/* ---------- menu button (phones) ---------- */
 .menu-btn {
   display: none;
   width: 32px;
@@ -658,8 +671,9 @@
   }
 }
 
-/* ---------- direct messages ---------- */
-.dm-item .name { flex: 1; }
+.dm-item .name {
+  flex: 1;
+}
 
 .badge {
   min-width: 18px;
@@ -687,13 +701,35 @@
   align-items: flex-start;
 }
 
-.message.grouped { margin-top: 2px; }
-.message .gutter { width: 40px; flex-shrink: 0; }
-.message .gutter img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-.message .body { flex: 1; min-width: 0; }
-.message .author { font-weight: 600; margin-right: 8px; }
-.message time { font-size: 12px; color: var(--text-faint); }
-.message .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.grouped {
+  margin-top: 2px;
+}
+.message .gutter {
+  width: 40px;
+  flex-shrink: 0;
+}
+.message .gutter img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.message .body {
+  flex: 1;
+  min-width: 0;
+}
+.message .author {
+  font-weight: 600;
+  margin-right: 8px;
+}
+.message time {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.message .text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .composer {
   display: flex;
   gap: 8px;
@@ -710,9 +746,10 @@
   background: var(--bg-tertiary);
 }
 
-.composer .btn { height: 40px; }
+.composer .btn {
+  height: 40px;
+}
 
-/* ---------- dialog and toast ---------- */
 .dialog {
   margin: auto;
   width: 420px;
@@ -725,15 +762,52 @@
   color: var(--text-normal);
 }
 
-.dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-.dialog h2 { font-size: 20px; margin-bottom: 8px; }
-.dialog p { color: var(--text-muted); font-size: 14px; margin-bottom: 14px; }
-.dialog p:empty { display: none; }
-.dialog .form-error { color: var(--text-danger); margin-top: 10px; }
-.dialog .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
-.dialog .qr { width: 180px; height: 180px; margin: 0 auto 10px; background: #fff; padding: 6px; }
-.dialog .secret { display: block; text-align: center; overflow-wrap: anywhere; margin-bottom: 14px; font-size: 12px; user-select: all; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+.dialog h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.dialog p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.dialog p:empty {
+  display: none;
+}
+.dialog .form-error {
+  color: var(--text-danger);
+  margin-top: 10px;
+}
+.dialog .check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.dialog .qr {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 10px;
+  background: #fff;
+  padding: 6px;
+}
+.dialog .secret {
+  display: block;
+  text-align: center;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+  font-size: 12px;
+  user-select: all;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
 
 .toast {
   position: fixed;
@@ -754,6 +828,12 @@
   transition: opacity 0.15s ease;
 }
 
-.toast.show { opacity: 1; visibility: visible; }
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+}
 
-.message .gutter .face { width: 40px; height: 40px; }
+.message .gutter .face {
+  width: 40px;
+  height: 40px;
+}

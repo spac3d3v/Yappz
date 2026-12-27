@@ -1,4 +1,3 @@
-// Quests and the badges they give. Progress is worked out and awarded by the database.
 window.addEventListener("yappz:ready", () => {
   const A = window.App;
   const { state, run, toast, escapeHtml: esc } = A;
