@@ -311,7 +311,7 @@ window.addEventListener("yappz:ready", () => {
   }
 
   async function onSignal({ new: s }) {
-    if (s.recipient_id !== uid || Date.now() - new Date(s.created_at) > 60000) return;
+    if (s.recipient_id !== uid) return;
     const data = s.payload || {};
     const from = s.sender_id;
     if (s.kind === "ring") return ring(from, data);

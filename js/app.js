@@ -171,8 +171,8 @@
     }).join("");
   }
 
-  async function loadStanding() {
-    const data = await run(sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle());
+  async function loadStanding(row) {
+    const data = row !== undefined ? row : await run(sb.from("account_standing").select("*").eq("user_id", uid).maybeSingle());
     state.standing = data || { warnings: 0, pledged_level: 0, terms_version: "", last_reason: "", banned_until: null };
     renderStanding();
   }
@@ -1077,7 +1077,7 @@
       await sb.auth.signOut({ scope: "local" });
       return toLanding();
     }
-    await loadStanding();
+    await loadStanding(data);
   }
 
   async function onNewMessage({ new: row }) {

@@ -37,7 +37,7 @@ window.addEventListener("yappz:ready", () => {
     try {
       const box = JSON.parse(post.content.slice(3));
       const sender = current.members.find((m) => m.id === post.sender_id);
-      const raw = await C.open(box.k[uid], sender.public_key, post.sender_id, uid);
+      const raw = await C.open(box.k[uid], sender?.public_key || state.keys[post.sender_id], post.sender_id, uid);
       const key = await crypto.subtle.importKey("raw", unb64(raw), "AES-GCM", false, ["decrypt"]);
       const additionalData = new TextEncoder().encode(post.channel_id + ">" + post.sender_id);
       const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.i), additionalData }, key, unb64(box.d));
