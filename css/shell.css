@@ -713,8 +713,7 @@ html[data-pad] :focus {
 }
 
 @media (min-width: 1100px) {
-  .sidebar {
-    width: 272px;
-    min-width: 272px;
+  :root {
+    --sidebar-width: 280px;
   }
 }
