@@ -173,7 +173,7 @@
     try { return Object.keys(localStorage).filter((k) => k.startsWith("yappz-")); } catch { return []; }
   };
   function listLocal() {
-    const names = { "yappz-a11y": "Accessibility choices", "yappz-season": "Season theme", "yappz-theme": "Colour theme", "yappz-gifs": "Recently sent GIF links" };
+    const names = { "yappz-a11y": "Accessibility choices", "yappz-look": "Season and darkness", "yappz-theme": "Colour theme", "yappz-gifs": "Recently sent GIF links" };
     $("#localList").replaceChildren(...localKeys().map((key) => {
       const row = document.createElement("div");
       row.className = "settings-row";

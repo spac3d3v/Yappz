@@ -2,36 +2,26 @@
 <html lang="en" data-theme="purple">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=15" />
-  <link rel="stylesheet" href="css/base.css?v=15" />
-  <link rel="stylesheet" href="css/layout.css?v=15" />
-  <link rel="stylesheet" href="css/friends.css?v=15" />
-  <link rel="stylesheet" href="css/settings.css?v=15" />
-  <link rel="stylesheet" href="css/extras.css?v=15" />
-  <link rel="stylesheet" href="css/profile.css?v=15" />
-  <link rel="stylesheet" href="css/looks.css?v=15" />
-  <link rel="stylesheet" href="css/shell.css?v=15" />
-  <script src="js/looks.js?v=15"></script>
+  <link rel="stylesheet" href="css/theme.css?v=18" />
+  <link rel="stylesheet" href="css/base.css?v=18" />
+  <link rel="stylesheet" href="css/layout.css?v=18" />
+  <link rel="stylesheet" href="css/friends.css?v=18" />
+  <link rel="stylesheet" href="css/settings.css?v=18" />
+  <link rel="stylesheet" href="css/extras.css?v=18" />
+  <link rel="stylesheet" href="css/profile.css?v=18" />
+  <link rel="stylesheet" href="css/looks.css?v=18" />
+  <link rel="stylesheet" href="css/shell.css?v=18" />
+  <link rel="stylesheet" href="css/yappz.css?v=18" />
+  <script src="js/looks.js?v=18"></script>
 </head>
 <body>
   <div class="app">
-    <nav class="server-rail">
-      <button class="home-btn active" data-page="friends" title="Home">
-        <img src="assets/Logo-P.png" alt="Yappz" />
-      </button>
-      <div class="separator"></div>
-      <div class="rail-servers" id="railServers"></div>
-      <button class="add-btn" id="addServerBtn" title="Add a Server">
-        <i class="fa-solid fa-plus"></i>
-      </button>
-    </nav>
-
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">Friends</div>
+      <button type="button" class="sidebar-header brand" data-page="friends"><img src="assets/Logo-P.png" alt="" /><span>Yappz</span></button>
       <input class="sidebar-search" id="dmSearch" type="text" placeholder="Find or start a conversation" />
       <div class="sidebar-nav">
         <div class="nav-item active" data-page="friends">
@@ -198,13 +188,22 @@
         </section>
 
         <section class="page" id="page-space">
-          <div class="space-head">
-            <span id="spaceInfo"></span>
-            <button type="button" class="btn secondary" id="spaceCall">Call</button>
-            <button type="button" class="btn secondary" id="spaceVideo">Video</button>
-            <button type="button" class="btn secondary" id="spaceDetails">Members</button>
-          </div>
-          <div class="space-channels" id="spaceChannels"></div>
+          <header class="space-front">
+            <div id="spaceBadge"></div>
+            <div class="space-words">
+              <h2 id="spaceName"></h2>
+              <p id="spaceAbout"></p>
+              <small id="spaceInfo"></small>
+            </div>
+            <div class="space-do">
+              <button type="button" id="spaceCall">Call</button>
+              <button type="button" id="spaceVideo">Video</button>
+              <button type="button" id="spaceInvite">Invite</button>
+              <button type="button" id="spaceMembers">Members</button>
+              <button type="button" id="spaceSettings">Settings</button>
+            </div>
+          </header>
+          <nav class="space-channels" id="spaceChannels" aria-label="Rooms"></nav>
           <div class="message-list" id="spaceMessages"></div>
           <form class="composer" id="spaceComposer">
             <textarea id="spaceInput" rows="1" maxlength="2000" aria-label="Message"></textarea>
@@ -773,19 +772,19 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=15"></script>
-  <script src="js/crypto.js?v=15"></script>
-  <script src="js/plus.js?v=15"></script>
-  <script src="js/extras.js?v=15"></script>
-  <script src="js/calls.js?v=15"></script>
-  <script src="js/notices.js?v=15"></script>
-  <script src="js/social.js?v=15"></script>
-  <script src="js/admin.js?v=15"></script>
-  <script src="js/spaces.js?v=15"></script>
-  <script src="js/stories.js?v=15"></script>
-  <script src="js/quests.js?v=15"></script>
-  <script src="js/community.js?v=15"></script>
-  <script src="js/secure.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/config.js?v=18"></script>
+  <script src="js/crypto.js?v=18"></script>
+  <script src="js/plus.js?v=18"></script>
+  <script src="js/extras.js?v=18"></script>
+  <script src="js/calls.js?v=18"></script>
+  <script src="js/notices.js?v=18"></script>
+  <script src="js/social.js?v=18"></script>
+  <script src="js/admin.js?v=18"></script>
+  <script src="js/spaces.js?v=18"></script>
+  <script src="js/stories.js?v=18"></script>
+  <script src="js/quests.js?v=18"></script>
+  <script src="js/community.js?v=18"></script>
+  <script src="js/secure.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>

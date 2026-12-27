@@ -26,6 +26,8 @@ Group chats hold up to 10 friends and are end-to-end encrypted once every member
 
 These features and group calls rely on `supabase/migrations/012_spaces_stories_group_calls.sql` (already applied).
 
+Server settings (picture, colour, description), voice rooms, the pinned board, announcement rooms and removing members need `supabase/migrations/013_server_settings.sql`, which is not applied yet. The site hides them until it is.
+
 ## Moderation (run in the Supabase SQL editor)
     select * from reports order by id desc;
     select warn_user('username', 'reason');   -- lowers their trust level

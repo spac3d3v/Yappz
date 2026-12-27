@@ -257,6 +257,24 @@ window.addEventListener("yappz:ready", () => {
     }, 45000);
   }
 
+  async function hangout(space, channel) {
+    if (call) return toast("You're already in a call.");
+    const targets = space.members.map((m) => m.id).filter((id) => id !== uid);
+    const id = "h" + channel.id;
+    const c = (call = { id, room: space.id, hangout: true, title: channel.name + " in " + space.name, targets, peers: new Map(), early: new Map(), ringing: false });
+    open("Waiting for others to drop in", false);
+    try {
+      Object.assign(c, await media(false));
+    } catch {
+      toast("Allow the microphone to talk.");
+      return end(false);
+    }
+    if (call !== c) return;
+    paintSelf();
+    applyVoice();
+    targets.forEach((to) => signal(to, "join"));
+  }
+
   async function accept() {
     const c = call;
     if (!c?.ringing) return;
@@ -320,7 +338,7 @@ window.addEventListener("yappz:ready", () => {
     if (s.kind === "end") {
       if (c.ringing) return from === c.from ? end(false) : undefined;
       dropPeer(from);
-      if (!c.room || (data.busy && c.targets.length === 1) || (c.hadPeer && !c.peers.size)) end(false);
+      if (!c.hangout && (!c.room || (data.busy && c.targets.length === 1) || (c.hadPeer && !c.peers.size))) end(false);
       return;
     }
     if (c.ringing || !c.local) return;
@@ -362,6 +380,7 @@ window.addEventListener("yappz:ready", () => {
   };
   $("#voiceCall").onclick = () => direct(false);
   $("#videoCall").onclick = () => direct(true);
+  window.App.hangout = hangout;
   window.App.groupCall = (space, video) =>
     begin({ targets: space.members.map((m) => m.id).filter((id) => id !== uid), room: space.id, title: space.name, video });
 

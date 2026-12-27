@@ -376,7 +376,6 @@
   function showPage(page) {
     $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + page));
     $$(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.page === page));
-    $(".home-btn").classList.toggle("active", page === "friends");
     $("#topbarIcon").className = "page-icon fa-solid " + PAGES[page][0];
     $("#lockBtn").hidden = page !== "dm";
     $("#topbarTitle").textContent = page === "dm" ? byId(state.dm)?.display_name || "" : PAGES[page][1];
