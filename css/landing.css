@@ -16,50 +16,75 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 48px;
+  padding: 48px 56px;
   background:
-    radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.25), transparent 55%),
-    radial-gradient(ellipse at 80% 70%, rgba(235, 69, 158, 0.12), transparent 50%),
+    radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.28), transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(235, 69, 158, 0.14), transparent 50%),
+    radial-gradient(circle at 50% 120%, rgba(88, 101, 242, 0.08), transparent 40%),
     var(--bg-secondary);
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-left::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255,255,255,0.25), transparent),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 60% 15%, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.25), transparent),
+    radial-gradient(1.5px 1.5px at 75% 85%, rgba(255,255,255,0.2), transparent);
+  background-size: 100% 100%;
+  pointer-events: none;
+  opacity: 0.7;
 }
 
 .landing-left .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 32px;
+  position: relative;
 }
 
 .landing-left .brand img {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
 }
 
 .landing-left .brand span {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .landing-left h1 {
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.15;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  letter-spacing: -0.03em;
+  position: relative;
 }
 
 .landing-left .subtitle {
   font-size: 16px;
   color: var(--text-muted);
-  max-width: 360px;
-  line-height: 1.5;
+  max-width: 380px;
+  line-height: 1.55;
+  position: relative;
 }
 
 .landing-right {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 40px;
+  padding: 40px 48px;
   background: var(--bg-primary);
 }
 
@@ -68,18 +93,25 @@ body {
   max-width: 400px;
   background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  padding: 28px;
+  padding: 32px;
   box-shadow: var(--shadow-med);
+  border: 1px solid var(--border-subtle);
+  transition: box-shadow 0.2s ease;
+}
+
+.auth-card:focus-within {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(139, 92, 246, 0.15);
 }
 
 .auth-card h2 {
   font-size: 22px;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+  letter-spacing: -0.02em;
 }
 
 .auth-card .field {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .auth-card .field label {
@@ -87,36 +119,37 @@ body {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .auth-card .field input,
 .auth-card .field select {
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
+  height: 42px;
+  padding: 0 14px;
   background: var(--bg-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   color: var(--text-normal);
   font-size: 15px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   appearance: none;
 }
 
 .auth-card .field input:focus,
 .auth-card .field select:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 .auth-card .field select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a09aad' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 32px;
+  background-position: right 14px center;
+  padding-right: 36px;
   cursor: pointer;
 }
 
@@ -128,22 +161,37 @@ body {
 
 .primary-btn {
   width: 100%;
-  height: 42px;
-  margin-top: 8px;
+  height: 44px;
+  margin-top: 10px;
   border-radius: var(--radius-md);
   background: var(--primary);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
-  transition: background 0.12s ease;
+  letter-spacing: 0.01em;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.25);
 }
 
 .primary-btn:hover {
   background: var(--primary-hover);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+}
+
+.primary-btn:active {
+  transform: scale(0.985);
+  background: var(--primary-active);
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
 }
 
 .switch {
-  margin-top: 18px;
+  margin-top: 20px;
   text-align: center;
   font-size: 14px;
   color: var(--text-muted);
@@ -153,12 +201,31 @@ body {
   color: var(--text-link);
   font-weight: 500;
   margin-left: 4px;
+  transition: color 0.12s ease;
 }
 
 .switch button:hover {
   text-decoration: underline;
+  color: var(--primary-hover);
 }
 
+.form-msg {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-danger);
+  text-align: center;
+  min-height: 20px;
+}
+
+.form-msg:empty {
+  display: none;
+}
+
+.form-msg.ok {
+  color: var(--text-positive);
+}
+
+/* Mobile */
 @media (max-width: 860px) {
   .landing {
     grid-template-columns: 1fr;
@@ -166,38 +233,66 @@ body {
 
   .landing-left {
     min-height: auto;
-    padding: 32px 24px 16px;
+    padding: 36px 28px 20px;
   }
 
   .landing-left h1 {
-    font-size: 28px;
+    font-size: 30px;
+  }
+
+  .landing-left .brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .landing-left .brand span {
+    font-size: 22px;
   }
 
   .landing-right {
     align-items: flex-start;
-    padding: 16px 24px 40px;
+    padding: 12px 24px 48px;
   }
 
   .auth-card {
     max-width: 100%;
+    padding: 28px;
   }
 }
 
 @media (max-width: 480px) {
   .landing-left {
-    padding: 24px 16px 12px;
+    padding: 28px 20px 16px;
   }
 
   .landing-left h1 {
-    font-size: 24px;
+    font-size: 26px;
+  }
+
+  .landing-left .subtitle {
+    font-size: 15px;
   }
 
   .landing-right {
-    padding: 12px 16px 32px;
+    padding: 8px 16px 40px;
   }
 
   .auth-card {
-    padding: 20px;
+    padding: 24px 20px;
+    border-radius: 14px;
+  }
+
+  .auth-card h2 {
+    font-size: 20px;
+  }
+
+  .auth-card .field input,
+  .auth-card .field select {
+    height: 44px; /* better touch target */
+  }
+
+  .primary-btn {
+    height: 46px;
   }
 
   .dob-row {
@@ -211,24 +306,4 @@ body {
   min-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-.form-msg {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--text-danger);
-  text-align: center;
-}
-
-.form-msg:empty {
-  display: none;
-}
-
-.form-msg.ok {
-  color: var(--text-positive);
-}
-
-.primary-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
 }
