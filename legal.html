@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tkqerrwejkluhhvgeixy.supabase.co https://*.giphy.com https://static.klipy.com; media-src 'self' blob: https://tkqerrwejkluhhvgeixy.supabase.co; connect-src 'self' https://tkqerrwejkluhhvgeixy.supabase.co wss://tkqerrwejkluhhvgeixy.supabase.co https://yappz-turn.yappz-spac3d3v.workers.dev; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yappz rules and privacy</title>
   <style>
@@ -49,8 +51,8 @@
     <li>To get a copy of your data or have your account deleted, contact <span id="contact">the Yappz owner</span>.</li>
   </ul>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=24"></script>
-<script>if (window.YAPPZ?.contact) document.getElementById("contact").textContent = YAPPZ.contact;</script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="js/config.js?v=25"></script>
+<script src="js/legal.js?v=25"></script>
 </body>
 </html>

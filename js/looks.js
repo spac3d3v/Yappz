@@ -1,3 +1,7 @@
+if (window.top !== window.self) {
+  document.documentElement.replaceChildren();
+  throw new Error("Yappz cannot be shown inside another page.");
+}
 (() => {
   const THEMES = [
     ["auto", "Auto"],
