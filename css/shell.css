@@ -15,7 +15,6 @@ body {
   :root {
     --zoom: 1.2;
   }
-
   body {
     zoom: var(--zoom);
   }
@@ -42,7 +41,7 @@ body {
 }
 
 .friends-main {
-  padding: 32px 24px;
+  padding: 28px 24px 40px;
 }
 
 .friends-main > div {
@@ -67,23 +66,38 @@ body {
 .composer {
   align-items: flex-end;
   padding: 8px 0 16px;
+  gap: 8px;
 }
 
 .composer textarea {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 44px;
   max-height: 160px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   resize: none;
   line-height: 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border: none;
+  border-radius: 8px;
   background: var(--bg-tertiary);
+  color: var(--text-normal);
+}
+
+.composer textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .composer .btn {
-  height: 42px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.composer .btn:hover {
+  background: var(--primary-hover);
 }
 
 .jump-btn,
@@ -95,6 +109,7 @@ body {
   border-radius: 999px;
   background: var(--bg-elevated);
   font-size: 13px;
+  color: var(--text-normal);
 }
 
 .attach-tray {
@@ -133,9 +148,7 @@ body {
   display: grid;
   place-items: center;
   background: var(--bg-tertiary);
-  font:
-    700 18px ui-monospace,
-    monospace;
+  font: 700 18px ui-monospace, monospace;
 }
 
 .attach-name {
@@ -170,6 +183,7 @@ body {
   border-radius: 999px;
   background: var(--bg-tertiary);
   font-size: 13px;
+  color: var(--text-normal);
 }
 
 .code-block {
@@ -178,8 +192,8 @@ body {
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: #0a0c14;
-  color: #e8eaf6;
+  background: #1e1f22;
+  color: #dbdee1;
   white-space: normal;
 }
 
@@ -201,10 +215,7 @@ body {
   padding: 10px;
   overflow: auto;
   white-space: pre;
-  font:
-    13px/1.5 ui-monospace,
-    Consolas,
-    monospace;
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
 }
 
 [data-who] {
@@ -336,6 +347,7 @@ html[data-pad] :focus {
   outline-offset: 2px;
 }
 
+/* Calls */
 .call {
   position: fixed;
   inset: 0;
@@ -344,7 +356,7 @@ html[data-pad] :focus {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: #07090f;
+  background: #1e1f22;
   color: #fff;
 }
 
@@ -384,7 +396,7 @@ html[data-pad] :focus {
   min-height: 0;
   overflow: hidden;
   border-radius: 16px;
-  background: #151a2b;
+  background: #2b2d31;
   cursor: pointer;
 }
 
@@ -449,7 +461,7 @@ html[data-pad] :focus {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #2a3048;
+  background: #3f4147;
   color: #fff;
 }
 
@@ -462,7 +474,7 @@ html[data-pad] :focus {
 }
 
 .call-controls #callAccept {
-  background: #23a55a;
+  background: #23a559;
 }
 
 .call-controls #callEnd {
@@ -542,6 +554,7 @@ html[data-pad] :focus {
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--bg-secondary);
+  color: var(--text-normal);
 }
 
 .space-channels button[aria-pressed="true"] {
@@ -618,7 +631,7 @@ html[data-pad] :focus {
   height: min(100%, 780px);
   overflow: hidden;
   border-radius: 16px;
-  background: #171d33;
+  background: #2b2d31;
 }
 
 .story-card img {
@@ -714,6 +727,6 @@ html[data-pad] :focus {
 
 @media (min-width: 1100px) {
   :root {
-    --sidebar-width: 300px;
+    --sidebar-width: 280px;
   }
 }
