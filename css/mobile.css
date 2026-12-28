@@ -1,0 +1,48 @@
+@media (max-width: 700px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    flex: 0 0 auto;
+    min-height: 52px;
+    row-gap: 0;
+  }
+  .topbar #topbarDivider { display: none; }
+  .topbar #friendsTabs:not([hidden]) {
+    order: 10;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 8px;
+    overflow: visible;
+  }
+  .topbar #friendsTabs .tab {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 4px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .topbar #friendsTabs .tab span { display: inline; }
+  .topbar #friendsTabs .tab i { display: none; }
+  .topbar #callButtons:not([hidden]) { margin-left: auto; }
+  .composer { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .composer textarea, input, select, textarea { font-size: 16px; }
+  #messageList, #spaceMessages { padding-left: 10px; padding-right: 10px; }
+  .message.mine .gutter { display: none; }
+}
+
+@media (max-width: 500px) {
+  .call-controls {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .call-controls button { flex: 0 1 56px; width: 56px; min-width: 44px; }
+  .call-controls #callFull { display: none; }
+}

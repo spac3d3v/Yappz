@@ -424,7 +424,8 @@
   function lockState() {
     if (!state.dm) return;
     const on = !!state.keys[state.dm] && YappzCrypto.ready;
-    $("#messageInput").placeholder = "Message @" + byId(state.dm)?.username + (on ? " (encrypted)" : " (not encrypted)");
+    $("#messageInput").placeholder = matchMedia("(max-width: 700px)").matches ? (on ? "Message" : "Not encrypted")
+      : "Message @" + byId(state.dm)?.username + (on ? " (encrypted)" : " (not encrypted)");
     $("#lockBtn i").className = "fa-solid " + (on ? "fa-lock" : "fa-lock-open");
   }
   window.addEventListener("yappz:unlocked", async () => {
