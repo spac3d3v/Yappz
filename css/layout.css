@@ -16,7 +16,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 0;
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
   overflow-y: auto;
   overflow-x: hidden;
   flex-shrink: 0;
@@ -57,7 +57,7 @@
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
   color: var(--text-muted);
   display: grid;
   place-items: center;
@@ -113,7 +113,7 @@
   padding: 0 12px;
   height: 32px;
   border-radius: var(--radius-md);
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
   border: 1px solid transparent;
   color: var(--text-muted);
   font-size: 14px;
@@ -251,14 +251,14 @@
   font-weight: 500;
 }
 
-/* User panel */
+/* User panel – Discord-style darker bar */
 .user-panel {
   flex: 0 0 var(--user-panel-height);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 8px;
-  background: #13101a;
+  background: var(--bg-tertiary);
   margin-top: auto;
   border-top: 1px solid var(--border-subtle);
 }
@@ -285,7 +285,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 3px solid #13101a;
+  border: 3px solid var(--bg-tertiary);
   background: var(--status-online);
 }
 
@@ -613,27 +613,27 @@
 .composer textarea {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 44px;
   max-height: 160px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   resize: none;
   line-height: 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border: none;
+  border-radius: 8px;
   background: var(--bg-tertiary);
   color: var(--text-normal);
-  transition: border-color 0.15s ease;
+  transition: box-shadow 0.15s ease;
 }
 
 .composer textarea:focus {
-  border-color: var(--primary);
   outline: none;
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .composer .btn {
-  height: 42px;
-  min-width: 42px;
-  border-radius: 12px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
   background: var(--primary);
   color: #fff;
   display: grid;
@@ -663,7 +663,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .dialog h2 {
@@ -876,7 +876,7 @@
 
   .nav-item,
   .dm-item {
-    height: 44px; /* better touch targets */
+    height: 44px;
   }
 
   .user-panel .actions button {
