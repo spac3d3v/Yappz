@@ -1129,8 +1129,10 @@
       if (m.recipient_id === uid && !viewing && state.presence !== "dnd" && prefs().desktop_notifications &&
           "Notification" in window && Notification.permission === "granted") {
         const from = byId(m.sender_id);
-        const note = new Notification(from?.display_name || "New message", { body: prefs().hide_preview ? "New message" : m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.startsWith("yappz-gif:") ? "Sent a GIF" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path, m.sender_id), tag: "yappz-" + m.sender_id });
-        note.onclick = () => { window.focus(); note.close(); openDm(m.sender_id); };
+        try {
+          const note = new Notification(from?.display_name || "New message", { body: prefs().hide_preview ? "New message" : m.content.startsWith("yappz-file:") ? "Sent an image" : m.content.startsWith("yappz-gif:") ? "Sent a GIF" : m.content.slice(0, 120), icon: avatarUrl(from?.avatar_path, m.sender_id), tag: "yappz-" + m.sender_id });
+          note.onclick = () => { window.focus(); note.close(); openDm(m.sender_id); };
+        } catch {}
       }
     });
   }
