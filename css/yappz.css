@@ -90,17 +90,12 @@ body,
   border-left: 1px solid var(--border-subtle);
 }
 
-.right-panel:has(#activeNowList:empty) {
-  display: none;
-}
-
 .user-panel {
   border-top: 1px solid var(--border-subtle);
 }
 
 .friends-main > div {
-  max-width: 640px;
-  margin-inline: auto;
+  max-width: 1100px;
 }
 
 .message .face,
@@ -223,4 +218,230 @@ body,
 .add-friend-section h2,
 .section-header {
   text-transform: none;
+}
+
+.sidebar-search {
+  height: 44px;
+  text-align: center;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.sidebar .nav-item {
+  min-height: 44px;
+  border-radius: 10px;
+  gap: 16px;
+  font-size: 16px;
+}
+
+.user-panel {
+  margin: 0 8px 8px;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+}
+
+#friendsTabs .tab.active {
+  background: var(--primary-soft);
+  color: var(--text-link);
+}
+
+.right-panel {
+  width: 340px;
+}
+
+#activeNowEmpty:not([hidden]) {
+  margin: 0 16px;
+  padding: 20px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+  text-align: center;
+}
+
+.add-friend-section h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.add-friend-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.add-friend-form .input-row {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--bg-secondary);
+  padding: 10px 12px;
+}
+
+.add-friend-form .input-row input,
+.add-friend-form textarea {
+  border: 0;
+  background: transparent;
+}
+
+.add-friend-form textarea {
+  margin: 0;
+  min-height: 110px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-subtle);
+  border-top-color: var(--border-strong);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--bg-secondary);
+  resize: none;
+}
+
+.add-friend-form .char-count {
+  margin: 0;
+  padding: 6px 20px 10px;
+  text-align: right;
+  border: 1px solid var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--bg-secondary);
+}
+
+.add-friend-form:focus-within > :is(.input-row, textarea, .char-count) {
+  border-left-color: var(--primary);
+  border-right-color: var(--primary);
+}
+
+#lookupForm {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-subtle);
+  max-width: none;
+}
+
+#lookupForm input {
+  max-width: 420px;
+}
+
+.settings-overlay {
+  background: rgba(0, 0, 0, 0.7);
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-window {
+  position: relative;
+  display: flex;
+  width: min(1180px, calc(100% - 64px));
+  height: min(880px, calc(100% - 64px));
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-primary);
+}
+
+.settings-window .settings-nav {
+  flex: 0 0 280px;
+  width: 280px;
+  max-width: 280px;
+  padding: 20px 8px 20px 16px;
+}
+
+.settings-nav .profile-card {
+  background: transparent;
+}
+
+.settings-search {
+  flex: none;
+  height: 42px;
+  margin: 0 10px 8px 0;
+  padding: 0 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-normal);
+}
+
+.settings-nav .category {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.settings-nav .item {
+  flex: none;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.settings-nav .item.filtered {
+  display: none;
+}
+
+.settings-window .settings-content {
+  padding: 0;
+}
+
+.settings-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.settings-head button {
+  display: none;
+  width: 44px;
+  height: 44px;
+}
+
+.settings-window > .close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--interactive-normal);
+}
+
+.settings-window .settings-inner {
+  padding: 32px;
+}
+
+.settings-inner h1 {
+  display: none;
+}
+
+.settings-inner .settings-row {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.settings-inner .settings-row .value {
+  margin-left: auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.tabbar {
+  display: none;
+}
+
+.add-friend-section .add-friend-form > :is(.input-row, textarea, .char-count) {
+  margin: 0;
+}
+
+.add-friend-section .add-friend-form {
+  gap: 0;
 }

@@ -349,6 +349,8 @@
     ).join("");
     const total = friends().reduce((n, f) => n + Number(f.unread), 0);
     document.title = badge && total ? "(" + total + ") Yappz" : "Yappz";
+    $("#tabBadge").hidden = !(badge && total);
+    $("#tabBadge").textContent = Math.min(total, 99);
   }
 
   let refreshRun = 0;
@@ -368,9 +370,22 @@
     }
   }
 
+  function openSidebar() {
+    $("#sidebar").classList.add("open");
+    $("#scrim").classList.add("show");
+    markTab();
+  }
+
   function closeSidebar() {
     $("#sidebar").classList.remove("open");
     $("#scrim").classList.remove("show");
+    markTab();
+  }
+
+  function markTab() {
+    const chats = $("#sidebar").classList.contains("open");
+    $("#tabChats").classList.toggle("active", chats);
+    $("#tabFriends").classList.toggle("active", !chats && $("#page-friends").classList.contains("active"));
   }
 
   function showPage(page) {
@@ -384,6 +399,8 @@
     $("#picker").hidden = true;
     $("#topbarDivider").hidden = page !== "friends";
     $("#activeNow").hidden = page !== "friends";
+    document.body.dataset.page = page;
+    $("#menuBtn i").className = "fa-solid " + (page === "dm" || page === "space" ? "fa-chevron-left" : "fa-bars");
     closeSidebar();
     renderDmList();
     window.dispatchEvent(new Event("yappz:page"));
@@ -619,11 +636,19 @@
     });
   }
 
-  function openSettings(panel = "account") {
+  function openSettings(panel) {
     closeSidebar();
     closeProfile();
+    $("#settingsSearch").value = "";
+    filterSettings("");
     $("#settingsOverlay").classList.add("open");
-    showSetting(panel);
+    $("#settingsOverlay").classList.toggle("detail", !!panel);
+    showSetting(panel || "account");
+  }
+
+  function filterSettings(text) {
+    const q = text.trim().toLowerCase();
+    $$(".settings-nav .item").forEach((i) => i.classList.toggle("filtered", !i.textContent.toLowerCase().includes(q)));
   }
 
   function closeSettings() {
@@ -633,6 +658,8 @@
   function showSetting(panel) {
     $$(".settings-nav .item").forEach((i) => i.classList.toggle("active", i.dataset.setting === panel));
     $$(".settings-inner > div").forEach((el) => (el.hidden = el.id !== "panel-" + panel));
+    $("#settingsTitle").textContent = $('.settings-nav .item[data-setting="' + panel + '"]')?.textContent.trim() || "Settings";
+    $(".settings-content").scrollTop = 0;
     if (panel === "profiles") loadProfileForm();
     if (panel === "account") renderMfa().catch((e) => toast(e.message));
     if (panel === "voice") loadDevices();
@@ -810,7 +837,12 @@
 
     $$("[data-page]").forEach((el) => el.addEventListener("click", () => showPage(el.dataset.page)));
     $$("#friendsTabs .tab").forEach((t) => t.addEventListener("click", () => showFriendsTab(t.dataset.tab)));
-    on("#menuBtn", "click", () => { $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); });
+    on("#menuBtn", "click", openSidebar);
+    on("#tabChats", "click", openSidebar);
+    on("#tabFriends", "click", () => showPage("friends"));
+    on("#tabYou", "click", () => openSettings());
+    on("#settingsSearch", "input", (e) => filterSettings(e.target.value));
+    on("#settingsBack", "click", () => $("#settingsOverlay").classList.remove("detail"));
     on("#scrim", "click", closeSidebar);
         on("#newDm", "click", () => { showPage("friends"); showFriendsTab("all"); });
     on("#dmSearch", "input", renderDmList);
@@ -947,11 +979,14 @@
     on("#openSettings", "click", () => openSettings());
     on("#closeSettings", "click", closeSettings);
     $$(".settings-nav .item").forEach((item) => item.addEventListener("click", async () => {
-      if (item.dataset.setting !== "logout") return showSetting(item.dataset.setting);
+      if (item.dataset.setting !== "logout") {
+        $("#settingsOverlay").classList.add("detail");
+        return showSetting(item.dataset.setting);
+      }
       await sb.auth.signOut({ scope: "local" });
       toLanding();
     }));
-    $$(".settings-nav .profile-card").forEach((c) => c.addEventListener("click", () => showSetting("profiles")));
+    $$(".settings-nav .profile-card").forEach((c) => c.addEventListener("click", () => { $("#settingsOverlay").classList.add("detail"); showSetting("profiles"); }));
 
     on("#editUsernameBtn", "click", () => showSetting("profiles"));
     on("#revealEmail", "click", () => { state.reveal.email = !state.reveal.email; renderSettings(); });

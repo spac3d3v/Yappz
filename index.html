@@ -6,18 +6,18 @@
   <title>Yappz</title>
   <link rel="icon" href="assets/Logo-P.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="css/theme.css?v=23" />
-  <link rel="stylesheet" href="css/base.css?v=23" />
-  <link rel="stylesheet" href="css/layout.css?v=23" />
-  <link rel="stylesheet" href="css/friends.css?v=23" />
-  <link rel="stylesheet" href="css/settings.css?v=23" />
-  <link rel="stylesheet" href="css/extras.css?v=23" />
-  <link rel="stylesheet" href="css/profile.css?v=23" />
-  <link rel="stylesheet" href="css/looks.css?v=23" />
-  <link rel="stylesheet" href="css/shell.css?v=23" />
-  <link rel="stylesheet" href="css/yappz.css?v=23" />
-  <link rel="stylesheet" href="css/mobile.css?v=23" />
-  <script src="js/looks.js?v=23"></script>
+  <link rel="stylesheet" href="css/theme.css?v=24" />
+  <link rel="stylesheet" href="css/base.css?v=24" />
+  <link rel="stylesheet" href="css/layout.css?v=24" />
+  <link rel="stylesheet" href="css/friends.css?v=24" />
+  <link rel="stylesheet" href="css/settings.css?v=24" />
+  <link rel="stylesheet" href="css/extras.css?v=24" />
+  <link rel="stylesheet" href="css/profile.css?v=24" />
+  <link rel="stylesheet" href="css/looks.css?v=24" />
+  <link rel="stylesheet" href="css/shell.css?v=24" />
+  <link rel="stylesheet" href="css/yappz.css?v=24" />
+  <link rel="stylesheet" href="css/mobile.css?v=24" />
+  <script src="js/looks.js?v=24"></script>
 </head>
 <body>
   <div class="app">
@@ -72,6 +72,12 @@
     </aside>
 
     <div class="scrim" id="scrim"></div>
+
+    <nav class="tabbar" aria-label="Main">
+      <button type="button" id="tabChats"><i class="fa-solid fa-comment"></i><span>Chats</span><b class="badge" id="tabBadge" hidden></b></button>
+      <button type="button" id="tabFriends" class="active"><i class="fa-solid fa-user-group"></i><span>Friends</span></button>
+      <button type="button" id="tabYou"><i class="fa-solid fa-gear"></i><span>You</span></button>
+    </nav>
 
     <main class="main">
       <header class="topbar" id="topbar">
@@ -203,6 +209,8 @@
   </div>
 
   <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-window">
+    <button type="button" class="close-btn" id="closeSettings" title="Close" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button>
     <nav class="settings-nav">
       <div class="profile-card" data-setting="account">
         <img src="assets/Logo-P.png" alt="" id="settingsAvatar" />
@@ -211,6 +219,8 @@
           <div class="sub">Edit Profiles</div>
         </div>
       </div>
+
+      <input type="search" class="settings-search" id="settingsSearch" placeholder="Search" aria-label="Search settings" />
 
       <div class="category">User Settings</div>
       <div class="item active" data-setting="account"><i class="fa-solid fa-user"></i> Account</div>
@@ -235,7 +245,7 @@
     </nav>
 
     <div class="settings-content">
-      <button class="close-btn" id="closeSettings" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      <header class="settings-head"><button type="button" id="settingsBack" aria-label="Back to settings list"><i class="fa-solid fa-chevron-left"></i></button><b id="settingsTitle">Account</b></header>
 
       <div class="settings-inner">
         <div id="panel-feedback" hidden>
@@ -635,6 +645,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 
   <div class="call" id="call" hidden>
@@ -738,18 +749,18 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=23"></script>
-  <script src="js/crypto.js?v=23"></script>
-  <script src="js/plus.js?v=23"></script>
-  <script src="js/extras.js?v=23"></script>
-  <script src="js/calls.js?v=23"></script>
-  <script src="js/notices.js?v=23"></script>
-  <script src="js/social.js?v=23"></script>
-  <script src="js/admin.js?v=23"></script>
-  <script src="js/spaces.js?v=23"></script>
-  <script src="js/quests.js?v=23"></script>
-  <script src="js/community.js?v=23"></script>
-  <script src="js/secure.js?v=23"></script>
-  <script src="js/app.js?v=23"></script>
+  <script src="js/config.js?v=24"></script>
+  <script src="js/crypto.js?v=24"></script>
+  <script src="js/plus.js?v=24"></script>
+  <script src="js/extras.js?v=24"></script>
+  <script src="js/calls.js?v=24"></script>
+  <script src="js/notices.js?v=24"></script>
+  <script src="js/social.js?v=24"></script>
+  <script src="js/admin.js?v=24"></script>
+  <script src="js/spaces.js?v=24"></script>
+  <script src="js/quests.js?v=24"></script>
+  <script src="js/community.js?v=24"></script>
+  <script src="js/secure.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>
