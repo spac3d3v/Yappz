@@ -1,102 +1,113 @@
 :root {
   color-scheme: dark;
 
-  --bg-primary: #1e1a24;
-  --bg-secondary: #16131b;
-  --bg-tertiary: #2b2636;
-  --bg-elevated: #322c40;
-  --bg-modifier-hover: rgba(255, 255, 255, 0.04);
-  --bg-modifier-active: rgba(255, 255, 255, 0.08);
-  --bg-modifier-selected: rgba(139, 92, 246, 0.15);
+  /* Core backgrounds – closer to modern Discord while staying unique */
+  --bg-primary: #313338;
+  --bg-secondary: #2b2d31;
+  --bg-tertiary: #1e1f22;
+  --bg-elevated: #383a40;
+  --bg-modifier-hover: rgba(79, 84, 92, 0.16);
+  --bg-modifier-active: rgba(79, 84, 92, 0.24);
+  --bg-modifier-selected: rgba(139, 92, 246, 0.18);
 
-  --sidebar: #16131b;
-  --sidebar-hover: #221e2b;
-  --channels: #1e1a24;
-  --chat: #1e1a24;
+  --sidebar: #2b2d31;
+  --sidebar-hover: #35373c;
+  --channels: #2b2d31;
+  --chat: #313338;
 
+  /* Yappz brand purple (kept distinct) */
   --primary: #8b5cf6;
   --primary-hover: #a78bfa;
   --primary-active: #7c3aed;
-  --primary-soft: rgba(139, 92, 246, 0.18);
-  --primary-soft-hover: rgba(139, 92, 246, 0.28);
+  --primary-soft: rgba(139, 92, 246, 0.2);
+  --primary-soft-hover: rgba(139, 92, 246, 0.32);
 
-  --text-normal: #f2eff8;
-  --text-muted: #a09aad;
-  --text-faint: #6e687a;
+  /* Text */
+  --text-normal: #dbdee1;
+  --text-muted: #b5bac1;
+  --text-faint: #949ba4;
   --text-link: #c4b5fd;
-  --text-positive: #3ba55d;
-  --text-warning: #faa81a;
-  --text-danger: #ed4245;
+  --text-positive: #23a559;
+  --text-warning: #f0b232;
+  --text-danger: #f23f43;
 
-  --interactive-normal: #b5b0c2;
-  --interactive-hover: #f2eff8;
+  /* Interactive */
+  --interactive-normal: #b5bac1;
+  --interactive-hover: #dbdee1;
   --interactive-active: #ffffff;
-  --interactive-muted: #6e687a;
+  --interactive-muted: #949ba4;
 
-  --status-online: #3ba55d;
-  --status-idle: #faa81a;
-  --status-dnd: #ed4245;
-  --status-offline: #747f8d;
-  --status-invisible: #747f8d;
+  /* Status */
+  --status-online: #23a559;
+  --status-idle: #f0b232;
+  --status-dnd: #f23f43;
+  --status-offline: #80848e;
+  --status-invisible: #80848e;
 
-  --border-subtle: #2f2a3a;
-  --border-strong: #3d364d;
+  /* Borders & dividers */
+  --border-subtle: #3f4147;
+  --border-strong: #4e5058;
   --divider: rgba(255, 255, 255, 0.06);
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
+  /* Radii – Discord-like soft rounding */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  --font-primary: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Typography */
+  --font-primary: "gg sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-primary);
 
-  --shadow-low: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-med: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-high: 0 8px 24px rgba(0, 0, 0, 0.45);
+  /* Shadows */
+  --shadow-low: 0 1px 0 rgba(0, 0, 0, 0.2), 0 1.5px 0 rgba(0, 0, 0, 0.05);
+  --shadow-med: 0 4px 8px rgba(0, 0, 0, 0.24);
+  --shadow-high: 0 8px 16px rgba(0, 0, 0, 0.32);
 
+  /* Layout sizes */
   --header-height: 48px;
   --sidebar-width: 240px;
   --server-rail-width: 72px;
   --user-panel-height: 52px;
   --settings-nav-width: 218px;
-  --right-panel-width: 320px;
+  --right-panel-width: 360px;
 }
 
+/* Theme variants keep the same structure, just shift the primary */
 [data-theme="purple"] {
   --primary: #8b5cf6;
   --primary-hover: #a78bfa;
   --primary-active: #7c3aed;
-  --primary-soft: rgba(139, 92, 246, 0.18);
-  --primary-soft-hover: rgba(139, 92, 246, 0.28);
-  --bg-modifier-selected: rgba(139, 92, 246, 0.15);
+  --primary-soft: rgba(139, 92, 246, 0.2);
+  --primary-soft-hover: rgba(139, 92, 246, 0.32);
+  --bg-modifier-selected: rgba(139, 92, 246, 0.18);
 }
 
 [data-theme="blue"] {
   --primary: #5865f2;
   --primary-hover: #6d79f5;
   --primary-active: #4752c4;
-  --primary-soft: rgba(88, 101, 242, 0.18);
-  --primary-soft-hover: rgba(88, 101, 242, 0.28);
-  --bg-modifier-selected: rgba(88, 101, 242, 0.15);
+  --primary-soft: rgba(88, 101, 242, 0.2);
+  --primary-soft-hover: rgba(88, 101, 242, 0.32);
+  --bg-modifier-selected: rgba(88, 101, 242, 0.18);
 }
 
 [data-theme="green"] {
-  --primary: #3ba55d;
-  --primary-hover: #4cc96e;
-  --primary-active: #2d7d46;
-  --primary-soft: rgba(59, 165, 93, 0.18);
-  --primary-soft-hover: rgba(59, 165, 93, 0.28);
-  --bg-modifier-selected: rgba(59, 165, 93, 0.15);
+  --primary: #23a559;
+  --primary-hover: #2dc770;
+  --primary-active: #1a7f43;
+  --primary-soft: rgba(35, 165, 89, 0.2);
+  --primary-soft-hover: rgba(35, 165, 89, 0.32);
+  --bg-modifier-selected: rgba(35, 165, 89, 0.18);
 }
 
 [data-theme="rose"] {
   --primary: #eb459e;
   --primary-hover: #f06ab3;
   --primary-active: #c73b85;
-  --primary-soft: rgba(235, 69, 158, 0.18);
-  --primary-soft-hover: rgba(235, 69, 158, 0.28);
-  --bg-modifier-selected: rgba(235, 69, 158, 0.15);
+  --primary-soft: rgba(235, 69, 158, 0.2);
+  --primary-soft-hover: rgba(235, 69, 158, 0.32);
+  --bg-modifier-selected: rgba(235, 69, 158, 0.18);
 }
