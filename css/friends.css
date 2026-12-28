@@ -1,4 +1,4 @@
-/* Friends page – clean modern layout */
+/* Friends page – tight Discord-style layout */
 
 .friends-page {
   display: flex;
@@ -13,44 +13,23 @@
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px 40px 48px;
-  max-width: 100%;
+  padding: 20px 32px 48px;
 }
 
-/* Top tabs inside content (when used) */
-.friends-tabs {
+/* Story bar */
+.story-bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 16px;
   margin-bottom: 24px;
-  padding-bottom: 0;
+  padding-bottom: 4px;
+  overflow-x: auto;
 }
 
-.friends-tabs .tab {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--interactive-normal);
-  border-radius: var(--radius-sm);
-  transition: background 0.12s ease, color 0.12s ease;
-}
-
-.friends-tabs .tab:hover {
-  background: var(--bg-modifier-hover);
-  color: var(--interactive-hover);
-}
-
-.friends-tabs .tab.active {
-  background: var(--bg-modifier-active);
-  color: var(--interactive-active);
-}
-
-/* ========== Add Friend section ========== */
+/* ========== Add Friend – single column, max ~480px like Discord ========== */
 
 .add-friend-section {
-  position: relative;
-  max-width: 680px;
+  display: block !important;
+  max-width: 480px;
   width: 100%;
 }
 
@@ -58,7 +37,7 @@
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  margin: 0 0 4px;
   color: var(--text-normal);
   text-transform: none;
 }
@@ -66,7 +45,7 @@
 .add-friend-section .desc {
   color: var(--text-muted);
   font-size: 14px;
-  margin-bottom: 20px;
+  margin: 0 0 20px;
   line-height: 1.45;
 }
 
@@ -74,20 +53,20 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  width: 100%;
 }
 
-/* Combined username + button row – Discord style */
+/* Username row: input + button inside one dark pill */
 .add-friend-form .input-row {
   display: flex;
   align-items: center;
-  gap: 0;
+  width: 100%;
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 0 4px 0 14px;
-  min-height: 48px;
+  padding: 0 4px 0 16px;
+  min-height: 50px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  min-width: 0;
 }
 
 .add-friend-form .input-row:focus-within {
@@ -96,13 +75,13 @@
 }
 
 .add-friend-form input[type="text"] {
-  flex: 1 1 auto;
+  flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 46px;
   background: transparent;
   border: none;
   color: var(--text-normal);
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
 }
 
@@ -111,10 +90,10 @@
 }
 
 .add-friend-form .send-btn {
-  flex: 0 0 auto;
-  height: 36px;
+  flex-shrink: 0;
+  height: 38px;
   margin: 6px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: 4px;
   background: var(--primary);
   color: #fff;
@@ -129,30 +108,30 @@
 }
 
 .add-friend-form .send-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* Optional message */
 .add-friend-form textarea {
+  display: block;
   width: 100%;
-  min-height: 72px;
+  min-height: 80px;
   max-height: 140px;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 12px 14px;
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: 8px;
   color: var(--text-normal);
   font-size: 14px;
   line-height: 1.4;
   resize: vertical;
   outline: none;
-  transition: border-color 0.15s ease;
 }
 
 .add-friend-form textarea:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .add-friend-form textarea::placeholder {
@@ -164,56 +143,45 @@
   font-size: 12px;
   color: var(--text-faint);
   margin-top: 4px;
-  margin-bottom: 2px;
 }
 
 .add-friend-form .hint {
   font-size: 13px;
   color: var(--text-muted);
-  margin-top: 8px;
+  margin-top: 10px;
   line-height: 1.4;
 }
 
-/* Mascot / illustration placeholder (right of form on wide screens) */
-.add-friend-section .mascot,
-.add-friend-section .friend-mascot {
-  position: absolute;
-  right: -20px;
-  top: 10px;
-  width: 160px;
-  height: auto;
-  opacity: 0.95;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Other places */
+/* Other places – always BELOW the form, full width of the column */
 .other-places {
-  margin-top: 40px;
-  padding-top: 28px;
+  display: block !important;
+  clear: both;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 36px;
+  padding-top: 24px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .other-places h3 {
   font-size: 16px;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin: 0 0 6px;
   color: var(--text-normal);
 }
 
 .other-places p {
   color: var(--text-muted);
   font-size: 14px;
-  margin-bottom: 16px;
+  margin: 0 0 14px;
   line-height: 1.5;
-  max-width: 520px;
 }
 
 .other-places .explore-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
+  height: 38px;
   padding: 0 16px;
   border-radius: 8px;
   background: transparent;
@@ -231,15 +199,14 @@
 
 .other-places .explore-btn i {
   color: var(--primary);
-  font-size: 16px;
 }
 
-/* Lookup form (simple) */
+/* Lookup – keep it quiet under Other Places */
 #lookupForm {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
-  max-width: 420px;
+  margin-top: 20px;
+  max-width: 480px;
 }
 
 #lookupForm input {
@@ -263,10 +230,16 @@
   font-weight: 500;
 }
 
+/* Hide any leftover mascot that breaks layout */
+.add-friend-section .mascot,
+.add-friend-section .friend-mascot {
+  display: none !important;
+}
+
 /* ========== Friend lists ========== */
 
 .friend-list-section {
-  max-width: 100%;
+  max-width: 720px;
 }
 
 .friend-list-section .section-header {
@@ -370,7 +343,6 @@
   color: var(--text-danger);
 }
 
-/* Empty states */
 .empty-friends {
   display: flex;
   flex-direction: column;
@@ -400,37 +372,14 @@
   line-height: 1.5;
 }
 
-/* ========== Responsive ========== */
-
-@media (max-width: 1100px) {
-  .friends-main {
-    padding: 20px 28px 40px;
-  }
-
-  .add-friend-section .mascot,
-  .add-friend-section .friend-mascot {
-    display: none;
-  }
-}
-
-@media (max-width: 900px) {
-  .friends-main {
-    padding: 18px 20px 36px;
-  }
-}
-
+/* Mobile */
 @media (max-width: 640px) {
   .friends-main {
     padding: 14px 14px 32px;
   }
 
-  .add-friend-section h2 {
-    font-size: 18px;
-  }
-
-  .add-friend-section .desc {
-    font-size: 13px;
-    margin-bottom: 16px;
+  .add-friend-section {
+    max-width: 100%;
   }
 
   .add-friend-form .input-row {
@@ -442,9 +391,8 @@
   }
 
   .add-friend-form input[type="text"] {
-    height: 40px;
+    height: 42px;
     width: 100%;
-    font-size: 15px;
   }
 
   .add-friend-form .send-btn {
@@ -453,13 +401,8 @@
     margin: 0;
   }
 
-  .add-friend-form textarea {
-    min-height: 68px;
-  }
-
   .other-places {
-    margin-top: 32px;
-    padding-top: 20px;
+    max-width: 100%;
   }
 
   .other-places .explore-btn {
@@ -469,14 +412,6 @@
 
   .friend-card .actions {
     opacity: 1;
-  }
-
-  .empty-friends {
-    padding: 48px 16px;
-  }
-
-  .empty-friends i {
-    font-size: 44px;
   }
 }
 
