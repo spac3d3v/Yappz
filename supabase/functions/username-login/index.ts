@@ -21,6 +21,10 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL")!;
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, opts);
+  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  const attempt = { name: username, client_ip: ip };
+  const { data: allowed } = await admin.rpc("login_allowed", attempt);
+  if (allowed === false) return reply({ error: "Too many attempts. Try again in 15 minutes." }, 429);
   const { data: email } = await admin.rpc("email_for_username", { name: username });
 
   const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, opts);
@@ -31,6 +35,7 @@ Deno.serve(async (req) => {
   if (error || !data.session) {
     return error?.status === 429 ? reply({ error: "Too many attempts. Try again soon." }, 429) : bad();
   }
+  await admin.rpc("login_succeeded", attempt);
   return reply({
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
