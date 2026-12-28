@@ -41,12 +41,12 @@ body {
 }
 
 .friends-main {
-  padding: 28px 24px 40px;
+  padding: 20px 32px 48px;
 }
 
-.friends-main > div {
+/* Don't force-center every child — let friends.css control widths */
+.friends-main > .friend-list-section {
   max-width: 720px;
-  margin-inline: auto;
 }
 
 .message-list {
